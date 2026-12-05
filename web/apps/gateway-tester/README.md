@@ -19,7 +19,10 @@ Para apontar a outro runtime, defina `GATEWAY_TESTER_TARGET` antes de iniciar o 
 - **Lote de arquivos** — crie uma instalação e uma sessão, escolha um par de
   idiomas anunciado pelo gateway e selecione páginas JPEG, PNG ou WebP. O tester
   processa uma página por vez e salva o WebP no destino escolhido. **Stop queue**
-  deixa a página em curso terminar e mantém as seguintes aguardando.
+  deixa a página em curso terminar e mantém as seguintes aguardando. Se o
+  destino já tiver um arquivo com o mesmo nome, o tester numera a nova saída.
+  Uma falha de gravação pausa a fila. **Retry saving** reutiliza a imagem já
+  recebida enquanto o painel estiver aberto.
 - **Pipeline de validação** — selecione um capítulo do
   [corpus](corpus/README.md). O painel abre sua própria sessão e grava o
   manifesto, a imagem traduzida e o relatório em `corpus/runs/`.

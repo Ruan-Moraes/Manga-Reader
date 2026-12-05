@@ -18,6 +18,7 @@ const STATUS_STYLE: Record<BatchItemStatus, string> = {
   saving: 'bg-purple-200 text-purple-800',
   done: 'bg-green-200 text-green-800',
   error: 'bg-red-200 text-red-800',
+  'save-error': 'bg-red-200 text-red-800',
 }
 
 export default function BatchPanel({ accessToken, disclosureVersion, pairs, dailyQuota }: Props) {
@@ -34,8 +35,10 @@ export default function BatchPanel({ accessToken, disclosureVersion, pairs, dail
   const { items, running, addFiles, clearFinished, start, stop } = useBatchTranslation()
 
   const canPickDirectory = typeof window !== 'undefined' && 'showDirectoryPicker' in window
-  const pending = items.filter((item) => item.status === 'pending' || item.status === 'error').length
+  const pending = items.filter((item) => item.status === 'pending').length
   const done = items.filter((item) => item.status === 'done').length
+  const validPair = targets.includes(targetLanguage)
+  const batchConfig = { accessToken, disclosureVersion, sourceLanguage, targetLanguage, directory }
 
   const pickDirectory = async () => {
     try {
@@ -133,13 +136,11 @@ export default function BatchPanel({ accessToken, disclosureVersion, pairs, dail
 
         <div className="flex gap-2">
           <button
-            onClick={() =>
-              start({ accessToken, disclosureVersion, sourceLanguage, targetLanguage, directory })
-            }
-            disabled={running || pending === 0 || !targets.includes(targetLanguage)}
+            onClick={() => start(batchConfig)}
+            disabled={running || pending === 0 || !validPair}
             className="flex-1 bg-purple-600 hover:bg-purple-700 disabled:bg-purple-400 text-white font-semibold py-3 px-4 rounded-lg transition"
           >
-            {running ? 'Translating…' : `🚀 Translate ${pending} page${pending === 1 ? '' : 's'}`}
+            {running ? 'Processing queue…' : `🚀 Translate ${pending} page${pending === 1 ? '' : 's'}`}
           </button>
           {running && (
             <button onClick={stop} className="px-4 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold">
@@ -180,6 +181,16 @@ export default function BatchPanel({ accessToken, disclosureVersion, pairs, dail
                       </p>
                     )}
                     {item.error && <p className="text-xs text-red-600 break-all">{item.error}</p>}
+                    {(item.status === 'save-error' || item.status === 'error') && (
+                      <button
+                        type="button"
+                        disabled={running || (item.status === 'error' && !validPair)}
+                        onClick={() => start(batchConfig, item.id)}
+                        className="mt-1 text-xs underline disabled:opacity-50"
+                      >
+                        {item.status === 'save-error' ? 'Retry saving' : 'Retry translation (may incur charges)'}
+                      </button>
+                    )}
                   </div>
                   <span className={`text-xs font-semibold px-2 py-1 rounded-full shrink-0 ${STATUS_STYLE[item.status]}`}>
                     {item.status}

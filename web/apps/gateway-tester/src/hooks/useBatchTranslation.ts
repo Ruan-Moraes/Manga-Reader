@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import gatewayClient, { qualityOf, readImageSize, type PageQuality } from '../services/gatewayClient'
+import { saveBatchOutput } from './saveBatchOutput'
 
-export type BatchItemStatus = 'pending' | 'processing' | 'saving' | 'done' | 'error'
+export type BatchItemStatus = 'pending' | 'processing' | 'saving' | 'done' | 'error' | 'save-error'
 
 export interface BatchItem {
   id: string
@@ -10,6 +11,7 @@ export interface BatchItem {
   savedAs?: string
   quality?: PageQuality
   error?: string
+  output?: Blob
 }
 
 interface BatchConfig {
@@ -19,28 +21,6 @@ interface BatchConfig {
   targetLanguage: string
   /** Chosen output folder (File System Access API). Falls back to browser downloads when null. */
   directory: FileSystemDirectoryHandle | null
-}
-
-function outputName(original: string): string {
-  return `${original.replace(/\.[^.]+$/, '')}.translated.webp`
-}
-
-async function saveBlob(blob: Blob, name: string, directory: FileSystemDirectoryHandle | null) {
-  if (directory) {
-    const handle = await directory.getFileHandle(name, { create: true })
-    const writable = await handle.createWritable()
-    await writable.write(blob)
-    await writable.close()
-    return
-  }
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = name
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }
 
 export function useBatchTranslation() {
@@ -75,40 +55,53 @@ export function useBatchTranslation() {
 
   const processItem = useCallback(
     async (item: BatchItem, config: BatchConfig) => {
+      let output = item.output
+      let quality = item.quality
       try {
-        patch(item.id, { status: 'processing', error: undefined })
-        const size = await readImageSize(item.file)
-        if (stopRef.current) {
-          patch(item.id, { status: 'pending' })
-          return
+        if (!output) {
+          patch(item.id, { status: 'processing', error: undefined })
+          const size = await readImageSize(item.file)
+          if (stopRef.current) {
+            patch(item.id, { status: 'pending' })
+            return
+          }
+          const result = await gatewayClient.processPage(
+            config.accessToken,
+            item.file,
+            config.sourceLanguage,
+            config.targetLanguage,
+            { ...size, disclosureVersion: config.disclosureVersion },
+          )
+          output = result.image
+          quality = qualityOf(result.manifestJson)
         }
 
-        const result = await gatewayClient.processPage(
-          config.accessToken,
-          item.file,
-          config.sourceLanguage,
-          config.targetLanguage,
-          { ...size, disclosureVersion: config.disclosureVersion },
-        )
-        patch(item.id, { status: 'saving' })
-        const name = outputName(item.file.name)
-        await saveBlob(result.image, name, config.directory)
-        patch(item.id, { status: 'done', savedAs: name, quality: qualityOf(result.manifestJson) })
+        patch(item.id, { status: 'saving', error: undefined })
+        const name = await saveBatchOutput(output, item.file.name, config.directory)
+        patch(item.id, { status: 'done', savedAs: name, quality, output: undefined })
       } catch (error) {
-        patch(item.id, { status: 'error', error: error instanceof Error ? error.message : String(error) })
+        if (output) stopRef.current = true
+        patch(item.id, {
+          status: output ? 'save-error' : 'error',
+          error: error instanceof Error ? error.message : String(error),
+          output,
+          quality,
+        })
       }
     },
     [patch],
   )
 
   const start = useCallback(
-    async (config: BatchConfig) => {
+    async (config: BatchConfig, retryId?: string) => {
       if (runningRef.current) return
       runningRef.current = true
       stopRef.current = false
       setRunning(true)
       try {
-        const queue = items.filter((item) => item.status === 'pending' || item.status === 'error')
+        const queue = items.filter((item) => retryId
+          ? item.id === retryId && (item.status === 'error' || item.status === 'save-error')
+          : item.status === 'pending')
         for (const item of queue) {
           if (stopRef.current) break
           await processItem(item, config)
