@@ -96,17 +96,43 @@ padrão servem à compatibilidade de protocolo. A franquia comercial terá
 
 ## Configuração e execução
 
-Java 25, Maven Wrapper e PostgreSQL dedicado. Executar a partir de `api/`:
+### API e interface local
+
+Use Java 25 e PostgreSQL dedicado. A partir da raiz do repositório:
 
 ```bash
-./mvnw -pl apps/translation-gateway -am package -DskipTests
-SPRING_PROFILES_ACTIVE=volatile java -jar apps/translation-gateway/target/translation-gateway-0.0.1-SNAPSHOT.jar
+docker compose -f api/apps/translation-gateway/docker-compose.yml up -d postgres
+(cd api && ./mvnw -pl apps/translation-gateway spring-boot:run -Dspring-boot.run.profiles=local,volatile)
 ```
 
-Banco usa `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` e
-`SPRING_DATASOURCE_PASSWORD`. O comando acima mantém processamento desabilitado.
-O perfil `volatile` desabilita storage, dispatch, URLs de resultado e layout
-experimental. Não usar o perfil histórico `worker` para o serviço direto.
+O gateway sobe na porta 8084 com processamento remoto desativado. O perfil
+`local` aponta para o PostgreSQL da porta 5433. Para outro banco, configure
+`SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` e `SPRING_DATASOURCE_PASSWORD`.
+Em outro terminal, rode `cd web && pnpm dev:gateway` e abra o
+[Gateway Tester](../../../web/apps/gateway-tester/README.md) na porta 5175.
+
+### Processar páginas com provedores Google
+
+O runtime ativo exige Linux. Prepare o PostgreSQL e a
+[distribuição nativa do libwebp](docs/rendering/rendering-native-distribution.md)
+nesse ambiente. O launcher usa por padrão a base separada
+`manga_translation_gateway_v2`. Para criá-la no PostgreSQL do gateway, execute
+`docker compose -f api/apps/translation-gateway/docker-compose.yml exec postgres createdb -U manga manga_translation_gateway_v2`.
+Use `GATEWAY_VOLATILE_DATASOURCE_URL` para apontar a outro banco.
+
+Copie [`gateway-volatile.env.example`](scripts/local/gateway-volatile.env.example)
+para `~/.config/toonlira/gateway-volatile.env` no Linux, preencha os IDs do
+projeto e configure as credenciais Google do runtime. Execute:
+
+```bash
+bash api/apps/translation-gateway/scripts/local/dev-volatile.sh
+```
+
+O tester pode rodar no Mac e usar `GATEWAY_TESTER_TARGET` para alcançar esse
+runtime. O launcher preserva a janela privada de teste de 24 horas sem cota
+diária. O processamento real usa serviços pagos. Defina `GATEWAY_ENV_FILE` para
+selecionar um arquivo de configuração alternativo. A [documentação histórica](README-pre-volatile-2026-11-01.md)
+registra o fluxo anterior de API, worker e dispatcher.
 
 Ativação requer ambos `GATEWAY_ENABLED` e
 `GATEWAY_VOLATILE_PROCESSING_ENABLED`, além das configurações compatíveis:

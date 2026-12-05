@@ -11,9 +11,9 @@ spring:
 gateway:
   docs:
     public: true
-  # Disclosure fictício: /v1/capabilities valida estes campos e responde 503 se vazios.
+  # Disclosure fictício do ambiente local, usado pela consulta de capacidades v2.
   disclosure:
-    version: local-dev.v1
+    version: volatile-local.v1
     operator-name: Toonlira Local Dev
     operator-contact: dev@example.com
     privacy-policy-url: https://example.com/privacy

@@ -1,7 +1,42 @@
-import { describe, expect, it } from 'vitest'
-import { readProcessedPage, uuidV7 } from '../gatewayClient'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import gatewayClient, { readProcessedPage, uuidV7 } from '../gatewayClient'
 
 describe('gateway v2 client', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('sends the page bytes directly to v2 and reports a refusal without resubmitting', async () => {
+    const file = new File(['jpeg'], 'page.jpg', { type: 'image/jpeg' })
+    const fetchMock = vi.fn().mockResolvedValue(
+      Response.json({ code: 'capabilities-unavailable', retryable: true }, { status: 503 }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(
+      gatewayClient.processPage('session', file, 'ja', 'pt-BR', {
+        widthPx: 40,
+        heightPx: 30,
+        disclosureVersion: 'volatile-local.v1',
+      }),
+    ).rejects.toMatchObject({ status: 503, code: 'capabilities-unavailable', retryable: true })
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledWith('/api/v2/page-translations', {
+      method: 'POST',
+      body: file,
+      headers: {
+        Authorization: 'Bearer session',
+        'Content-Type': 'image/jpeg',
+        'Idempotency-Key': expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-7/),
+        'X-Image-Byte-Size': String(file.size),
+        'X-Image-Width': '40',
+        'X-Image-Height': '30',
+        'X-Source-Language': 'ja',
+        'X-Target-Language': 'pt-BR',
+        'X-Disclosure-Version': 'volatile-local.v1',
+      },
+    })
+  })
+
   it('splits the binary result into manifest and image', async () => {
     const manifest = new TextEncoder().encode('{"version":"1.2"}')
     const image = new Uint8Array([1, 2, 3])

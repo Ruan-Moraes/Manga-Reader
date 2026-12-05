@@ -44,8 +44,8 @@ e rode o fetch.
 
 ## Rodar o pipeline
 
-1. Gateway local real: `dev-api.sh`, `dev-worker.sh` e `dev-dispatcher.sh` em
-   `api/apps/translation-gateway/scripts/local/` (cada página chama OCR/tradução pagos).
+1. Inicie o [gateway v2 com provedores reais](../../../../api/apps/translation-gateway/README.md#configuração-e-execução).
+   Cada página pode gerar chamadas pagas de OCR e tradução.
 2. `pnpm --filter gateway-tester dev` → http://localhost:5175.
 3. No painel **🧪 Pipeline de validação**, marque os capítulos e clique **▶ Rodar pipeline**.
    O painel cria sua própria instalação/sessão anônima (renova a sessão em 401).
@@ -71,5 +71,5 @@ enquanto o tester estiver rodando nesta máquina.
 Uma página que falha é registrada e o lote continua; **Parar** encerra sem enviar novas páginas e ainda
 grava o relatório. Os endpoints `/__corpus/*` existem só no dev server do Vite (`vite/corpusPlugin.ts`).
 
-Limitação: a direção de leitura do agrupamento (`GATEWAY_LAYOUT_DIRECTION`, `rtl` no `dev-worker.sh`)
-é global ao worker, não por job — capítulos ocidentais (ltr) rodam com a ordem de mangá.
+Limitação: a direção de leitura do agrupamento (`GATEWAY_LAYOUT_DIRECTION`, `rtl` no launcher v2) é configurada por instância.
+Use `ltr` na instância para capítulos com leitura da esquerda para a direita.

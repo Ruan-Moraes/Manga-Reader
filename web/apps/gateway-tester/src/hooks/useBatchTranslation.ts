@@ -1,14 +1,12 @@
-import { useCallback, useRef, useState } from 'react'
-import gatewayClient, { downloadResultImage, readImageSize, type PageQuality } from '../services/gatewayClient'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import gatewayClient, { qualityOf, readImageSize, type PageQuality } from '../services/gatewayClient'
 
-export type BatchItemStatus = 'pending' | 'submitting' | 'processing' | 'saving' | 'done' | 'error'
+export type BatchItemStatus = 'pending' | 'processing' | 'saving' | 'done' | 'error'
 
 export interface BatchItem {
   id: string
   file: File
   status: BatchItemStatus
-  gatewayStatus?: string
-  jobRef?: string
   savedAs?: string
   quality?: PageQuality
   error?: string
@@ -23,17 +21,8 @@ interface BatchConfig {
   directory: FileSystemDirectoryHandle | null
 }
 
-const CONCURRENCY = 2
-const POLL_MS = 2000
-const POLL_TIMEOUT_MS = 5 * 60 * 1000
-const TERMINAL_FAILURES = new Set(['FAILED', 'CANCELLED', 'RESULT_EXPIRED'])
-
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
-
-function outputName(original: string, mimeType: string): string {
-  const base = original.replace(/\.[^.]+$/, '')
-  const ext = mimeType.split('/')[1]?.replace('jpeg', 'jpg') ?? 'png'
-  return `${base}.translated.${ext}`
+function outputName(original: string): string {
+  return `${original.replace(/\.[^.]+$/, '')}.translated.webp`
 }
 
 async function saveBlob(blob: Blob, name: string, directory: FileSystemDirectoryHandle | null) {
@@ -58,13 +47,18 @@ export function useBatchTranslation() {
   const [items, setItems] = useState<BatchItem[]>([])
   const [running, setRunning] = useState(false)
   const stopRef = useRef(false)
+  const runningRef = useRef(false)
+
+  useEffect(() => () => {
+    stopRef.current = true
+  }, [])
 
   const patch = useCallback((id: string, changes: Partial<BatchItem>) => {
     setItems((prev) => prev.map((item) => (item.id === id ? { ...item, ...changes } : item)))
   }, [])
 
   const addFiles = useCallback((files: File[]) => {
-    const images = files.filter((file) => file.type.startsWith('image/'))
+    const images = files.filter((file) => ['image/jpeg', 'image/png', 'image/webp'].includes(file.type))
     setItems((prev) => [
       ...prev,
       ...images.map((file) => ({ id: crypto.randomUUID(), file, status: 'pending' as const })),
@@ -82,43 +76,26 @@ export function useBatchTranslation() {
   const processItem = useCallback(
     async (item: BatchItem, config: BatchConfig) => {
       try {
-        patch(item.id, { status: 'submitting', error: undefined })
+        patch(item.id, { status: 'processing', error: undefined })
         const size = await readImageSize(item.file)
-        const submitted = await gatewayClient.submitPage(
+        if (stopRef.current) {
+          patch(item.id, { status: 'pending' })
+          return
+        }
+
+        const result = await gatewayClient.processPage(
           config.accessToken,
           item.file,
           config.sourceLanguage,
           config.targetLanguage,
           { ...size, disclosureVersion: config.disclosureVersion },
         )
-        patch(item.id, { status: 'processing', jobRef: submitted.jobRef, gatewayStatus: submitted.status })
-
-        const deadline = Date.now() + POLL_TIMEOUT_MS
-        for (;;) {
-          if (stopRef.current) throw new Error('Stopped by user')
-          if (Date.now() > deadline) throw new Error('Timed out waiting for the job')
-          const job = await gatewayClient.getJobByRef(config.accessToken, submitted.jobRef)
-          patch(item.id, { gatewayStatus: job.status })
-          if (TERMINAL_FAILURES.has(job.status)) {
-            throw new Error(job.error?.code ?? job.status)
-          }
-          if (job.status === 'READY') {
-            if (!job.result) throw new Error('Job is READY but has no result')
-            patch(item.id, { status: 'saving' })
-            const blob = await downloadResultImage(job.result.image.url)
-            const name = outputName(item.file.name, job.result.image.mimeType)
-            await saveBlob(blob, name, config.directory)
-            await gatewayClient.acknowledgeResult(config.accessToken, submitted.jobRef)
-            patch(item.id, { status: 'done', savedAs: name, quality: job.result.quality })
-            return
-          }
-          await sleep(POLL_MS)
-        }
+        patch(item.id, { status: 'saving' })
+        const name = outputName(item.file.name)
+        await saveBlob(result.image, name, config.directory)
+        patch(item.id, { status: 'done', savedAs: name, quality: qualityOf(result.manifestJson) })
       } catch (error) {
-        const message =
-          (error as { response?: { data?: { code?: string } } }).response?.data?.code ??
-          (error instanceof Error ? error.message : 'Unknown error')
-        patch(item.id, { status: 'error', error: message })
+        patch(item.id, { status: 'error', error: error instanceof Error ? error.message : String(error) })
       }
     },
     [patch],
@@ -126,19 +103,20 @@ export function useBatchTranslation() {
 
   const start = useCallback(
     async (config: BatchConfig) => {
+      if (runningRef.current) return
+      runningRef.current = true
       stopRef.current = false
       setRunning(true)
-      const queue = items.filter((item) => item.status === 'pending' || item.status === 'error')
-      let cursor = 0
-      const worker = async () => {
-        while (!stopRef.current) {
-          const next = queue[cursor++]
-          if (!next) return
-          await processItem(next, config)
+      try {
+        const queue = items.filter((item) => item.status === 'pending' || item.status === 'error')
+        for (const item of queue) {
+          if (stopRef.current) break
+          await processItem(item, config)
         }
+      } finally {
+        runningRef.current = false
+        setRunning(false)
       }
-      await Promise.all(Array.from({ length: Math.min(CONCURRENCY, queue.length) }, worker))
-      setRunning(false)
     },
     [items, processItem],
   )

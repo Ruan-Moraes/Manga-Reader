@@ -11,7 +11,7 @@ export default defineConfig({
     port: 5175,
     proxy: {
       '/api': {
-        target: 'http://localhost:8084',
+        target: process.env.GATEWAY_TESTER_TARGET || 'http://localhost:8084',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, '')
       }

@@ -1,3 +1,4 @@
+import { qualityOf } from '../services/gatewayClient'
 import type { ChapterTerm, PageQuality, ProcessedPage } from '../services/gatewayClient'
 import type { CorpusApi, CorpusChapter } from './corpusApi'
 
@@ -271,16 +272,7 @@ export function operationOf(manifestJson: string): string | undefined {
   }
 }
 
-/** The page quality the result manifest (1.2) reports; absent in older manifests. */
-export function qualityOf(manifestJson: string): PageQuality | undefined {
-  try {
-    return (JSON.parse(manifestJson) as { quality?: PageQuality }).quality
-  } catch {
-    return undefined
-  }
-}
-
-/** Adds the names a result manifest (1.2, `terms`) reports; a name already kept is not changed. */
+/** Keep the first translation reported for each name in the chapter. */
 export function rememberTerms(glossary: Map<string, string>, manifestJson: string) {
   try {
     const terms = (JSON.parse(manifestJson) as { terms?: ChapterTerm[] }).terms ?? []

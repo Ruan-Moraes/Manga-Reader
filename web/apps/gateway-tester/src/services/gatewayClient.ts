@@ -1,9 +1,9 @@
 import axios from 'axios'
 
-const API_BASE_URL = '/api/v1'
+const IDENTITY_BASE_URL = '/api/v1'
 
 const client = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: IDENTITY_BASE_URL,
   timeout: 30000,
 })
 
@@ -26,49 +26,25 @@ export interface Session {
   expiresAt: string
 }
 
+export interface LanguagePair {
+  source: string
+  target: string
+}
+
 export interface Capabilities {
   generatedAt: string
   validUntil: string
   etag: string
-  [key: string]: any
+  enabled: boolean
+  supportedPairs: LanguagePair[]
+  dailyInstallationQuota: number
+  disclosure: { version: string }
 }
 
-/** Page quality; absent for results rendered before the gateway persisted it. Never blocks READY. */
+/** Optional quality assessment from the gateway result manifest. */
 export interface PageQuality {
   status: 'OK' | 'NEEDS_REVIEW'
   issues: Array<'TEXT_NOT_RENDERED' | 'ALL_TEXT_NOT_RENDERED' | 'TEXT_TOO_SMALL'>
-}
-
-export interface Job {
-  contractVersion: string
-  jobRef: string
-  status: string
-  serverTime: string
-  error?: {
-    code: string
-    retryable: boolean
-  }
-  result?: {
-    manifestVersion: string
-    widthPx: number
-    heightPx: number
-    expiresAt: string
-    image: {
-      url: string
-      mimeType: string
-      byteSize: number
-      sha256: string
-      expiresAt: string
-    }
-    manifest: {
-      url: string
-      mimeType: string
-      byteSize: number
-      sha256: string
-      expiresAt: string
-    }
-    quality?: PageQuality
-  }
 }
 
 /** The volatile contract (v2): one synchronous call per page; nothing is stored or downloaded later. */
@@ -136,7 +112,7 @@ export function readProcessedPage(bytes: ArrayBuffer): ProcessedPage {
 
 export const gatewayClient = {
   async getCapabilities(): Promise<Capabilities> {
-    const response = await fetch(`${V2_BASE_URL}/capabilities`)
+    const response = await fetch(`${V2_BASE_URL}/capabilities?quotaView=effective`)
     if (!response.ok) throw await v2Failure(response)
     return { ...(await response.json()), etag: response.headers.get('etag') ?? '' }
   },
@@ -203,80 +179,6 @@ export const gatewayClient = {
     })
     return response.data
   },
-
-  async submitPage(
-    accessToken: string,
-    file: File,
-    sourceLanguage: string,
-    targetLanguage: string,
-    options: {
-      widthPx: number
-      heightPx: number
-      disclosureVersion: string
-      contextRef?: string
-      glossary?: ChapterTerm[]
-    },
-  ): Promise<Job & { idempotencyKey: string }> {
-    const idempotencyKey = crypto.randomUUID()
-    const formData = new FormData()
-    formData.append('page', file)
-    formData.append('mimeType', file.type)
-    formData.append('byteSize', file.size.toString())
-    formData.append('widthPx', String(options.widthPx))
-    formData.append('heightPx', String(options.heightPx))
-    formData.append('sourceLanguage', sourceLanguage)
-    formData.append('targetLanguage', targetLanguage)
-    formData.append('disclosureVersion', options.disclosureVersion)
-    formData.append('attemptRef', crypto.randomUUID())
-    // Pages of one chapter share it, so a name is translated the same way on all of them.
-    if (options.contextRef) formData.append('contextRef', options.contextRef)
-    // Names the gateway already decided for the chapter: refills its memory after a long pause.
-    if (options.contextRef && options.glossary?.length) formData.append('glossary', JSON.stringify(options.glossary))
-
-    const response = await client.post('/page-jobs', formData, {
-      headers: {
-        'Authorization': `Bearer ${accessToken}`,
-        'Idempotency-Key': idempotencyKey,
-        'Content-Type': 'multipart/form-data',
-      },
-    })
-    return { ...response.data, idempotencyKey }
-  },
-
-  async getJobByRef(accessToken: string, jobRef: string): Promise<Job> {
-    const response = await client.get(`/page-jobs/${jobRef}`, {
-      headers: {
-        'Authorization': `Bearer ${accessToken}`,
-      },
-    })
-    return response.data
-  },
-
-  async getJobByIdempotency(accessToken: string, idempotencyKey: string): Promise<Job> {
-    const response = await client.get(`/page-jobs/by-idempotency/${idempotencyKey}`, {
-      headers: {
-        'Authorization': `Bearer ${accessToken}`,
-      },
-    })
-    return response.data
-  },
-
-  async cancelJob(accessToken: string, jobRef: string): Promise<Job> {
-    const response = await client.post(`/page-jobs/${jobRef}/cancel`, {}, {
-      headers: {
-        'Authorization': `Bearer ${accessToken}`,
-      },
-    })
-    return response.data
-  },
-
-  async acknowledgeResult(accessToken: string, jobRef: string): Promise<void> {
-    await client.post(`/page-jobs/${jobRef}/ack`, {}, {
-      headers: {
-        'Authorization': `Bearer ${accessToken}`,
-      },
-    })
-  },
 }
 
 export async function readImageSize(file: File): Promise<{ widthPx: number; heightPx: number }> {
@@ -288,10 +190,14 @@ export async function readImageSize(file: File): Promise<{ widthPx: number; heig
   }
 }
 
-export async function downloadResultImage(url: string): Promise<Blob> {
-  const response = await fetch(url)
-  if (!response.ok) throw new Error(`Result download failed (HTTP ${response.status})`)
-  return response.blob()
+/** The page quality the result manifest (1.2) reports; absent in older manifests. */
+export function qualityOf(manifestJson: string): PageQuality | undefined {
+  try {
+    return (JSON.parse(manifestJson) as { quality?: PageQuality }).quality
+  } catch {
+    return undefined
+  }
 }
 
+/** Adds the names a result manifest (1.2, `terms`) reports; a name already kept is not changed. */
 export default gatewayClient

@@ -17,7 +17,7 @@ replicados ou estabelecidos por banco e mensageria. O módulo interno
 
 ## Infraestrutura compartilhada
 
-O arquivo [`core/docker-compose.yml`](core/docker-compose.yml) define o ambiente
+O arquivo [`apps/core/docker-compose.yml`](apps/core/docker-compose.yml) define o ambiente
 local:
 
 | Serviço       |  Porta local | Uso                            |
@@ -56,7 +56,7 @@ cd api
 ```
 
 Use `-Dspring-boot.run.profiles=dev` quando quiser executar os seeds de
-demonstração. Mais detalhes em [`core/README.md`](core/README.md).
+demonstração. Mais detalhes em [`apps/core/README.md`](apps/core/README.md).
 
 ### Jobs
 
@@ -73,13 +73,9 @@ estar acessíveis antes da inicialização; consulte o README de cada serviço.
 
 ### Gateway de tradução
 
-```bash
-cd api
-./mvnw -pl apps/translation-gateway spring-boot:run
-```
-
-O gateway possui banco PostgreSQL próprio e ainda não integra o Compose da Core
-nem a stack de produção. Nenhum upload real está habilitado nesta fase.
+O gateway mantém PostgreSQL dedicado. O [README do gateway](apps/translation-gateway/README.md#configuração-e-execução)
+explica como subir o serviço com o perfil `volatile`, testar a interface e usar
+um runtime Linux para processar páginas com provedores reais.
 
 ## Testes e build
 
@@ -151,9 +147,9 @@ Plano de implantação: [`../docs/deployment-plan.md`](../docs/deployment-plan.m
 - `trending-aggregator` é dono da projeção `title_trend_daily`.
 - `orphan-cleaner` corrige deriva; não substitui a consistência no caminho
   principal dos use cases.
-- `translation-gateway` é isolado da Core e será dono de identidade anônima,
-  idempotência e jobs privados de tradução; seu contrato permanece fail-closed
-  enquanto os gates legais/cloud estiverem abertos.
+- `translation-gateway` é isolado da Core e mantém identidade anônima,
+  idempotência e processamento remoto no contrato v2. A ativação depende da
+  configuração de providers e da admissão do runtime.
 - Mudanças de persistência devem seguir
   [`../docs/orm-persistence.md`](../docs/orm-persistence.md) e
   [`../docs/database-modeling.md`](../docs/database-modeling.md).

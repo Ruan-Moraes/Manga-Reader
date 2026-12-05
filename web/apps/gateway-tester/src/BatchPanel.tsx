@@ -2,48 +2,34 @@ import { useState } from 'react'
 import { useBatchTranslation } from './hooks/useBatchTranslation'
 import type { BatchItemStatus } from './hooks/useBatchTranslation'
 
-interface LanguagePair {
-  source: string
-  target: string
-}
+import type { LanguagePair } from './services/gatewayClient'
 
 interface Props {
   accessToken: string
   disclosureVersion: string
-  languages: string[]
   /** Pairs the gateway translates; any other combination is refused with unsupported-pair. */
-  pairs?: LanguagePair[]
+  pairs: LanguagePair[]
   dailyQuota?: number
 }
 
 const STATUS_STYLE: Record<BatchItemStatus, string> = {
   pending: 'bg-slate-200 text-slate-700 dark:bg-slate-600 dark:text-slate-200',
-  submitting: 'bg-blue-200 text-blue-800',
   processing: 'bg-blue-200 text-blue-800',
   saving: 'bg-purple-200 text-purple-800',
   done: 'bg-green-200 text-green-800',
   error: 'bg-red-200 text-red-800',
 }
 
-const DEFAULT_LANGUAGES = ['ja', 'en', 'es', 'ko', 'zh-Hans', 'zh-Hant', 'pt-BR']
-
-export default function BatchPanel({ accessToken, disclosureVersion, languages, pairs = [], dailyQuota }: Props) {
-  const options = languages.length > 0 ? languages : DEFAULT_LANGUAGES
-  // Only offer what the gateway translates: sources that have a pair, then that source's targets.
-  const sources = pairs.length > 0 ? [...new Set(pairs.map((pair) => pair.source))] : options
-  const targetsOf = (source: string) =>
-    pairs.length > 0 ? pairs.filter((pair) => pair.source === source).map((pair) => pair.target) : options
-  const [sourceLanguage, setSourceLanguage] = useState(sources.includes('ja') ? 'ja' : sources[0])
-  const [targetLanguage, setTargetLanguage] = useState(() => {
-    const targets = targetsOf(sourceLanguage)
-    return targets.includes('pt-BR') ? 'pt-BR' : targets[0]
-  })
+export default function BatchPanel({ accessToken, disclosureVersion, pairs, dailyQuota }: Props) {
+  const sources = [...new Set(pairs.map((pair) => pair.source))]
+  const targetsOf = (source: string) => pairs.filter((pair) => pair.source === source).map((pair) => pair.target)
+  const [selectedSource, setSource] = useState('ja')
+  const [selectedTarget, setTarget] = useState('pt-BR')
+  const sourceLanguage = sources.includes(selectedSource) ? selectedSource : sources[0]
   const targets = targetsOf(sourceLanguage)
-  const chooseSource = (source: string) => {
-    setSourceLanguage(source)
-    const next = targetsOf(source)
-    if (!next.includes(targetLanguage)) setTargetLanguage(next.includes('pt-BR') ? 'pt-BR' : next[0])
-  }
+  const targetLanguage = targets.includes(selectedTarget)
+    ? selectedTarget
+    : targets.includes('pt-BR') ? 'pt-BR' : targets[0]
   const [directory, setDirectory] = useState<FileSystemDirectoryHandle | null>(null)
   const { items, running, addFiles, clearFinished, start, stop } = useBatchTranslation()
 
@@ -73,8 +59,8 @@ export default function BatchPanel({ accessToken, disclosureVersion, languages, 
       <div className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
           {[
-            { label: 'Source language', value: sourceLanguage, set: chooseSource, codes: sources },
-            { label: 'Target language', value: targetLanguage, set: setTargetLanguage, codes: targets },
+            { label: 'Source language', value: sourceLanguage, set: setSource, codes: sources },
+            { label: 'Target language', value: targetLanguage, set: setTarget, codes: targets },
           ].map(({ label, value, set, codes }) => (
             <div key={label}>
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">{label}</label>
@@ -138,10 +124,10 @@ export default function BatchPanel({ accessToken, disclosureVersion, languages, 
           )}
         </div>
 
-        {dailyQuota !== undefined && items.length > dailyQuota && (
+        {dailyQuota !== undefined && dailyQuota > 0 && pending > dailyQuota && (
           <p className="text-xs text-yellow-700 dark:text-yellow-300">
             The gateway allows {dailyQuota} pages per installation per day; pages beyond that will fail with a quota
-            error. Create a new installation to continue.
+            error.
           </p>
         )}
 
@@ -150,14 +136,14 @@ export default function BatchPanel({ accessToken, disclosureVersion, languages, 
             onClick={() =>
               start({ accessToken, disclosureVersion, sourceLanguage, targetLanguage, directory })
             }
-            disabled={running || pending === 0}
+            disabled={running || pending === 0 || !targets.includes(targetLanguage)}
             className="flex-1 bg-purple-600 hover:bg-purple-700 disabled:bg-purple-400 text-white font-semibold py-3 px-4 rounded-lg transition"
           >
             {running ? 'Translating…' : `🚀 Translate ${pending} page${pending === 1 ? '' : 's'}`}
           </button>
           {running && (
             <button onClick={stop} className="px-4 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold">
-              Stop
+              Stop queue
             </button>
           )}
           <button
@@ -196,7 +182,7 @@ export default function BatchPanel({ accessToken, disclosureVersion, languages, 
                     {item.error && <p className="text-xs text-red-600 break-all">{item.error}</p>}
                   </div>
                   <span className={`text-xs font-semibold px-2 py-1 rounded-full shrink-0 ${STATUS_STYLE[item.status]}`}>
-                    {item.gatewayStatus && item.status === 'processing' ? item.gatewayStatus : item.status}
+                    {item.status}
                   </span>
                 </li>
               ))}

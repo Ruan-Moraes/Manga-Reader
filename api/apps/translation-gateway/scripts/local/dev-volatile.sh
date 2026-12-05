@@ -1,17 +1,12 @@
 #!/usr/bin/env bash
-# DEV LOCAL ONLY. The volatile gateway (contract v2: page in, translated page out, nothing stored) on 8084, against
-# real GCP providers, with the stored pipeline's analysis ported to it: balloon grouping (layout), re-reading of
-# doubtful speech, chapter memory and glossary, the Gemini review and LaMa inpainting.
-#
-# Uses the operator's private env file (gateway-real.env) for the providers and database, and overrides what the
-# volatile runtime requires: no storage, dispatch or download URLs, no multipart spooling, a small HTTP budget, the
-# native libwebp distribution for the render child, and no core dumps. See docs/architecture/volatile-pipeline-port.md.
-#
-# The native distribution is built once from the official libwebp 1.6.0 source (hash pinned by the gateway):
-#   scripts/native-image/render-native-package.mjs --platform linux-x86_64-glibc (see the port doc).
+# Local v2 gateway with real providers. Run inside the admitted Linux runtime.
 set -euo pipefail
-ENV_FILE="${GATEWAY_ENV_FILE:-$HOME/.config/toonlira/gateway-real.env}"
-[[ -f "$ENV_FILE" ]] || { echo "env file not found: $ENV_FILE (see gateway-real.env.example)"; exit 1; }
+[[ "$(uname -s)" == Linux ]] || {
+  echo "The volatile renderer requires Linux. See the gateway README." >&2
+  exit 1
+}
+ENV_FILE="${GATEWAY_ENV_FILE:-$HOME/.config/toonlira/gateway-volatile.env}"
+[[ -f "$ENV_FILE" ]] || { echo "env file not found: $ENV_FILE (see gateway-volatile.env.example)" >&2; exit 1; }
 # shellcheck disable=SC1090
 . "$ENV_FILE"
 ROOT="$(cd "$(dirname "$0")/../../../../.." && pwd)"
@@ -39,7 +34,7 @@ export GATEWAY_PRIVACY_POLICY_URL="${GATEWAY_PRIVACY_POLICY_URL:-https://toonlir
 export GATEWAY_TERMS_URL="${GATEWAY_TERMS_URL:-https://toonlira-rm.web.app/legal/terms}"
 export GATEWAY_PROVIDER_TRAINING_POLICY="${GATEWAY_PROVIDER_TRAINING_POLICY:-Google Cloud does not use customer content submitted to Cloud Vision or Cloud Translation to train or improve its models. Gemini on Vertex AI receives text only; Google Cloud may cache it for up to 24 hours, isolated to the project, and does not use that cache to train models.}"
 
-# Test batches go past the daily quotas: the private, unmetered test budget, valid for one day.
+# Private test window for corpus runs beyond daily quotas, valid for one day by default.
 export GATEWAY_TEST_BUDGET_ENABLED=true GATEWAY_TEST_UNMETERED=true GATEWAY_INSTALLATION_DAILY_QUOTA=0
 export GATEWAY_TEST_BUDGET_DEADLINE="${GATEWAY_TEST_BUDGET_DEADLINE:-$(date -u -d '+1 day' +%Y-%m-%dT%H:%M:%SZ)}"
 
@@ -62,4 +57,5 @@ export SERVER_PORT="${SERVER_PORT:-8084}"
 ulimit -c 0
 cd "$ROOT/api"
 exec ./mvnw -q -pl apps/translation-gateway spring-boot:run \
+  -Dspring-boot.run.profiles=volatile \
   -Dspring-boot.run.jvmArguments="-XX:-HeapDumpOnOutOfMemoryError -XX:-CreateCoredumpOnCrash -XX:ErrorFile=/dev/null --enable-native-access=ALL-UNNAMED"

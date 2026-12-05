@@ -6,7 +6,7 @@ import ValidationPanel from './ValidationPanel'
 import ResultsPage from './results/ResultsPage'
 import ChapterViewer from './results/ChapterViewer'
 import { useHashRoute } from './results/useHashRoute'
-import type { Installation, Session, Job } from './services/gatewayClient'
+import type { Installation, Session } from './services/gatewayClient'
 
 export default function App() {
   const [screen, runId, chapterId] = useHashRoute()
@@ -19,8 +19,6 @@ export default function App() {
 function Tester() {
   const [installation, setInstallation] = useState<Installation | null>(null)
   const [session, setSession] = useState<Session | null>(null)
-  const [currentJobRef, setCurrentJobRef] = useState<string | null>(null)
-  const [jobHistory, setJobHistory] = useState<Job[]>([])
 
   // Capabilities query
   const { data: capabilities, isLoading: capLoading } = useQuery({
@@ -47,36 +45,12 @@ function Tester() {
     },
   })
 
-  // Get job query
-  const { data: currentJob, isLoading: jobLoading, refetch: refetchJob } = useQuery({
-    queryKey: ['job', currentJobRef],
-    queryFn: () => gatewayClient.getJobByRef(session!.accessToken, currentJobRef!),
-    enabled: !!session && !!currentJobRef,
-    refetchInterval: (query) => (query.state.data?.status === 'READY' ? false : 2000),
-  })
-
   const handleCreateInstallation = () => {
     createInstallationMutation.mutate()
   }
 
   const handleCreateSession = () => {
     createSessionMutation.mutate()
-  }
-
-  const handleCancelJob = async () => {
-    if (currentJobRef && session) {
-      const result = await gatewayClient.cancelJob(session.accessToken, currentJobRef)
-      setJobHistory((prev) =>
-        prev.map((job) => (job.jobRef === currentJobRef ? result : job))
-      )
-    }
-  }
-
-  const handleAcknowledgeResult = async () => {
-    if (currentJobRef && session) {
-      await gatewayClient.acknowledgeResult(session.accessToken, currentJobRef)
-      refetchJob()
-    }
   }
 
   return (
@@ -106,7 +80,7 @@ function Tester() {
                 </div>
               ) : capabilities ? (
                 <div className="space-y-2 text-sm">
-                  <p className="text-green-600 dark:text-green-400">✅ Gateway Online</p>
+                  <p className="text-green-600 dark:text-green-400">{capabilities.enabled ? 'Gateway disponível para tradução' : 'Gateway online · tradução desativada'}</p>
                   <p className="text-slate-600 dark:text-slate-300">
                     Gerado: {new Date(capabilities.generatedAt).toLocaleTimeString()}
                   </p>
@@ -118,7 +92,7 @@ function Tester() {
                   </p>
                 </div>
               ) : (
-                <p className="text-red-600 dark:text-red-400">❌ Gateway Offline</p>
+                <p className="text-red-600 dark:text-red-400">Não foi possível obter as capacidades do gateway</p>
               )}
             </div>
 
@@ -129,11 +103,16 @@ function Tester() {
               </h2>
               <button
                 onClick={handleCreateInstallation}
-                disabled={createInstallationMutation.isPending}
+                disabled={createInstallationMutation.isPending || !capabilities?.enabled}
                 className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold py-2 px-4 rounded-lg transition"
               >
                 {createInstallationMutation.isPending ? 'Criando...' : 'Criar Instalação'}
               </button>
+              {createInstallationMutation.isError && (
+                <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-300">
+                  Não foi possível criar a instalação.
+                </p>
+              )}
 
               {installation && (
                 <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-950 rounded-lg space-y-2">
@@ -149,11 +128,16 @@ function Tester() {
 
                   <button
                     onClick={handleCreateSession}
-                    disabled={createSessionMutation.isPending || !installation}
+                    disabled={createSessionMutation.isPending || !capabilities?.enabled}
                     className="w-full mt-2 bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white font-semibold py-2 px-4 rounded-lg transition"
                   >
                     {createSessionMutation.isPending ? 'Criando Sessão...' : 'Criar Sessão'}
                   </button>
+                  {createSessionMutation.isError && (
+                    <p role="alert" className="text-sm text-red-600 dark:text-red-300">
+                      Não foi possível criar a sessão.
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -173,151 +157,22 @@ function Tester() {
             </div>
           </div>
 
-          {/* Center Column - Job Submission */}
+          {/* Translation tools */}
           <div className="lg:col-span-2 space-y-6">
-            {capabilities && (
+            {capabilities?.enabled && (
               <ValidationPanel
-                disclosureVersion={capabilities.disclosure?.version ?? ''}
-                pairs={capabilities.supportedPairs ?? []}
+                disclosureVersion={capabilities.disclosure.version}
+                pairs={capabilities.supportedPairs}
               />
             )}
 
-            {session && (
+            {session && capabilities?.enabled && capabilities.supportedPairs.length > 0 && (
               <BatchPanel
                 accessToken={session.accessToken}
-                disclosureVersion={capabilities?.disclosure?.version ?? ''}
-                languages={capabilities?.supportedLanguages ?? []}
-                pairs={capabilities?.supportedPairs ?? []}
-                dailyQuota={capabilities?.dailyInstallationQuota}
+                disclosureVersion={capabilities.disclosure.version}
+                pairs={capabilities.supportedPairs}
+                dailyQuota={capabilities.dailyInstallationQuota}
               />
-            )}
-
-            {/* Current Job Status */}
-            {currentJobRef && session && (
-              <div className="bg-white dark:bg-slate-800 rounded-lg shadow-lg p-6">
-                <div className="flex justify-between items-center mb-4">
-                  <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
-                    📦 Job em Andamento
-                  </h2>
-                  <button
-                    onClick={() => refetchJob()}
-                    className="text-sm bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 px-3 py-1 rounded transition"
-                  >
-                    🔄 Recarregar
-                  </button>
-                </div>
-
-                {jobLoading ? (
-                  <div className="animate-pulse space-y-3">
-                    <div className="h-2 bg-slate-200 dark:bg-slate-700 rounded" />
-                    <div className="h-2 bg-slate-200 dark:bg-slate-700 rounded w-5/6" />
-                  </div>
-                ) : currentJob ? (
-                  <div className="space-y-3">
-                    <p className="font-mono text-xs text-slate-600 dark:text-slate-400 break-all">
-                      Ref: {currentJob.jobRef}
-                    </p>
-
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`px-3 py-1 rounded-full text-sm font-semibold ${
-                          currentJob.status === 'READY'
-                            ? 'bg-green-200 dark:bg-green-900 text-green-800 dark:text-green-100'
-                            : currentJob.status === 'PROCESSING'
-                              ? 'bg-blue-200 dark:bg-blue-900 text-blue-800 dark:text-blue-100'
-                              : 'bg-yellow-200 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-100'
-                        }`}
-                      >
-                        {currentJob.status}
-                      </span>
-                      {currentJob.status === 'PROCESSING' && (
-                        <div className="animate-spin">⌛</div>
-                      )}
-                    </div>
-
-                    {currentJob.error && (
-                      <div className="p-3 bg-red-50 dark:bg-red-950 rounded-lg">
-                        <p className="text-sm font-semibold text-red-600 dark:text-red-300">
-                          Erro: {currentJob.error.code}
-                        </p>
-                        <p className="text-xs text-red-600 dark:text-red-300">
-                          Retentável: {currentJob.error.retryable ? 'Sim' : 'Não'}
-                        </p>
-                      </div>
-                    )}
-
-                    {currentJob.result && (
-                      <div className="p-3 bg-green-50 dark:bg-green-950 rounded-lg space-y-2">
-                        <p className="text-sm font-semibold text-green-600 dark:text-green-300">
-                          ✓ Resultado Disponível
-                        </p>
-                        <p className="text-xs text-green-600 dark:text-green-300">
-                          Dimensões: {currentJob.result.widthPx}x{currentJob.result.heightPx}
-                        </p>
-                        {currentJob.result.quality?.status === 'NEEDS_REVIEW' && (
-                          <p
-                            className="text-xs font-semibold text-amber-700 dark:text-amber-300"
-                            title={currentJob.result.quality.issues.join(', ')}
-                          >
-                            ⚠ Revisar: parte do texto ficou no idioma original
-                          </p>
-                        )}
-                      </div>
-                    )}
-
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Horário: {new Date(currentJob.serverTime).toLocaleTimeString()}
-                    </p>
-
-                    {/* Action Buttons */}
-                    <div className="flex gap-2 pt-2">
-                      {currentJob.status !== 'READY' && (
-                        <button
-                          onClick={handleCancelJob}
-                          className="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg transition"
-                        >
-                          ❌ Cancelar
-                        </button>
-                      )}
-                      {currentJob.status === 'READY' && (
-                        <button
-                          onClick={handleAcknowledgeResult}
-                          className="flex-1 bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition"
-                        >
-                          ✅ Confirmar Recebimento
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ) : null}
-              </div>
-            )}
-
-            {/* Job History */}
-            {jobHistory.length > 0 && (
-              <div className="bg-white dark:bg-slate-800 rounded-lg shadow-lg p-6">
-                <h2 className="text-xl font-semibold mb-4 text-slate-900 dark:text-white">
-                  📋 Histórico de Jobs
-                </h2>
-                <div className="space-y-2 max-h-64 overflow-y-auto">
-                  {jobHistory.map((job, idx) => (
-                    <div
-                      key={idx}
-                      onClick={() => setCurrentJobRef(job.jobRef)}
-                      className="p-3 bg-slate-50 dark:bg-slate-700 rounded-lg cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-600 transition"
-                    >
-                      <div className="flex justify-between items-center">
-                        <p className="text-sm font-mono text-slate-700 dark:text-slate-300">
-                          {job.jobRef.slice(0, 8)}...
-                        </p>
-                        <span className="text-xs font-semibold px-2 py-1 rounded-full bg-slate-200 dark:bg-slate-600 text-slate-700 dark:text-slate-300">
-                          {job.status}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
             )}
           </div>
         </div>
@@ -325,7 +180,7 @@ function Tester() {
         {/* Footer */}
         <div className="mt-8 p-4 bg-slate-100 dark:bg-slate-800 rounded-lg text-center text-sm text-slate-600 dark:text-slate-400">
           <p>
-            Gateway Tester v0.1.0 • Conectado a: <code>/api → http://localhost:8084</code>
+            Gateway Tester v0.1.0 • Conectado a: <code>/api</code>
           </p>
         </div>
       </div>

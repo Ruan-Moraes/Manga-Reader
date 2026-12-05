@@ -51,12 +51,7 @@ capabilities indisponíveis.
 
 ## Rodar localmente
 
-1. Distribuição nativa do libwebp (uma vez): baixar o source oficial 1.6.0 (hash fixado em
-   `NativeCodecDistribution.SOURCE_HASH`), compilar compartilhado num `ubuntu:24.04` com as opções de
-   [`rendering-native-distribution.md`](../rendering/rendering-native-distribution.md) e empacotar com
-   `scripts/native-image/render-native-package.mjs --platform linux-x86_64-glibc` em `.local/native-build/dist`.
-2. `scripts/local/dev-volatile.sh`: reaproveita `gateway-real.env` e sobrescreve o que o runtime volátil exige
-   (sem storage, dispatch, URLs ou multipart; orçamento HTTP pequeno; sem core dump), usa um banco local separado
-   (`manga_translation_gateway_v2`) e o orçamento de teste sem cota de um dia.
-3. O testador (`web/apps/gateway-tester`) já fala v2: uma chamada por página, glossário antes e espera quando o
-   gateway está ocupado.
+Use o [launcher v2 e o Gateway Tester](../../README.md#configuração-e-execução).
+O launcher usa um banco PostgreSQL separado, os provedores selecionados e a
+distribuição nativa do renderer. O painel de validação envia uma página por
+requisição e pode repor o glossário antes de traduzir a próxima.

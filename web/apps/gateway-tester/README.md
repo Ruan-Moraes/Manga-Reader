@@ -1,59 +1,34 @@
 # Gateway Tester
 
-Frontend web para testar e debugar o Translation Gateway em ambiente de desenvolvimento.
+Interface de desenvolvimento para rodar e comparar traduções do Toonlira. A API de
+identidade cria a instalação e a sessão. O processamento usa a resposta binária
+direta do gateway v2.
 
-## Features
+## Executar
 
-- 📊 Monitoramento de status do gateway em tempo real
-- 🔧 Criação de instalações e sessões
-- 📄 Upload e envio de páginas para processamento
-- 📦 Acompanhamento de jobs em tempo real
-- 📋 Histórico de requisições
-- 🧪 Pipeline de validação: traduz um corpus de capítulos livres de direitos e grava tudo em um lote (`corpus/runs/`) — ver [`corpus/README.md`](corpus/README.md)
-- 🎨 UI moderna com Tailwind CSS e temas dark/light
-
-## Tech Stack
-
-- React 18
-- TypeScript
-- Vite
-- Tailwind CSS
-- React Query
-- Axios
-
-## Getting Started
+Configure e inicie o [Translation Gateway](../../../api/apps/translation-gateway/README.md#configuração-e-execução).
+No workspace web, rode:
 
 ```bash
-# Instalar dependências do workspace
-cd web
-pnpm install
-
-# Desenvolver
-pnpm --filter gateway-tester dev
-
-# Build
-pnpm --filter gateway-tester build
-
-# Preview
-pnpm --filter gateway-tester preview
+pnpm dev:gateway
 ```
 
-## Como Usar
+Abra http://localhost:5175. O Vite encaminha `/api` para `http://localhost:8084`.
+Para apontar a outro runtime, defina `GATEWAY_TESTER_TARGET` antes de iniciar o Vite.
 
-1. Certifique-se que o Translation Gateway está rodando em `http://localhost:8084`
-2. Abra `http://localhost:5175` no navegador
-3. Clique em "Criar Instalação" para obter as credenciais
-4. Clique em "Criar Sessão" para autenticar
-5. Selecione uma imagem e configure os idiomas
-6. Clique em "Enviar Página" para processar
-7. Acompanhe o progresso do job em tempo real
+- **Lote de arquivos** — crie uma instalação e uma sessão, escolha um par de
+  idiomas anunciado pelo gateway e selecione páginas JPEG, PNG ou WebP. O tester
+  processa uma página por vez e salva o WebP no destino escolhido. **Stop queue**
+  deixa a página em curso terminar e mantém as seguintes aguardando.
+- **Pipeline de validação** — selecione um capítulo do
+  [corpus](corpus/README.md). O painel abre sua própria sessão e grava o
+  manifesto, a imagem traduzida e o relatório em `corpus/runs/`.
+- Processamento real exige que as capacidades da v2 estejam disponíveis e
+  habilitadas. Cada página pode gerar chamadas pagas.
 
-## API Endpoints Testados
+## Verificações
 
-- `GET /v1/capabilities` - Status e capacidades
-- `POST /v1/anonymous/installations` - Criar instalação
-- `POST /v1/anonymous/sessions` - Criar sessão
-- `POST /v1/page-jobs` - Enviar página
-- `GET /v1/page-jobs/{jobRef}` - Status do job
-- `POST /v1/page-jobs/{jobRef}/cancel` - Cancelar job
-- `POST /v1/page-jobs/{jobRef}/ack` - Confirmar resultado
+```bash
+pnpm build:gateway
+pnpm test:gateway
+```

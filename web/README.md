@@ -1,6 +1,6 @@
 # Frontend — `web/`
 
-Workspace pnpm com múltiplas aplicações React, ferramentas e pacotes compartilhados.
+Workspace pnpm com três aplicações React e ferramentas de desenvolvimento.
 
 ## Estrutura
 
@@ -43,15 +43,18 @@ pnpm --filter gateway-tester dev
 
 **Encaminhamento de API durante desenvolvimento:**
 - `toonlira` e `landing-page`: `/api` → `http://localhost:8080` (Core API)
-- `gateway-tester`: `/api` → `http://localhost:8084` (Translation Gateway)
+- `gateway-tester`: `/api` → `http://localhost:8084` (Translation Gateway v2).
+  Use `GATEWAY_TESTER_TARGET` para apontar o proxy a outro endereço.
 
 ## Comandos do workspace
 
 ```bash
 pnpm build:app          # aplicação principal
 pnpm build:landing      # landing page
+pnpm build:gateway      # tester de tradução
 pnpm test:app           # testes do toonlira
 pnpm test:landing       # testes da landing page
+pnpm test:gateway       # testes do tester
 
 pnpm i18n:clean         # relatório dry-run das duas aplicações
 pnpm i18n:clean:app:write
@@ -68,9 +71,7 @@ com forks:
 pnpm --filter toonlira exec vitest run --pool=forks
 ```
 
-O script agregado `pnpm build` existe no manifest, mas atualmente falha porque
-os quatro pacotes em `packages/` não declaram um script `build`. Até que o
-orquestrador seja corrigido, use `build:app` e `build:landing` separadamente.
+`pnpm build` compila os três apps do workspace.
 
 ## Aplicações
 
@@ -79,7 +80,7 @@ orquestrador seja corrigido, use `build:app` e `build:landing` separadamente.
 Aplicação principal com Feature-Sliced Design, roteamento, autenticação,
 catálogo, leitor e áreas de comunidade/administração.
 
-Consulte [`toonlira/README.md`](toonlira/README.md) para variáveis,
+Consulte [`toonlira/README.md`](apps/toonlira/README.md) para variáveis,
 estrutura, execução e gates.
 
 ### Landing page
@@ -87,14 +88,19 @@ estrutura, execução e gates.
 Aplicação de página única com estrutura própria baseada em seções. Não adota o
 FSD completo da aplicação principal.
 
-Consulte [`landing-page/README.md`](landing-page/README.md).
+Consulte [`landing-page/README.md`](apps/landing-page/README.md).
+
+### Gateway Tester
+
+Ferramenta de desenvolvimento para testar lotes e revisar qualidade da tradução no contrato v2.
+Consulte o [README do tester](apps/gateway-tester/README.md).
 
 ## Independência dos apps
 
 Cada app em `apps/` é autocontido: não há pacotes compartilhados no
 workspace. Brand (`shared/config/brand.generated.ts`), ícones (`public/`) e
 tsconfig vivem dentro de cada app, o que facilita extrair qualquer um deles do
-monorepo. `scripts/brand/brand.mjs` gera os arquivos de brand em cada app.
+monorepo. `../scripts/brand/brand.mjs` gera os arquivos de brand em cada app.
 
 Diretórios locais de design/handoff ignorados pelo Git não são dependências de
 runtime e não devem ser importados pelo código.
