@@ -1,8 +1,8 @@
 # Review — MOB-FEAT-024
 
 - Spec revisada: `spec.md`
-- Implementação/revisão: commits 1ed803c5e76f2c3d76c3f06ad3d5c3f46170f1c0 (selo e fade) e
-  f981c0c8cdc3851b896568b41f504fe670bfe117 (toast)
+- Implementação/revisão: commit 1ed803c5e76f2c3d76c3f06ad3d5c3f46170f1c0 (selo e fade) e
+  commit f981c0c8cdc3851b896568b41f504fe670bfe117 (toast)
 - Gate na entrada do planejamento: `open`
 - Dependências verificadas: `MOB-FEAT-022` em `verification-pending`
 - Verdict: `verification-pending`

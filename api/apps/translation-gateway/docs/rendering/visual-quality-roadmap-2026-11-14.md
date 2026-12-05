@@ -2,7 +2,7 @@
 
 Origem: auditoria visual das 12 páginas de *Ubunchu!* ep. 01 (pt-BR), que reprovou o lote
 (balões vazios, resíduos, remendos sobre a arte, fontes gigantes, SFX/UI traduzidos como fala,
-sem gate de qualidade). Registro no débito técnico: DT-77 em [`docs/tech-debt.md`](../../../../../docs/tech-debt.md).
+sem gate de qualidade). Registro no débito técnico: DT-78 em [`docs/tech-debt.md`](../../../../../docs/tech-debt.md).
 Contrato do manifesto: [rendering-contracts.md](rendering-contracts.md).
 
 ## Feito

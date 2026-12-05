@@ -6,7 +6,7 @@ verificado** e **o que conferir na auditoria**. Marque `[x]` ao auditar.
 
 Origem: auditoria visual da tradução de Ubunchu! (balões vazios, resíduo, remendos sobre a arte, fontes gigantes,
 SFX/UI traduzidos como fala) → roadmap [`rendering/visual-quality-roadmap-2026-11-14.md`](rendering/visual-quality-roadmap-2026-11-14.md)
-e DT-77 em [`docs/tech-debt.md`](../../../../docs/tech-debt.md).
+e DT-78 em [`docs/tech-debt.md`](../../../../docs/tech-debt.md).
 
 ## 0. Estado na hora desta auditoria
 

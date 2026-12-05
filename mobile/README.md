@@ -67,12 +67,11 @@ Em verificação ou ainda não implementado:
   armazenamento privado no aparelho. A 017 integra consentimento versionado,
   submissão binária, recibos sem conteúdo, interrupção local e ambiguidade sem
   reenvio automático. As revisões técnicas
-  017–019 estão em verificação, com qualidade humana e admissão abertas. As
-  etapas 020/021 têm gates abertos após essa revisão; a aquisição direta e o
-  commit local da 021 estão tecnicamente prontos em verification-pending,
-  com ciclo nativo/offline ainda sem prova. A 020 continua em execução, com
-  provas locais da candidata6 e admissão AMD64 pendente. Evidências de aquisição
-  pelo transporte anterior são históricas. O resultado só pode ser
+  017–021 estão registradas como `verification-pending`, com gates de
+  implementação abertos. Seguem pendentes a validação de qualidade dos providers,
+  a admissão em Linux AMD64 e a prova de entrega, commit local e leitura offline
+  no aparelho. As revisões e respectivas evidências estão no
+  [registry](docs/specs/registry.md#processamento-volátil). O resultado só pode ser
   `READY` após validação e commit local. O simulador não libera esse fluxo;
 - catálogo, detalhes de obras e biblioteca sincronizada com conta;
 - fórum, perfil e outras tabs com dados;
@@ -284,10 +283,8 @@ login obrigatório, dependência da Core ou placeholders em requisitos futuros.
 2. **Prova ponta a ponta:** consentimento remoto, gateway separado, OCR,
    tradução, renderização e reader local. O contrato vigente 017–021 é volátil:
    nenhum conteúdo persistido no servidor, entrega na mesma sessão e validação/
-   commit no aparelho antes da leitura. 017–019 e 021 estão em verification-pending;
-   020 está in-progress e os gates de 020/021 estão abertos. As revisões e o
-   [registry](docs/specs/registry.md) identificam
-   as provas atuais e as pendências, sem herdar aceites do transporte anterior.
+   commit no aparelho antes da leitura. O [registry](docs/specs/registry.md#processamento-volátil)
+   acompanha o status e as verificações em aberto.
 3. **Continuidade:** processamento incremental e retry; biblioteca e retomada
    offline locais estão implementadas com verificação física pendente.
 4. **Qualidade e proteção:** edição, benchmark, identidade anônima, quotas e controle de abuso.

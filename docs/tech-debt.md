@@ -1,6 +1,6 @@
 # Toonlira — Dívidas Técnicas
 
-> Última revisão documental: 19 de julho de 2026.
+> Revisão do índice e dos status de tradução em 4 de dezembro de 2026.
 >
 > Este arquivo é a **única fonte ativa** para as dívidas técnicas do projeto.
 
@@ -13,13 +13,13 @@ fica no git); aqui só permanecem dívidas abertas, adiadas ou com resíduo.
 
 | Área | Itens com ação ou acompanhamento pendente |
 |---|---|
-| Qualidade | DT-02 (testes de componente/E2E) |
+| Qualidade | DT-02 (testes de componente/E2E), DT-79 (integridade das verificações de tradução e mobile) |
 | Produção e infraestrutura | DT-03 (CI/CD), DT-09 (conteúdo legal), DT-21 (validação da migração em staging), DT-59 (notas operacionais de refresh token) e DT-73 (lock distribuído do trending) |
 | Produto e governança | DT-44 (funcionalidades adiadas, inclusive armazenamento/upload de mídia), DT-48 (resíduos do perfil) e DT-74 (default de analytics comportamental) |
 | Arquitetura e persistência | DT-50 (resíduos da unificação de comentários), DT-52 (escrita cross-DB não atômica), DT-67 (sessões analytics multiaba/offline), DT-69 (outbox de eventos) e DT-70 (invalidação imediata de access tokens) |
 | Performance e escala | DT-71 (exportação de dados sem streaming) e DT-72 (filtro adulto da biblioteca em memória) |
 | Interface | DT-58 (tokens e portais de elementos flutuantes) |
-| Pipeline de tradução | DT-76 (renderização híbrida) e DT-77 (cotas, benefícios e preços das assinaturas web/app) |
+| Pipeline de tradução | DT-76 (renderização híbrida), DT-77 (cotas e preço) e DT-78 (qualidade visual) |
 
 > **Decisão 2026-05-16**: o projeto ainda **não vai a produção**. Itens que exigem
 > infraestrutura grande (CI/CD, jobs de limpeza, observabilidade, conteúdo legal
@@ -519,9 +519,8 @@ testado por região e trilha auditável quando a base exigir consentimento.
 
 ### DT-76: Renderização híbrida de tradução — **Urgente/P1**
 
-**Estado:** aberto, registrado em 2026-10-18 por solicitação de Ruan. Continuar
-implementando e validando a 020 no servidor; esta prioridade não muda os contratos
-ativos nem autoriza implementação/ativação mobile antecipada.
+**Estado:** aberto, registrado em 2026-10-18 por solicitação de Ruan. A MOB-FEAT-020 está em verificação. Esta dívida acompanha a comparação de
+alternativas de composição e a caracterização do custo e da qualidade.
 
 **Objetivo:** investigar OCR/tradução remotos com composição visual leve no
 aparelho: instruções de cobertura/texto para fundos simples e, se a medição
@@ -554,14 +553,7 @@ média e alta. Mostrar valor e franquia antes da compra. Ver
 
 ---
 
-## Histórico de priorização
-
-As prioridades registradas durante cada auditoria permanecem no corpo dos
-itens. O índice no início deste arquivo representa a visão consolidada atual;
-não manter uma segunda tabela de contagens evita que itens resolvidos continuem
-aparecendo como pendentes.
-
-### DT-77: Qualidade visual da tradução — Fase 2 da auditoria Ubunchu! (2026-11-14)
+### DT-78: Qualidade visual da tradução — Fase 2 da auditoria Ubunchu! (2026-11-14)
 
 **Estado:** Fase 1 feita (preservar original em overflow, teto de fonte por
 mediana, termos protegidos/`translate="no"`, textos só-literais sem tradução,
@@ -601,3 +593,19 @@ detector leem (「上手くいく」, pág. 03) fica no original. Pendente:
   ligar OCR/tradução do worker no Terraform — ver `api/apps/translation-gateway/docs/architecture/language-layer.md`.
 
 Fonte: auditoria visual das 12 páginas pt-BR (relatório anexado na conversa de 2026-11-14).
+
+
+---
+
+### DT-79: Evidências e gates de verificação da tradução e do mobile
+
+**Estado:** aberto em 2026-12-04. O gate SDD do mobile detectou reviews com
+referências de implementação que precisam ser reconciliadas com a árvore
+integrada. As referências devem apontar para as evidências efetivamente
+revisadas. A suíte do gateway encontrou um teste de cadeia de migrações que
+esperava V11 após a introdução de V12 a V14. Testes de disponibilidade do
+renderizador também usam a espera de produção pelo slot, prolongando a suíte.
+
+**Critério de aceite:** recuperar a cadeia de evidências das specs indicadas
+pelo gate; alinhar a asserção da cadeia de migrações com o contrato que o teste
+protege e manter a cobertura de concorrência com esperas de teste limitadas.
