@@ -43,7 +43,9 @@ contêm instruções operacionais específicas.
 - [`../web/README.md`](../web/README.md): workspace frontend.
 - [`../web/apps/toonlira/README.md`](../web/apps/toonlira/README.md): aplicação web principal.
 - [`../web/apps/landing-page/README.md`](../web/apps/landing-page/README.md): landing page.
+- [`../web/apps/gateway-tester/README.md`](../web/apps/gateway-tester/README.md): tester de tradução.
 - [`../mobile/README.md`](../mobile/README.md): aplicativo mobile.
+- [Auditorias e evidências históricas](audits/README.md).
 
 ## Regra de manutenção
 

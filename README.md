@@ -3,8 +3,8 @@
 Plataforma para leitura de mangás, manhwas e manhuas, com catálogo, leitor,
 biblioteca, avaliações, notícias, grupos, fórum, eventos, assinaturas e loja.
 
-O projeto é um monorepo composto por uma API Spring Boot, três jobs auxiliares,
-duas aplicações web e um aplicativo mobile em Expo.
+O monorepo reúne a API Core, três jobs auxiliares, o gateway de tradução,
+três apps web e o aplicativo mobile em Expo.
 
 ## Arquitetura
 
@@ -32,10 +32,11 @@ Toonlira/
 │   ├── libs/testing-support/          # Utilitários internos de testes
 │   └── docker-compose.prod.yml       # Base da stack de produção
 ├── web/
-│   ├── toonlira/                 # Aplicação React principal
-│   ├── landing-page/                 # Landing page
-│   ├── packages/                     # Pacotes compartilhados
-│   └── scripts/                      # Ferramentas do workspace
+│   ├── apps/
+│   │   ├── toonlira/                 # Aplicação React principal
+│   │   ├── landing-page/             # Landing page
+│   │   └── gateway-tester/           # Interface de desenvolvimento da tradução
+│   └── tools/scripts/                # Ferramentas do workspace
 ├── mobile/                           # React Native + Expo
 └── docs/                             # Guias normativos e documentos de apoio
 ```
@@ -43,6 +44,7 @@ Toonlira/
 Documentação por área:
 
 - [Backend](api/README.md)
+- [Gateway de tradução e teste local](api/apps/translation-gateway/README.md#configuração-e-execução)
 - [Workspace web](web/README.md)
 - [Aplicativo mobile](mobile/README.md)
 - [Índice completo da documentação](docs/README.md)
@@ -157,10 +159,8 @@ Consulte [`docs/deployment-plan.md`](docs/deployment-plan.md) e as pendências e
 Os guias em `docs/` são normativos. Antes de modificar uma área, consulte o
 [índice da documentação](docs/README.md) e o README do módulo correspondente.
 
-A auditoria de 2 de julho de 2026 está preservada em
-[`docs/audits/2026-07-02-project-audit.md`](docs/audits/2026-07-02-project-audit.md)
-como registro histórico; não deve ser usada como fonte do estado operacional
-atual.
+Relatórios e evidências de auditorias anteriores ficam no
+[arquivo de auditorias](docs/audits/README.md).
 
 ---
 

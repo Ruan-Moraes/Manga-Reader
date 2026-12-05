@@ -150,3 +150,7 @@ coverage/
 /api/apps/translation-gateway/infra/terraform/terraform.tfvars
 /api/apps/translation-gateway/infra/terraform/*.auto.tfvars
 /api/apps/translation-gateway/infra/terraform/*.auto.tfvars.json
+
+# Local attachments and Android test builds
+/.codex-attachments/
+/artifacts/*.apk

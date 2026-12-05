@@ -31,7 +31,7 @@ Não foram verificadas listagem, pesquisa, filtros, ordenação, paginação, cr
 - Nenhum registro foi criado, editado, ativado, desativado ou excluído.
 - Nenhum dos prefixos de auditoria foi usado na aplicação.
 - Nenhum código-fonte foi alterado.
-- Nenhuma screenshot funcional pôde ser capturada; o diretório de evidências foi reservado em `.audit-admin/evidence/catalogos/`.
+- Nenhuma screenshot funcional pôde ser capturada; o diretório de evidências foi reservado em `evidence/catalogos/`.
 
 ## Bugs ADM
 

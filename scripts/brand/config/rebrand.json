@@ -26,7 +26,7 @@
     { "from": "mangareader", "to": "toonlira" },
     { "from": "mr-", "to": "ui-" }
   ],
-  "ignoredDirectories": [".git", ".pnpm-store", ".idea", ".audit-admin", "node_modules", "target", "dist", "build", "coverage", ".expo", ".terraform"],
+  "ignoredDirectories": [".git", ".pnpm-store", ".idea", "audits", "node_modules", "target", "dist", "build", "coverage", ".expo", ".terraform"],
   "ignoredPaths": ["scripts/brand/brand.mjs", "scripts/brand/config/rebrand.json"],
   "semanticAllowlist": [
     { "path": "web/apps/toonlira/src/i18n/locales/en-US/manga.json", "text": "Manga reader", "reason": "Functional landmark for a manga-reading surface, not the platform name." },

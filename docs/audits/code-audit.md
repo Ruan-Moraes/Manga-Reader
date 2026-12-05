@@ -69,8 +69,8 @@ Os globs abaixo são mutuamente exclusivos e cobrem os 306 caminhos retornados p
 | `web/.../src/styles/**` (1) | 1 M | CSS / Tailwind | Baixo | Parcialmente analisado |
 | `web/.../src/test/**` (1) | 1 M | MSW | Médio | Analisado |
 | `docs/architecture.md` (1) | 1 M | documentação normativa | Médio | Analisado com problemas |
-| `ADMIN_AUDIT_REPORT.md` e `.audit-admin/*.md` (4) | 4 A | relatórios funcionais | Baixo | Analisado com problemas |
-| `.audit-admin/evidence/root/*.jpg` (8) | 8 A | evidência binária | Baixo | Metadados validados como JPEG |
+| `admin/report.md` e `admin/*.md` (4) | 4 A | relatórios funcionais | Baixo | Analisado com problemas |
+| `admin/evidence/root/*.jpg` (8) | 8 A | evidência binária | Baixo | Metadados validados como JPEG |
 
 Não há dependências vendorizadas, bundles, diretórios de build ou arquivos gerados entre os 306 itens. Os oito binários são evidências funcionais, não implementação. Os 43 testes com padrão `*Test.java`/`*.test.*` e o handler MSW foram tratados como testes; as cinco migrations e os 18 bundles de mensagens/locales foram separados da implementação funcional.
 
@@ -191,7 +191,7 @@ Alinhar o contrato de tipos ou canonicalizar o ID na fronteira, com teste de UI 
 
 #### Arquivos relacionados
 
-`AuthorResponse.java`, `PublisherResponse.java`, `DashboardPublishers.tsx`, `ADMIN_AUDIT_REPORT.md:354-395`.
+`AuthorResponse.java`, `PublisherResponse.java`, `DashboardPublishers.tsx`, `admin/report.md:354-395`.
 
 ### AUD-004 — Rollback concorrente pode sobrescrever marcações de lançamentos já confirmadas
 
@@ -791,7 +791,7 @@ Usar o hook canônico com 6 ou alinhar chave e chamada.
 
 **Severidade:** Baixa  
 **Categoria:** Manutenibilidade  
-**Arquivo:** `.audit-admin/evidence/root/*.jpg` (antes da correção, `.png`)  
+**Arquivo:** `admin/evidence/root/*.jpg` (antes da correção, `.png`)\
 **Linhas:** não aplicável  
 **Módulo:** Artefatos de auditoria  
 **Status:** Confirmado
@@ -818,7 +818,7 @@ Corrigir extensão/formato e manter evidências/relatórios em commit ou armazen
 
 #### Arquivos relacionados
 
-`ADMIN_AUDIT_REPORT.md`, `.audit-admin/agent-*.md`.
+`admin/report.md`, `admin/agent-*.md`.
 
 ### AUD-023 — Comentário de configuração Mongo contém nome incorreto
 

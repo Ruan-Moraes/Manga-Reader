@@ -4,7 +4,7 @@
 
 Percorrer as 23 telas do app mobile, uma de cada vez, e resolver os problemas de design e de performance de cada
 uma. A meta termina quando todas as linhas da tabela do
-[plano de revisão](mobile/docs/plans/2026-11-13-revisao-tela-a-tela.md) estiverem `feito` ou
+[plano de revisão](../plans/2026-11-13-revisao-tela-a-tela.md) estiverem `feito` ou
 `feito, sem verificação física`, ou quando um bloqueio concreto for identificado e registrado.
 
 Em cada atualização, informar a tela atual, a etapa dela e o progresso total (telas concluídas de 23).
@@ -16,11 +16,11 @@ Progresso: 23 de 23 telas concluídas.
 Nenhuma tela é alterada sem aprovação explícita do usuário. Para cada tela:
 
 1. **Analisar.** Abrir a tela no simulador e ler o código. Levantar os problemas de design e de performance
-   pelos critérios do [roteiro de auditoria](mobile/docs/plans/auditoria-design-mobile.md), com capturas do
+   pelos critérios do [roteiro de auditoria](../plans/auditoria-design-mobile.md), com capturas do
    estado atual.
 2. **Planejar.** Apresentar ao usuário a lista de problemas encontrados e as correções propostas. Separar o que
    é só visual do que muda comportamento, porque mudança de comportamento exige Target Spec aprovada, conforme o
-   [`mobile/AGENTS.md`](mobile/AGENTS.md).
+   [`mobile/AGENTS.md`](../../AGENTS.md).
 3. **Aguardar aprovação.** Só começar a alterar código depois de o usuário aprovar o plano daquela tela. A
    aprovação de uma tela não vale para a próxima.
 4. **Executar e verificar.** Corrigir, rodar os gates do plano (`pnpm typecheck`, testes da área,
@@ -30,15 +30,15 @@ Nenhuma tela é alterada sem aprovação explícita do usuário. Para cada tela:
 ## Fontes de verdade
 
 1. `CLAUDE.md` / `AGENTS.md` da raiz, `mobile/AGENTS.md` e `mobile/README.md`.
-2. [Plano de revisão tela a tela](mobile/docs/plans/2026-11-13-revisao-tela-a-tela.md): ordem, método e tabela.
-3. [Roteiro de auditoria de design](mobile/docs/plans/auditoria-design-mobile.md) e
-   [resultado](mobile/docs/plans/auditoria-design-mobile-resultado.md).
+2. [Plano de revisão tela a tela](../plans/2026-11-13-revisao-tela-a-tela.md): ordem, método e tabela.
+3. [Roteiro de auditoria de design](../plans/auditoria-design-mobile.md) e
+   [resultado](../plans/auditoria-design-mobile-resultado.md).
 
 ## Estado em 2026-11-13
 
 - **Tela 3 (etapa 3 da tradução): design em andamento.** Feito: cartão de projeto preparado, modal de falha
   parcial, folha "Salvar em", estado de carregamento das capabilities e a
-  [MOB-FEAT-067](mobile/docs/specs/features/MOB-FEAT-067-capabilities-retry/spec.md) ("Tentar novamente",
+  [MOB-FEAT-067](../specs/features/MOB-FEAT-067-capabilities-retry/spec.md) ("Tentar novamente",
   `in-progress`). Falta ver no simulador o estado indisponível e o carregamento, e fazer a passagem de
   performance.
 - **Tela 1 (Seletor de módulos): feita, sem verificação física.** Títulos limitados a 2× da fonte do sistema, imagem

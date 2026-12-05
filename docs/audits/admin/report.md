@@ -22,7 +22,7 @@ A área administrativa foi mapeada integralmente pelo menu e pelas rotas dispon�
 
 Três agentes foram distribuídos por módulos, mas o navegador integrado ficou disponível apenas para a sessão principal. As sessões paralelas seguiram o diagnóstico obrigatório da skill e receberam lista vazia de navegadores. A sessão principal assumiu os testes dirigidos desses módulos; a limitação reduziu a profundidade, mas não deixou nenhum módulo sem ao menos uma verificação funcional.
 
-O worktree já continha muitas alterações funcionais não relacionadas antes da auditoria. Nenhum arquivo funcional foi modificado por esta etapa. Foram criados somente este relatório e evidências em `.audit-admin/`.
+O worktree já continha muitas alterações funcionais não relacionadas antes da auditoria. Nenhum arquivo funcional foi modificado por esta etapa. Foram criados somente este relatório e evidências junto a este relatório.
 
 ## Matriz de cobertura
 
@@ -92,8 +92,8 @@ Card e listagem: 10 obras. Distribuição por status: 1 obra, 100% “Em andamen
 
 #### Evidências
 
-- [Visão Geral](.audit-admin/evidence/root/overview-dashboard.jpg)
-- [Listagem de Títulos](.audit-admin/evidence/root/titles-status-inconsistent.jpg)
+- [Visão Geral](evidence/root/overview-dashboard.jpg)
+- [Listagem de Títulos](evidence/root/titles-status-inconsistent.jpg)
 
 #### Frequência
 
@@ -140,7 +140,7 @@ Status ausentes ou crus e autores vazios para os registros seed.
 
 #### Evidências
 
-- [Status e autores inconsistentes](.audit-admin/evidence/root/titles-status-inconsistent.jpg)
+- [Status e autores inconsistentes](evidence/root/titles-status-inconsistent.jpg)
 
 #### Frequência
 
@@ -189,7 +189,7 @@ O seletor exibe “Nenhuma obra encontrada”. A busca por `Reino` retorna “Re
 
 #### Evidências
 
-- [Obra ausente no seletor](.audit-admin/evidence/root/chapter-title-relationship-missing.jpg)
+- [Obra ausente no seletor](evidence/root/chapter-title-relationship-missing.jpg)
 
 #### Frequência
 
@@ -238,7 +238,7 @@ O registro ID 25 permanece pesquisável, mas o nome fica vazio. A aplicação ha
 
 #### Evidências
 
-- [Tag sem nome após reload](.audit-admin/evidence/root/tag-name-blank-after-reload.jpg)
+- [Tag sem nome após reload](evidence/root/tag-name-blank-after-reload.jpg)
 
 #### Frequência
 
@@ -287,7 +287,7 @@ A tabela fica em estado de carregamento vazio e surge uma mensagem de erro inter
 
 #### Evidências
 
-- [Erro na pesquisa de Autores](.audit-admin/evidence/root/search-500-authors.jpg)
+- [Erro na pesquisa de Autores](evidence/root/search-500-authors.jpg)
 - Mensagem exibida: `Erro interno do servidor. Tente novamente mais tarde.`
 - Status HTTP e corpo da resposta não puderam ser capturados pela superfície disponível do navegador.
 
@@ -387,7 +387,7 @@ O campo contém exatamente `13`, mas “Excluir” continua desabilitado.
 
 #### Evidências
 
-- [Exclusão de autor bloqueada](.audit-admin/evidence/root/author-delete-disabled.jpg)
+- [Exclusão de autor bloqueada](evidence/root/author-delete-disabled.jpg)
 
 #### Frequência
 
@@ -435,7 +435,7 @@ Receita confirmada: R$ 10.263,89. Receita anual: R$ 102,64.
 
 #### Evidências
 
-- [Resumo financeiro inconsistente](.audit-admin/evidence/root/financial-summary-inconsistent.jpg)
+- [Resumo financeiro inconsistente](evidence/root/financial-summary-inconsistent.jpg)
 
 #### Frequência
 
@@ -483,7 +483,7 @@ Ambas aparecem como Ativas em 01/08/2026; nenhuma justificativa é exibida.
 
 #### Evidências
 
-- [Status e datas de assinaturas](.audit-admin/evidence/root/subscriptions-status-dates.jpg)
+- [Status e datas de assinaturas](evidence/root/subscriptions-status-dates.jpg)
 
 #### Frequência
 
@@ -622,17 +622,17 @@ Os status usam labels de domínio, mas categoria/tipo aparentemente renderizam o
 
 Todas as capturas foram sanitizadas e não contêm senha, token ou cookie:
 
-- `.audit-admin/evidence/root/overview-dashboard.jpg`
-- `.audit-admin/evidence/root/titles-status-inconsistent.jpg`
-- `.audit-admin/evidence/root/chapter-title-relationship-missing.jpg`
-- `.audit-admin/evidence/root/tag-name-blank-after-reload.jpg`
-- `.audit-admin/evidence/root/search-500-authors.jpg`
-- `.audit-admin/evidence/root/author-delete-disabled.jpg`
-- `.audit-admin/evidence/root/financial-summary-inconsistent.jpg`
-- `.audit-admin/evidence/root/subscriptions-status-dates.jpg`
+- `evidence/root/overview-dashboard.jpg`
+- `evidence/root/titles-status-inconsistent.jpg`
+- `evidence/root/chapter-title-relationship-missing.jpg`
+- `evidence/root/tag-name-blank-after-reload.jpg`
+- `evidence/root/search-500-authors.jpg`
+- `evidence/root/author-delete-disabled.jpg`
+- `evidence/root/financial-summary-inconsistent.jpg`
+- `evidence/root/subscriptions-status-dates.jpg`
 
 Relatórios auxiliares dos agentes, preservados como evidência da limitação de paralelismo:
 
-- `.audit-admin/agent-catalogos.md`
-- `.audit-admin/agent-noticias-eventos.md`
-- `.audit-admin/agent-comunidade-financeiro.md`
+- `agent-catalogos.md`
+- `agent-noticias-eventos.md`
+- `agent-comunidade-financeiro.md`
