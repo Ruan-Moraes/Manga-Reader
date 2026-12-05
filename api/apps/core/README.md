@@ -29,7 +29,7 @@ shared        -> contratos e componentes transversais
 ```
 
 A dependência flui para o domínio. Consulte
-[`../../../docs/architecture.md`](../../../docs/architecture.md) antes de criar ou
+[`architecture.md`](../../../docs/architecture.md) antes de criar ou
 mover componentes.
 
 ## Profiles
@@ -134,7 +134,7 @@ duplicar uma lista de endpoints neste arquivo.
 
 A suíte completa requer Docker para PostgreSQL, MongoDB e Neo4j via
 Testcontainers. Convenções e limitações:
-[`../../docs/testing.md`](../../docs/testing.md).
+[`testing.md`](../../../docs/testing.md).
 
 ## Persistência e integrações
 
@@ -146,13 +146,13 @@ Testcontainers. Convenções e limitações:
 - Escritas entre tecnologias não formam uma transação distribuída.
 
 Antes de qualquer alteração nessa área, leia
-[`../../docs/orm-persistence.md`](../../docs/orm-persistence.md) e
-[`../../docs/database-modeling.md`](../../docs/database-modeling.md).
+[`orm-persistence.md`](../../../docs/orm-persistence.md) e
+[`database-modeling.md`](../../../docs/database-modeling.md).
 
 ## Links relacionados
 
-- [Visão do backend](../README.md)
+- [Visão do backend](../../README.md)
 - [Rating Aggregator](../jobs/rating-aggregator/README.md)
 - [Orphan Cleaner](../jobs/orphan-cleaner/README.md)
 - [Trending Aggregator](../jobs/trending-aggregator/README.md)
-- [Documentação do projeto](../../docs/README.md)
+- [Documentação do projeto](../../../docs/README.md)

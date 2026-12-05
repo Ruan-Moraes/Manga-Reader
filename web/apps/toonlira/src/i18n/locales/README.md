@@ -175,5 +175,5 @@ variante `:write`.
   `api/apps/core/src/main/java/com/toonlira/shared/config/I18nConfig.java`.
 - Mensagens:
   `api/apps/core/src/main/resources/messages/messages*.properties`.
-- Guia completo: [`../../../../../docs/i18n-guide.md`](../../../../../docs/i18n-guide.md).
+- Guia completo: [`../../../../../docs/i18n-guide.md`](../../../../../../docs/i18n-guide.md).
 - README da aplicação: [`../../../README.md`](../../../README.md).

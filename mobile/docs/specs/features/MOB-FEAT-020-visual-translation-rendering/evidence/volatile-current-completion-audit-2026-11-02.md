@@ -20,7 +20,7 @@ ou reclassificada como prova do protocolo atual.
 | AC-005: resposta autenticada limitada | HTTP máximo PNG/JPEG/WebP80MP e PNG12MiB; hash/binding; zeros conteúdo/arquivos/jobs legados;021takeonce/commit | servidor e cliente técnicos comprovados; ciclo nativo aberto |
 | AC-006: envelope total/falhas         | c5HTTP10 pico1947095040,8GiB/swap0/pids64/CPU2/AS3GiB; kill/recovery/deadline/capacidade/fences                 | ARM local comprovado; AMD64/COS125 obrigatório aberto        |
 
-[Prova detalhada c5](../../../../../../api/apps/translation-gateway/docs/volatile-runtime-candidate-5-verification-2026-11-02.md),
+[Prova detalhada c5](../../../../../../api/apps/translation-gateway/docs/verification/volatile-runtime-candidate-5-verification-2026-11-02.md),
 [evidência021](../../MOB-FEAT-021-local-translation-result-reader/evidence/volatile-client-verification-2026-11-02.md)
 e [revisão independente das specs/plano](../../MOB-FEAT-021-local-translation-result-reader/evidence/volatile-spec-and-plan-review-2026-11-02.md).
 

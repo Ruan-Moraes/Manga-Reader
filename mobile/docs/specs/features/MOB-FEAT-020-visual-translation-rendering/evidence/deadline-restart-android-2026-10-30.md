@@ -21,7 +21,7 @@ ativo, recuperação depois de término, exclusão recusada, symlink, entrada
 inesperada e legado sem posse demonstrável. Vizinho externo preservado.
 
 A política e seus limites estão em
-[recuperação de snapshots](../../../../../../api/apps/translation-gateway/docs/rendering-snapshot-recovery.md).
+[recuperação de snapshots](../../../../../../api/apps/translation-gateway/docs/legacy/pre-volatile/rendering-snapshot-recovery.md).
 Nenhum schema, migration, requisito de qualidade, prazo ou default cloud mudou.
 Snapshot fica no scratch privado; o namespace contém somente o lock de zero
 bytes após cleanup. O harness deixou de confundir esse diretório vazio com

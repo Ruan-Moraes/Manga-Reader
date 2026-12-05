@@ -39,6 +39,12 @@ Contratos do renderer, codec, fontes, composição, worker, persistência, image
 - [rendering-worker.md](rendering-worker.md) — Worker do renderer — plano anterior ao código
 - [worker-sdk-resources.md](worker-sdk-resources.md) — SDKs no worker Linux — protocolo local, 2026-10-09
 
+## Auditoria de qualidade visual
+
+- [Roteiro da auditoria · 15/11/2026](auditoria-2026-11-15.md)
+- [Resultado da segunda rodada](auditoria-rodada-2-2026-11-15.md)
+- [Fidelidade ao original japonês do capítulo 1](fidelidade-cap1-2026-11-15.md)
+
 ## Outros arquivos
 
 - [rendering-cloud-validation-record.example.json](rendering-cloud-validation-record.example.json)

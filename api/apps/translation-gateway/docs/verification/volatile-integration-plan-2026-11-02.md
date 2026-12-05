@@ -1,7 +1,7 @@
 # Plano da prova integrada volátil — 2026-11-02
 
 Esta prova deriva da arquitetura aprovada em
-[processamento volátil](../../../../docs/volatile-processing-architecture.md).
+[processamento volátil](../../../../../docs/volatile-processing-architecture.md).
 Não autoriza ativação pública, chamadas pagas ou admissão de ambiente cloud.
 A matriz nativa isolada não comprova o serviço combinado.
 

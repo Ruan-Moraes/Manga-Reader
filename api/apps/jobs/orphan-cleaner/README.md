@@ -211,8 +211,8 @@ Sendo idempotentes, ambas as frequências são seguras de ajustar conforme a tol
 
 ## Links relacionados
 
-- [Visão do backend](../../README.md)
+- [Visão do backend](../../../README.md)
 - [API principal](../../core/README.md)
 - [Rating Aggregator](../rating-aggregator/README.md)
 - [Trending Aggregator](../trending-aggregator/README.md)
-- [Arquitetura](../../../docs/architecture.md)
+- [Arquitetura](../../../../docs/architecture.md)

@@ -21,14 +21,14 @@ para Ubuntu 24.04: [CVE-2026-95512](https://ubuntu.com/security/CVE-2026-95512)
 e [CVE-2026-46675](https://ubuntu.com/security/CVE-2026-46675), respectivamente.
 Isto comprova versões instaladas anteriores às correções, não que os caminhos
 vulneráveis sejam exploráveis no worker. A imagem patched histórica descrita em
-[native-base-update](native-base-update-2026-10-11.md) não estava disponível no
+[native-base-update](../native-runtime/native-base-update-2026-10-11.md) não estava disponível no
 daemon consultado; não foi substituída nem reconstruída nesta revisão.
 
 `ldd /opt/java/openjdk/lib/libfontmanager.so` nessa imagem aponta para o
 FreeType **incluído no JRE**, cujo SHA-256 é
 `1013ee875408a025c669fcb65760385c9af70dbeeeae56d569ee069e8555d0a7`.
 Atualizar o pacote Ubuntu de FreeType por si só não atualiza essa cópia. O
-histórico de [segurança residual](native-residual-security-2026-10-11.md)
+histórico de [segurança residual](../native-runtime/native-residual-security-2026-10-11.md)
 delimita essa questão; esta revisão não verifica o patch interno do JRE e não
 aprova nem suprime findings. Os hashes dos archives comprovam integridade
 relativa aos pins preservados, não autenticidade independente ou manutenção
@@ -171,7 +171,7 @@ O candidato não foi instalado ou aprovado, e o finding permanece aberto.
   Contém Temurin 25.0.4.1+1, pacote nativo anterior e JAR histórico. O JAR
   e os cinco arquivos do codec são sobrepostos pelos insumos reconstruídos;
   o preflight verifica os novos hashes e o runtime efetivo.
-- O [inventário do JAR](worker-jar-inventory-2026-10-26.json) fixa SHA-256 de
+- O [inventário do JAR](../worker-jar-inventory-2026-10-26.json) fixa SHA-256 de
   cada dependência e dos arquivos de fontes/licenças desta fotografia. O JAR
   reflete a working tree de 26/10, inclusive alterações preexistentes.
 
@@ -184,7 +184,7 @@ carregados novamente e retornaram os IDs fixados acima.
 
 ## Codec e JAR
 
-Executar o [rebuild](../scripts/rebuild-native-arm64.mjs) com o caminho absoluto
+Executar o [rebuild](../../scripts/rebuild-native-arm64.mjs) com o caminho absoluto
 da fonte verificada e um diretório absoluto novo:
 
 ```sh
@@ -220,7 +220,7 @@ Os dois archives locais, em `.local/worker-isolation/repro-020-2026-10-26/`, sã
 | `offline-worker-java-final-darwin-arm64.tar.gz`  | fontes, JDK, Maven, repositório, verificador e lock                      | `7baa30d1196df0801e74c3c750df3020df26d630fb8f1da07b08ac7560e63515` |
 | `offline-native-deterministic-2026-10-27.tar.gz` | fonte libwebp, builder, base corrigida, prova e receitas de reconstrução | `19446ac5b28951e295f99efdec61ec69d9860b294fd62a9990d5bd93675ad14a` |
 
-O [lock Java](worker-offline-build-lock-2026-10-27.json) tem SHA-256
+O [lock Java](../worker-offline-build-lock-2026-10-27.json) tem SHA-256
 `ee425097441faf6b4aaaa6b903d2d609916eab197bdf874fb5c88ee253a8fba2` e registra
 modos, tamanhos e hashes de 1.920 arquivos, além dos links internos. O
 verificador exige settings offline conhecidos, rejeita alterações, arquivos
@@ -412,8 +412,8 @@ operacional; publicação e defaults permanecem desabilitados.
 
 ### Montagem determinística — 2026-10-27
 
-[Receita](../scripts/assemble-offline-native.py) e
-[lock](offline-native-arm64-lock-2026-10-27.json) versionados fixam os hashes
+[Receita](../../scripts/assemble-offline-native.py) e
+[lock](../offline-native-arm64-lock-2026-10-27.json) versionados fixam os hashes
 dos scripts, Dockerfile, README e quatro insumos externos. O lock tem SHA-256
 `d15b29f218076b49bc66a933acbe5857d3eef3a206d4db2b329108d9864419f2`.
 A receita valida paths e hashes, rejeita nomes duplicados/traversal e saída
@@ -452,11 +452,11 @@ novo hash. A prova das imagens e do worker permanece a da seção anterior.
 
 ## Imagem de teste
 
-O [preparador local](../scripts/render-repro-image.mjs) recebe os mesmos
+O [preparador local](../../scripts/render-repro-image.mjs) recebe os mesmos
 argumentos `--jar`, `--jar-sha256`, `--distribution`, `--manifest-sha256`,
 `--platform linux-aarch64-glibc` e `--destination` do preparador original.
 Ele verifica ambos os pins, prepara um diretório novo e inclui
-[Dockerfile.repro-local](../Dockerfile.repro-local), o codec, o JAR e
+[Dockerfile.repro-local](../../Dockerfile.repro-local), o codec, o JAR e
 `image-inputs.json` com o ID real do parent, sem executar Docker. O JAR desta
 fotografia também está preservado como `gateway.jar` junto dos archives.
 
@@ -484,7 +484,7 @@ AS não são reserva atômica contra outras cargas ou admissão do limite cloud.
 Uma base local derivada atualizou exclusivamente `libbrotli1` para
 `1.1.0-2ubuntu0.1` e `zlib1g` para `1:1.3.dfsg-3.1ubuntu2.3`. O plano,
 identidade e SHA-256 dos debs, inventário completo de pacotes e inventário do
-JRE antes/depois foram conferidos pelo [preparador](../scripts/ubuntu-security-refresh.mjs).
+JRE antes/depois foram conferidos pelo [preparador](../../scripts/ubuntu-security-refresh.mjs).
 O resultado é `sha256:befb9e4a225e7b5c98493f759d138275480e92c695319cffc158acd66b5cdff9`;
 a prova local readonly tem SHA-256
 `cf74729e761e995493ccb475609c3a3b0eef1fb5a8743e19fc00fbb629e2013d`.
@@ -500,7 +500,7 @@ permanece inalterado; isso não é aprovação de segurança nem de produção.
 O JSON e a prova ficam em `.local/worker-isolation/repro-020-2026-10-26/`
 `security-refresh-retry-2026-10-27/`.
 
-O [lock](offline-native-security-refresh-lock-2026-10-27.json) SHA-256
+O [lock](../offline-native-security-refresh-lock-2026-10-27.json) SHA-256
 `b15411d3cff6fcd5ce32faa9d9657fd4e260abe68e50a993db15f9a4b4d8229f`
 fixa esta receita separadamente da histórica. Duas montagens limpas produziram
 `038515abda6daeab46c1258b1927f9a390bdc9564ee64fea24c9b81027b2e2c3`.
@@ -531,7 +531,7 @@ metadados e o arquivo alterado concordam. A prova de base da seção anterior
 já registrava esses mesmos hashes; esta mudança reforça a receita e não altera
 ou reaplica a base. O renderizador também usa os pins da mesma política.
 
-O [novo lock](offline-native-security-refresh-lock-v2-2026-10-27.json) tem
+O [novo lock](../offline-native-security-refresh-lock-v2-2026-10-27.json) tem
 SHA-256 `06a42c09fb84fce47abd268ba595bdb145bd691c64dba84764a98dc4cca8b11a`.
 Duas montagens geraram
 `5e1cfcdc361656251a3a59dab3e89f853b6df3b85188cc691ef24ae9372378cf`;
@@ -560,7 +560,7 @@ verificador mantém compatibilidade de leitura com o lock v1; sete testes Python
 passaram, incluindo timestamp alterado e lock legado. Essa granularidade não
 cobre toda precisão de timestamp; o hash final do JAR permanece obrigatório.
 
-O [novo lock](worker-offline-build-lock-2026-10-28.json) tem SHA-256
+O [novo lock](../worker-offline-build-lock-2026-10-28.json) tem SHA-256
 `f1c447219f8089383551f0f628d1edcc72bdc1176b600eceafc560163cfdae14`.
 Duas montagens locais do pacote tiveram SHA-256
 `d126c06e1d9cd5b0c0ee7ae1b22330fadfce2b2124123902e48c4486702249ab`.
@@ -595,7 +595,7 @@ Não é teste em outro host, daemon vazio ou admissão operacional.
 O JAR `132e00c53f8d423585283c52cda3165b387a717f0861bcd5db141aa152119879`
 foi reconstruído offline, sem checkout ou cache Maven, antes e depois de extrair
 o archive atualizado. O lock
-[retention](worker-offline-build-lock-retention-2026-10-28.json) tem SHA-256
+[retention](../worker-offline-build-lock-retention-2026-10-28.json) tem SHA-256
 `86be7cf8efa2611171f7ab8f4251b341a7b33ffb368066757c69b6960b86a1fa`;
 duas montagens do arquivo produziram
 `907db7bdbeeaa982f3ce3f4b4b7592b92dfef2d6cbad739446d6847cc706af94`.
@@ -608,7 +608,7 @@ nenhum resultado dessa imagem foi transferido silenciosamente para este JAR.
 
 Após a verificação do prazo em cada bloco, o JAR tem SHA-256
 `e0b0b7dd1c22e647673435e8a84b5a1e9bea62aa0fda06bbdd92af2103ffcd93`.
-O [lock](worker-offline-build-lock-stream-2026-10-28.json) tem SHA-256
+O [lock](../worker-offline-build-lock-stream-2026-10-28.json) tem SHA-256
 `727c64e913f013c63e13b5c681a4fcbbea8842a1fa20ab78d6ae8033f1d1c696`.
 Duas montagens do archive produziram
 `d891de0f783ff48ae0f48bef5f91404d700e45613cbd999e068faaf83f9cc96f`;
@@ -621,7 +621,7 @@ e cache Maven bloqueados. A prova é local macOS ARM64, não outro host.
 
 O JAR atualizado tem SHA-256
 `daf71ef92af80cc573aa11a848e14b03adda88535aa1a8c77e4c119bd6eace65`;
-o [lock](worker-offline-build-lock-key-2026-10-28.json) tem SHA-256
+o [lock](../worker-offline-build-lock-key-2026-10-28.json) tem SHA-256
 `b90c7ba6842d129fbf91e95859db1328a1310eac42ff180897578e6d535bd1de`.
 Duas montagens do archive produziram
 `ba0f6fed4dca654fc69b94b5317bfac6ddc8668c8542f86f08420540eb6ceb9d`;
@@ -643,7 +643,7 @@ Não é aprovação de segurança, operação cloud ou retenção física.
 
 O JAR atualizado tem SHA-256
 `d49b970de2608c815e1df24dde8027bc20e6b0a0af040061eb1b8dc0d8e36bb2` e o
-[lock](worker-offline-build-lock-watchdog-2026-10-28.json) tem SHA-256
+[lock](../worker-offline-build-lock-watchdog-2026-10-28.json) tem SHA-256
 `e5c3404a440fa9a344b499e303269485a187453412b0bf66fe243c4f493da178`.
 Duas montagens do archive produziram
 `0d71fb73577d02eb34167b219e0cb3dc373d3fc11a9e788568ae252c0339eb4e`.
@@ -663,7 +663,7 @@ Providers e transporte da prova são sintéticos; não é admissão operacional.
 
 O JAR tem SHA-256
 `f2338b783950362e0444ea8ccc7ae39f6c3bbbdb8821035093aa9ac4838191c0` e o
-[lock atual](worker-offline-build-lock-bounded-cleanup-2026-10-29.json) tem
+[lock atual](../worker-offline-build-lock-bounded-cleanup-2026-10-29.json) tem
 SHA-256 `b668ca6b2dd2fac6ea29ffc7750fd0dce67aace323fdfe6251bc220e70bd49cc`.
 Duas montagens do archive produziram
 `1605dce8b206eea3d9ce56e8e5041c5cec3c997db8892d24736f3d58922aed42`;
@@ -683,7 +683,7 @@ Não é admissão de operação externa, segurança ou retenção física.
 
 O JAR `df43e3606235470989b213b517e05636ed8237ecf8ae492b439406c4588acea7`
 foi reproduzido após extração com rede, checkout e cache bloqueados. O
-[lock](worker-offline-build-lock-process-cleanup-2026-10-29.json) tem SHA-256
+[lock](../worker-offline-build-lock-process-cleanup-2026-10-29.json) tem SHA-256
 `23436df0e1e2391647a51fa72b9d6199d7770ae3d51760eac46d9c91604cbe9b`;
 duas montagens do archive produziram
 `f5ce0bd902d1a7efb1f689dfa9791de7a6efc4d617aa1e71aa29c491138b127d`.
@@ -695,7 +695,7 @@ anterior ao retry durante ociosidade; sua imagem intermediária foi removida.
 
 O JAR atual tem SHA-256
 `59326c5827c3237b7dcfb3a5c4f811922cafac7bbb63b5da47dd5ffc2a191325` e o
-[lock](worker-offline-build-lock-idle-cleanup-2026-10-29.json) tem SHA-256
+[lock](../worker-offline-build-lock-idle-cleanup-2026-10-29.json) tem SHA-256
 `2b1f2b6f31bc555a14d624a82a91e8f55df3d33f008df99fd167bbb7a346a737`.
 Duas montagens do archive produziram
 `cf36839382b424a872e84fb22e7c553f7453bacd6f199f17122d48438dded198`;

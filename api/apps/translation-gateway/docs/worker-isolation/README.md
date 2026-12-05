@@ -99,3 +99,5 @@ Evidências de isolamento do worker, quase todas de out/2026. São registros his
 - [worker-isolation-vm-trace-operator-2026-10-23.md](worker-isolation-vm-trace-operator-2026-10-23.md) — Operador VM com trace e recusa de capacidade — 2026-10-23 UTC
 - [worker-isolation-zoneb-graph-2026-10-23.md](worker-isolation-zoneb-graph-2026-10-23.md) — Grafo candidato na zona B — 2026-10-23 UTC
 - [worker-isolation-zoneb-operator-2026-10-23.md](worker-isolation-zoneb-operator-2026-10-23.md) — Operador B: execução e diagnóstico CRM — 2026-10-23 UTC
+
+- [Reprodutibilidade do worker · 26/10/2026](worker-reproducibility-2026-10-26.md)

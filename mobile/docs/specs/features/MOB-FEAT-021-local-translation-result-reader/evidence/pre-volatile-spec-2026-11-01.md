@@ -32,7 +32,7 @@ fallbacks textuais sem depender de login ou rede após o download.
 
 - Depende de `MOB-FEAT-019/026/027/051`, em verificação, e atende RF-RDR-001/002/009 e UX-RDR-001..006.
 - Integra o contrato terminal da 020 já executado, sem promover sua admissão operacional.
-  Revisão aprovada: [decisão delimitada](../../../../../../docs/translation-reader-revision-2026-10-24.md).
+  Revisão aprovada: [decisão delimitada](../../../../../../docs/history/translation/translation-reader-revision-2026-10-24.md).
 - `MOB-FEAT-005` continua leitor de capítulos publicados. Reuso limita-se a
   primitives `shared`; Chapter, publicação e Core não são estendidos.
 - Controla RSK-005/021/026/027. Biblioteca e progresso entre páginas pertencem a

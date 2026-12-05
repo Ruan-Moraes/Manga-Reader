@@ -20,7 +20,7 @@ antes da limpeza e a próxima etapa nunca inicia após o abandono.
 A candidata 5 usa JAR
 `c0246b95a4df89ac110e81e17c355940f1afe2dcb477e1df6a681e0db02403fa` e imagem
 `sha256:25a772f3637774b37311aeca4a7ec000644fdb463b3aeeb5369d214686421069`.
-[Prova detalhada do gateway](../../../../../../api/apps/translation-gateway/docs/volatile-runtime-candidate-5-verification-2026-11-02.md).
+[Prova detalhada do gateway](../../../../../../api/apps/translation-gateway/docs/verification/volatile-runtime-candidate-5-verification-2026-11-02.md).
 Recibos locais em `.local/mob020-volatile-20261101/candidate-5-local-verification-20261102/`.
 
 São fixtures sintéticos, SDK real contra gRPC privado, sem provider pago ou

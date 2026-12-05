@@ -56,7 +56,7 @@ o gate geral da árvore final deve ser consultado no review corrente.
 
 ## Provas backend relacionadas
 
-[Candidata 3: matriz nativa e HTTP integrado](../../../../../../api/apps/translation-gateway/docs/volatile-runtime-verification-2026-11-02.md) documenta duas rodadas privadas com recuperação após morte nativa/falha OCR,
+[Candidata 3: matriz nativa e HTTP integrado](../../../../../../api/apps/translation-gateway/docs/verification/volatile-runtime-verification-2026-11-02.md) documenta duas rodadas privadas com recuperação após morte nativa/falha OCR,
 pids.events sem recusas, scratch sem arquivos ao fim e 8 cenários/22 renders.
 O backend completo passou com 2839 testes, zero falhas/erros, 114 skips; os
 opt-ins nativos foram exercitados separadamente sem skip. A prova usa providers

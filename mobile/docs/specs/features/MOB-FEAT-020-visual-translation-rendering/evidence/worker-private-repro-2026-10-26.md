@@ -16,7 +16,7 @@ SHA-256 `6aa86b3fe3a45137a6daf221a62dbdf728310fad754c4c3cc48a039cbe6eec9c`.
 O [inventário](../../../../../../api/apps/translation-gateway/docs/worker-jar-inventory-2026-10-26.json)
 registra 200 dependências/fontes/licenças e seus hashes. Receita, versões,
 arquivos de entrada e limites estão na
-[documentação do gateway](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+[documentação do gateway](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 
 O builder e o parent diagnóstico foram exportados em `.local/worker-isolation/
 repro-020-2026-10-26/`, com hashes separados. A imagem de prova usa JAR novo

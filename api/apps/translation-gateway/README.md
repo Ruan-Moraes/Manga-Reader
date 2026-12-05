@@ -7,7 +7,7 @@ aparelho. A integração volátil está em implementação e permanece desabilit
 
 O [contrato arquitetural vigente](../../../docs/volatile-processing-architecture.md)
 e a [DEC-008](../../../mobile/docs/decisions/MOB-DEC-008-volatile-processing.md)
-substituem o ciclo anterior. O [README anterior](README-pre-volatile-2026-11-01.md)
+substituem o ciclo anterior. O [README anterior](docs/legacy/pre-volatile/README-pre-volatile-2026-11-01.md)
 e as evidências anteriores são históricos; não aprovam a nova sessão ou operação.
 
 ## API vigente
@@ -89,7 +89,7 @@ qualquer provider. O contador agregado é efetivado com o recibo e não é
 devolvido após falha. Ele não contém conteúdo nem identidade e não é apagado
 pelo purge de recibos individuais. Esse limite de chamadas não constitui um
 teto financeiro em dólares: cobrança de saída e registro de custos podem variar.
-Ver [plano de dados e limites](docs/private-test-budget-design-2026-11-03.md).
+Ver [plano de dados e limites](docs/verification/private-test-budget-design-2026-11-03.md).
 
 O Compose dedicado de teste configura `GATEWAY_TEST_UNMETERED=true` com o
 contador habilitado e prazo explícito. Durante essa janela, a admissão não
@@ -141,7 +141,7 @@ bash api/apps/translation-gateway/scripts/local/dev-volatile.sh
 O tester pode rodar no Mac e usar `GATEWAY_TESTER_TARGET` para alcançar esse
 runtime. O launcher preserva a janela privada de teste de 24 horas sem cota
 diária. O processamento real usa serviços pagos. Defina `GATEWAY_ENV_FILE` para
-selecionar um arquivo de configuração alternativo. A [documentação histórica](README-pre-volatile-2026-11-01.md)
+selecionar um arquivo de configuração alternativo. A [documentação histórica](docs/legacy/pre-volatile/README-pre-volatile-2026-11-01.md)
 registra o fluxo anterior de API, worker e dispatcher.
 
 Ativação requer ambos `GATEWAY_ENABLED` e
@@ -200,21 +200,21 @@ Falhas/posse de sessão, framing, autorização, limites e sanitização têm te
 próprios. A cobertura local não substitui a execução ponta a ponta no aparelho,
 a qualidade real dos providers nem a aprovação operacional.
 
-A [verificação local da candidata 3](docs/volatile-runtime-verification-2026-11-02.md)
+A [verificação local da candidata 3](docs/verification/volatile-runtime-verification-2026-11-02.md)
 registra uma fotografia anterior das provas e seus limites.
 
-A [candidata 4](docs/volatile-runtime-candidate-4-verification-2026-11-02.md)
+A [candidata 4](docs/verification/volatile-runtime-candidate-4-verification-2026-11-02.md)
 retira o wiring OCR por URI da produção e acrescenta provas de entrega ao cliente,
 sete destinos, vazio e overflow. Políticas/qualidade real/ambiente alvo continuam
 verificações separadas.
 
-A [candidata 5](docs/volatile-runtime-candidate-5-verification-2026-11-02.md)
+A [candidata 5](docs/verification/volatile-runtime-candidate-5-verification-2026-11-02.md)
 fecha a janela de início de etapa após abandono e revalida a entrega máxima,
 os limites de processo e as amostras visuais no artefato atualizado.
 
-A [verificação corrente da candidata 6](docs/volatile-runtime-candidate-6-verification-2026-11-03.md)
+A [verificação corrente da candidata 6](docs/verification/volatile-runtime-candidate-6-verification-2026-11-03.md)
 preserva a falha posterior de timeout da candidata 5 e comprova a correção local
 do pipe nativo, com falhas controladas, restart real e entrega sem arquivos de
-conteúdo no servidor. A [proposta privada AMD64](docs/volatile-private-verification-proposal-2026-11-03.md)
+conteúdo no servidor. A [proposta privada AMD64](docs/verification/volatile-private-verification-proposal-2026-11-03.md)
 está preparada para revisão, sem autorização de execução. Provas no aplicativo
 e admissão no ambiente alvo continuam abertas.

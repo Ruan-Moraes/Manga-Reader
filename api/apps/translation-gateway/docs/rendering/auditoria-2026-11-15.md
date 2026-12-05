@@ -5,8 +5,8 @@ Roteiro para auditar tudo o que foi feito na branch `fix/gateway-local-profile` 
 verificado** e **o que conferir na auditoria**. Marque `[x]` ao auditar.
 
 Origem: auditoria visual da tradução de Ubunchu! (balões vazios, resíduo, remendos sobre a arte, fontes gigantes,
-SFX/UI traduzidos como fala) → roadmap [`rendering/visual-quality-roadmap-2026-11-14.md`](rendering/visual-quality-roadmap-2026-11-14.md)
-e DT-78 em [`docs/tech-debt.md`](../../../../docs/tech-debt.md).
+SFX/UI traduzidos como fala) → roadmap [`rendering/visual-quality-roadmap-2026-11-14.md`](visual-quality-roadmap-2026-11-14.md)
+e DT-78 em [`docs/tech-debt.md`](../../../../../docs/tech-debt.md).
 
 ## 0. Estado na hora desta auditoria
 
@@ -180,7 +180,7 @@ Conferir:
 ## 10. Regressão visual
 
 `3672fc57`: `VisualRegressionTest` (9 cenas sintéticas, sempre roda) e `RealPageRegressionTest` (7 páginas reais de
-Ubunchu!, só onde as amostras existem). Doc: [`rendering/visual-regression.md`](rendering/visual-regression.md).
+Ubunchu!, só onde as amostras existem). Doc: [`rendering/visual-regression.md`](visual-regression.md).
 
 Conferir:
 - [ ] **Licença**: os fixtures em `src/test/resources/visual-regression/` trazem o **texto** de Ubunchu!

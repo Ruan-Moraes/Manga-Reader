@@ -159,7 +159,7 @@ e [prazo máximo de VM](https://docs.cloud.google.com/compute/docs/instances/lim
 ## Continuidade dos gates — 2026-10-25
 
 A rodada mobile posterior implementou a revisão aprovada da 021. Ver
-[evidência nativa](../mobile/docs/specs/features/MOB-FEAT-021-local-translation-result-reader/evidence/native-acquisition-2026-10-25.md).
+[evidência nativa](../../../mobile/docs/specs/features/MOB-FEAT-021-local-translation-result-reader/evidence/native-acquisition-2026-10-25.md).
 Checksum corrente é o cabeçalho das reviews; o valor de 24/10 acima permanece
 como registro histórico. O cálculo passou a ignorar somente `.DS_Store`, já
 ignorado na cobertura/Git, após regressão demonstrar que Finder invalidava as

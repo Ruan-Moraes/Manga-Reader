@@ -17,7 +17,7 @@
 | AC-006   | C6 corrigiu pipe com worker plataforma; SIGSTOP/deadline de 90s/ASfault/recovery, PIDs/CPU/AS/swap e página seguinte passaram. C5 HTTP11 permanece negativo. | pass no cenário ARM local; alvo AMD64/COS125 não comprovado |
 
 O [audit c6](evidence/volatile-candidate-6-completion-audit-2026-11-03.md) e a
-[prova do gateway](../../../../../api/apps/translation-gateway/docs/volatile-runtime-candidate-6-verification-2026-11-03.md)
+[prova do gateway](../../../../../api/apps/translation-gateway/docs/verification/volatile-runtime-candidate-6-verification-2026-11-03.md)
 registram artefatos e limites. A raiz backend7 passou 2863 testes, zero falhas/
 erros, 116 skips e 470 XMLs novos; não é admissão operacional. Mobile 128 suites/
 1016 testes e revisão independente021 não comprovam ciclo físico/Simulador iOS.
@@ -56,7 +56,7 @@ anterior à nova autorização; não alteram o verdict nem concluem a feature.
 Uma imagem sintética foi traduzida uma vez com providers reais no gateway
 temporário; hashes e recibo foram verificados. Permanecem pequenos vestígios
 visuais das letras originais e cancelamento explícito no alvo sem prova.
-A evidência e os limites estão no [registro operacional](../../../../../api/apps/translation-gateway/docs/private-android-test-2026-11-04.md).
+A evidência e os limites estão no [registro operacional](../../../../../api/apps/translation-gateway/docs/verification/private-android-test-2026-11-04.md).
 Não altera o verdict nem conclui a feature.
 
 ## Integração da pilha do gateway — 2026-11-21

@@ -198,7 +198,7 @@ da 021.
 A revisão da 021 foi aprovada explicitamente. A aquisição mobile agora executa
 downloads limitados, valida SHA/manifesto/dimensões, move privado, transação v9,
 ACK e claim persistente antes da navegação. Sem API pública/schema/migration.
-A [evidência nativa](../mobile/docs/specs/features/MOB-FEAT-021-local-translation-result-reader/evidence/native-acquisition-2026-10-25.md)
+A [evidência nativa](../../../mobile/docs/specs/features/MOB-FEAT-021-local-translation-result-reader/evidence/native-acquisition-2026-10-25.md)
 registra os dois downloads reais e o leitor em iOS simulado, seguido de leitura
 local e alternância para original após retirada dos objetos. Consulta/ACK foram
 controlados no harness: não é execução única integrada cloud→providers→app.
@@ -252,7 +252,7 @@ restaurada exatamente. A 021 continua verification-pending por essa pendência
 específica; a 020 continua in-progress. As referências anteriores a Android
 indisponível descrevem a fotografia de 25/10, substituída por esta atualização.
 
-Ver [evidência Android sanitizada](../mobile/docs/specs/features/MOB-FEAT-021-local-translation-result-reader/evidence/android-physical-2026-10-26.md).
+Ver [evidência Android sanitizada](../../../mobile/docs/specs/features/MOB-FEAT-021-local-translation-result-reader/evidence/android-physical-2026-10-26.md).
 
 
 ### Fechamento da 021 — confirmação humana em 2026-10-26

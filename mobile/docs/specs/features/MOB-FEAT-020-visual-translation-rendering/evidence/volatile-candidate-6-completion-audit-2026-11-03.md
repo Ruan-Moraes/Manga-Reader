@@ -7,7 +7,7 @@ persistência privada no aparelho e logs/recibos sanitizados separados.
 
 ## Evidência corrente
 
-A [prova c6 do gateway](../../../../../../api/apps/translation-gateway/docs/volatile-runtime-candidate-6-verification-2026-11-03.md)
+A [prova c6 do gateway](../../../../../../api/apps/translation-gateway/docs/verification/volatile-runtime-candidate-6-verification-2026-11-03.md)
 identifica JAR/imagens e cenários. Foram lidos o log combinado, estados dos
 clientes e métricas dos oito cenários nativos em
 `.local/mob020-volatile-20261101/pipeline-local-20261103-2/`.
@@ -91,7 +91,7 @@ Backend raiz7 passou2863 testes (116 skips), sem falhas/erros. Web tsc-b passou;
 FSD passou com polling após EMFILE do watcher, sem alterar código/regras.
 Inventário cloud apenas de leitura em09:47:26Z confirmou zero recursos mob020
 nas oito categorias e IAM inalterado. A proposta privada revisável está no
-[documento do gateway](../../../../../../api/apps/translation-gateway/docs/volatile-private-verification-proposal-2026-11-03.md);
+[documento do gateway](../../../../../../api/apps/translation-gateway/docs/verification/volatile-private-verification-proposal-2026-11-03.md);
 a reserva adicional proposta de US$2 ainda não foi autorizada.
 
 O usuário dispõe somente do Simulador iOS; a tentativa CUA pelo caminho real

@@ -36,3 +36,5 @@ Protocolo, catálogo, calibração e validações do OCR e do layout experimenta
 ## Outros arquivos
 
 - [samples.json](samples.json)
+
+- [Proposta de margem para OCR](proposal-ocr-margin-2026-11-04.md)

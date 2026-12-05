@@ -54,7 +54,7 @@ simulador não comprova ciclo nativo, restart/offline ou acessibilidade física.
 ## APK para ensaio manual — 2026-11-04
 
 O APK de teste incorpora o gateway temporário real; `pnpm check` passou.
-A [evidência operacional](../../../../../api/apps/translation-gateway/docs/private-android-test-2026-11-04.md)
+A [evidência operacional](../../../../../api/apps/translation-gateway/docs/verification/private-android-test-2026-11-04.md)
 não comprova instalação ou ciclo nativo. TASK-007 e a matriz física continuam
 abertas; o verdict permanece inalterado.
 
@@ -62,7 +62,7 @@ abertas; o verdict permanece inalterado.
 
 O APK corrigido instalou no emulador Android, preparou uma página sintética,
 recebeu e abriu a tradução do gateway real e reabriu a página após encerramento
-do app com Wi-Fi e dados móveis desligados. A [evidência operacional](../../../../../api/apps/translation-gateway/docs/private-android-test-2026-11-04.md)
+do app com Wi-Fi e dados móveis desligados. A [evidência operacional](../../../../../api/apps/translation-gateway/docs/verification/private-android-test-2026-11-04.md)
 registra escopo, hash e limitação visual. Este resultado substitui a afirmação
 anterior de ausência de qualquer ciclo Android nesta rodada, mas não comprova
 interrupção, todos os idiomas, aparelho físico ou acessibilidade. TASK-007 e o

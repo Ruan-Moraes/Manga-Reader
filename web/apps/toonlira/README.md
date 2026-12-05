@@ -15,7 +15,7 @@ Feature-Sliced Design.
 
 Nem toda interface representa um backend concluído. O gerenciamento de
 capítulos admin ainda usa gateways locais documentados em
-[`../../docs/architecture.md`](../../docs/architecture.md) e na dívida DT-57.
+[`architecture.md`](../../../docs/architecture.md) e na dívida DT-57.
 
 ## Documentos legais
 
@@ -45,7 +45,7 @@ src/
 ```
 
 Regras de dependência, barrels e segmentos:
-[`../../docs/source-layout.md`](../../docs/source-layout.md).
+[`source-layout.md`](../../../docs/source-layout.md).
 
 ## Requisitos e instalação
 
@@ -115,7 +115,7 @@ O cliente Axios central:
 
 Respostas simples usam `ApiResponse<T>` e listagens usam
 `ApiResponse<PageResponse<T>>`. Consulte o
-[`README da API`](../../api/apps/core/README.md) e o Swagger para contratos
+[`README da API`](../../../api/apps/core/README.md) e o Swagger para contratos
 específicos.
 
 ## Internacionalização
@@ -124,12 +124,12 @@ A UI possui três idiomas: `pt-BR`, `en-US` e `es-ES`, distribuídos em 19
 namespaces. Regras para chaves, idiomas de conteúdo e labels de domínio:
 
 - [`src/i18n/locales/README.md`](src/i18n/locales/README.md)
-- [`../../docs/i18n-guide.md`](../../docs/i18n-guide.md)
+- [`i18n-guide.md`](../../../docs/i18n-guide.md)
 
 ## Links relacionados
 
-- [Workspace web](../README.md)
+- [Workspace web](../../README.md)
 - [Landing page](../landing-page/README.md)
-- [Testes](../../docs/testing.md)
-- [Clean code](../../docs/clean-code.md)
-- [README principal](../../README.md)
+- [Testes](../../../docs/testing.md)
+- [Clean code](../../../docs/clean-code.md)
+- [README principal](../../../README.md)

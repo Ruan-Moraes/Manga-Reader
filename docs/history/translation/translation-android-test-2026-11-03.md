@@ -26,7 +26,7 @@ o processamento volátil atual inclui cenário de deadline nativo de 90 segundos
 Por isso, não assumir que um rewrite Firebase atende o contrato de transporte.
 O gateway precisa de infraestrutura GCP admitida, HTTPS, configuração dos
 providers e disclosures, e proteção de dados conforme
-[arquitetura volátil](volatile-processing-architecture.md).
+[arquitetura volátil](../../volatile-processing-architecture.md).
 
 ## Build Android de teste
 
@@ -63,7 +63,7 @@ atualização.
 
 O código local acrescenta uma proteção opcional de tentativas para o ambiente
 de teste, descrita em
-[planejamento do limite](../api/apps/translation-gateway/docs/private-test-budget-design-2026-11-03.md).
+[planejamento do limite](../../../api/apps/translation-gateway/docs/verification/private-test-budget-design-2026-11-03.md).
 Ela introduz a migration V11 para um contador operacional agregado, apesar da
 premissa original de que nenhuma migration seria necessária. Ela não guarda
 conteúdo nem altera o contrato público; está desligada por padrão e ainda não
@@ -288,7 +288,7 @@ identidade antes de conceder a leitura.
 A terceira rodada privada, identificada como `mob020-c7-7f08d3ae`, terminou
 com código zero na matriz sintética AMD64 e teve VM, disco, rede, sub-rede e
 identidade removidos; não há concessão temporária restante. A
-[evidência da candidata 7](../api/apps/translation-gateway/docs/volatile-candidate-7-amd64-2026-11-03.md)
+[evidência da candidata 7](../../../api/apps/translation-gateway/docs/verification/volatile-candidate-7-amd64-2026-11-03.md)
 registra medições e limitações. Ela não cobre providers reais, cancelamento
 explícito no alvo nem a composição pública com limitador, e não conclui a 020.
 

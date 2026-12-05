@@ -3,7 +3,7 @@
 Ruan autorizou a inspeção de bucket e scheduler existentes. Como não indicou
 outro ambiente, foi usada a configuração isolada histórica do projeto
 `toonlira-rm` e a região `southamerica-east1`, identificadas no
-[plano anterior](worker-isolation-cloud-plan.md). Isso não identifica todos os
+[plano anterior](../../worker-isolation/worker-isolation-cloud-plan.md). Isso não identifica todos os
 projetos possíveis nem autoriza criar recursos, habilitar APIs ou publicar.
 
 Com Cloud SDK 590.0.1 e uma cópia temporária privada da configuração existente:

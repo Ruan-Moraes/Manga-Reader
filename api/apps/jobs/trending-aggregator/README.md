@@ -134,8 +134,8 @@ a partir das fontes.
 
 ## Links relacionados
 
-- [Visão do backend](../../README.md)
+- [Visão do backend](../../../README.md)
 - [API principal](../../core/README.md)
 - [Rating Aggregator](../rating-aggregator/README.md)
 - [Orphan Cleaner](../orphan-cleaner/README.md)
-- [Arquitetura](../../../docs/architecture.md)
+- [Arquitetura](../../../../docs/architecture.md)

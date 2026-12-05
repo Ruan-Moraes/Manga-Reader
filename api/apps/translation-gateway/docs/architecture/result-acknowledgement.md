@@ -91,5 +91,5 @@ de uploads não são liberados por esta mudança.
 
 O `202` agora pressupõe a confirmação durável do cleanup; falha de storage ou
 outra lease em curso retorna `503` e permite retry. O plano e os limites estão
-em [ACK: exclusão antes de 202](ack-delete-before-202-2026-10-28.md). A
+em [ACK: exclusão antes de 202](../legacy/pre-volatile/ack-delete-before-202-2026-10-28.md). A
 verificação local não garante revogação de uma geração em GCS versionado.

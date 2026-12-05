@@ -159,8 +159,8 @@ Consulte [`docs/deployment-plan.md`](docs/deployment-plan.md) e as pendências e
 Os guias em `docs/` são normativos. Antes de modificar uma área, consulte o
 [índice da documentação](docs/README.md) e o README do módulo correspondente.
 
-Relatórios e evidências de auditorias anteriores ficam no
-[arquivo de auditorias](docs/audits/README.md).
+Relatórios e evidências anteriores ficam no [arquivo de auditorias](docs/audits/README.md)
+e no [histórico de tradução](docs/history/README.md).
 
 ---
 

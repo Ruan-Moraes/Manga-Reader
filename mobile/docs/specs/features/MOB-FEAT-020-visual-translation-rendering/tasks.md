@@ -60,7 +60,7 @@ Os parágrafos anteriores sobre ausência de autorização são histórico anter
 ## Ensaio público controlado — 2026-11-04
 
 A tradução sintética real e a operação temporária estão registradas em
-[registro operacional](../../../../../api/apps/translation-gateway/docs/private-android-test-2026-11-04.md).
+[registro operacional](../../../../../api/apps/translation-gateway/docs/verification/private-android-test-2026-11-04.md).
 TASK-005, TASK-006 e TASK-007 permanecem abertas; a prova não substitui
 cancelamento explícito, qualidade visual e evidência física.
 

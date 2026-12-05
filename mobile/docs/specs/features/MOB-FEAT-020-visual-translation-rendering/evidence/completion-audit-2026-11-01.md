@@ -48,7 +48,7 @@ na [evidência de recursos](session-resource-faults-2026-11-01.md).
 
 ## Finding bloqueante — retenção absoluta
 
-A decisão humana de [manter o contrato](../../../../../../api/apps/translation-gateway/docs/retention-deadline-feasibility-2026-10-30.md)
+A decisão humana de [manter o contrato](../../../../../../api/apps/translation-gateway/docs/legacy/pre-volatile/retention-deadline-feasibility-2026-10-30.md)
 continua vigente. O contraexemplo independe de ajustar timers:
 
 1. Um upload termina com uma geração autorizada e deadline imutável D.

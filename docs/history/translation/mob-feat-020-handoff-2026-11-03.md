@@ -56,10 +56,10 @@ explícita do usuário e aprovação da arquitetura volátil em 2026-11-01:
 
 Fontes normativas:
 
-- [Arquitetura volátil](volatile-processing-architecture.md).
-- [DEC-008](../mobile/docs/decisions/MOB-DEC-008-volatile-processing.md).
-- [Spec 020](../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/spec.md).
-- [Spec 021](../mobile/docs/specs/features/MOB-FEAT-021-local-translation-result-reader/spec.md).
+- [Arquitetura volátil](../../volatile-processing-architecture.md).
+- [DEC-008](../../../mobile/docs/decisions/MOB-DEC-008-volatile-processing.md).
+- [Spec 020](../../../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/spec.md).
+- [Spec 021](../../../mobile/docs/specs/features/MOB-FEAT-021-local-translation-result-reader/spec.md).
 
 O handoff de 2026-10-30 e provas de GCS/URLs/ACK descrevem o desenho anterior.
 Preserve seu histórico; não restabeleça seus requisitos de conteúdo remoto.
@@ -106,10 +106,10 @@ aplicativo ou configuração de proxy/APM em operação pública.
 
 Referências legíveis no repositório:
 
-- [Audit corrente da 020](../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/evidence/volatile-candidate-6-completion-audit-2026-11-03.md).
-- [Provas e identidade da candidata 6](../api/apps/translation-gateway/docs/volatile-runtime-candidate-6-verification-2026-11-03.md).
-- [Review da 020](../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/review.md).
-- [Tasks da 021](../mobile/docs/specs/features/MOB-FEAT-021-local-translation-result-reader/tasks.md).
+- [Audit corrente da 020](../../../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/evidence/volatile-candidate-6-completion-audit-2026-11-03.md).
+- [Provas e identidade da candidata 6](../../../api/apps/translation-gateway/docs/verification/volatile-runtime-candidate-6-verification-2026-11-03.md).
+- [Review da 020](../../../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/review.md).
+- [Tasks da 021](../../../mobile/docs/specs/features/MOB-FEAT-021-local-translation-result-reader/tasks.md).
 
 Recibos locais sob `.local/mob020-volatile-20261101/`:
 
@@ -165,7 +165,7 @@ Cuidados específicos do ambiente:
 
 ### 2. Obter autorização e executar a prova AMD64 — TASK-006
 
-Leia a [proposta concreta da rodada privada](../api/apps/translation-gateway/docs/volatile-private-verification-proposal-2026-11-03.md).
+Leia a [proposta concreta da rodada privada](../../../api/apps/translation-gateway/docs/verification/volatile-private-verification-proposal-2026-11-03.md).
 Foi solicitada autorização para reserva adicional de até **US$ 2**, duração
 máxima de quatro horas, VM privada, registry dedicado e identidade sem chave
 com leitura somente nesse registry. Até este handoff, não houve resposta
@@ -228,7 +228,7 @@ de uma imagem AMD64 como evidência de execução nesse alvo.
 ## Texto para iniciar o próximo chat
 
 > Continue a MOB-FEAT-020 no workspace atual. Leia primeiro
-> `docs/mob-feat-020-handoff-2026-11-03.md` e confira o estado real dos arquivos.
+> `docs/history/translation/mob-feat-020-handoff-2026-11-03.md` e confira o estado real dos arquivos.
 > A arquitetura volátil c6 e os testes locais estão implementados; faltam as
 > provas nativas/offline e AMD64 e a auditoria final. Preserve as alterações e
 > evidências. Não suponha autorização cloud nem dispense requisitos físicos.

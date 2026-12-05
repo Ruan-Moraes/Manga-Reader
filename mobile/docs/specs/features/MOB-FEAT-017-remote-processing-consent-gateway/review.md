@@ -59,4 +59,4 @@ A resposta do gateway em Android apresentou avanço de 200 ms e foi rejeitada.
 O cliente tolera até cinco segundos na geração sem estender a expiração; a ação
 fica oculta quando a capability é inutilizável. Regressões passaram e o APK
 corrigido abriu o consentimento no emulador. O envio e o ciclo físico seguem
-pendentes. Registro operacional: [teste Android](../../../../../api/apps/translation-gateway/docs/private-android-test-2026-11-04.md).
+pendentes. Registro operacional: [teste Android](../../../../../api/apps/translation-gateway/docs/verification/private-android-test-2026-11-04.md).

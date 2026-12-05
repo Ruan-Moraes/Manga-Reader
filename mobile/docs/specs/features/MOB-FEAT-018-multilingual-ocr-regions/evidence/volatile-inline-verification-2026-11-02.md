@@ -20,7 +20,7 @@ imagem real sem texto e comportamento real acima de 75 MP, permanecem abertos;
 não são cobertos pela resposta gRPC sintética. Política/admissão do alvo também
 não estão aprovadas por teste local.
 
-[Provas da candidata 4](../../../../../../api/apps/translation-gateway/docs/volatile-runtime-candidate-4-verification-2026-11-02.md) vinculam JAR/imagem a HTTP privado, 8 cenários/22 renders e 9 amostras recebidas
+[Provas da candidata 4](../../../../../../api/apps/translation-gateway/docs/verification/volatile-runtime-candidate-4-verification-2026-11-02.md) vinculam JAR/imagem a HTTP privado, 8 cenários/22 renders e 9 amostras recebidas
 pelo cliente. A raiz backend final passou: 2848 testes, zero falhas/erros,
 115 skips; os opt-ins descritos foram executados separadamente sem skip.
 Recibo da raiz: `.local/mob020-volatile-20261101/root-tests-20261102-4/`.

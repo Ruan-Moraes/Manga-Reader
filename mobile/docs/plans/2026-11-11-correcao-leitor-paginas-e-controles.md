@@ -46,15 +46,15 @@ Este arquivo é um plano para implementação em outro chat. Nenhuma correção 
 
 ## 4. Melhorias adicionais nas telas de capítulos e importação
 
-As cinco imagens foram reenviadas e permanecem apenas em Downloads, conforme pedido do usuário. A numeração anterior referia-se à descrição oral e difere da ordem dos anexos. Consulte os arquivos diretamente; não os copie para o projeto:
+As cinco imagens foram reenviadas para uso local, conforme pedido do usuário. Os nomes abaixo identificam as referências originais de Downloads. A numeração anterior referia-se à descrição oral e difere da ordem dos anexos.
 
-1. [Lista de capítulos](</Users/ruanmoraes/Downloads/WhatsApp Unknown 2026-11-11 at 08.18.18/WhatsApp Image 2026-11-11 at 08.18.05.jpeg>) — seção “lista de capítulos” abaixo.
-2. [Vincular capítulo à obra](</Users/ruanmoraes/Downloads/WhatsApp Unknown 2026-11-11 at 08.18.18/WhatsApp Image 2026-11-11 at 08.18.07 (1).jpeg>) — seção “vincular capítulo” abaixo.
-3. [Fila de tradução](</Users/ruanmoraes/Downloads/WhatsApp Unknown 2026-11-11 at 08.18.18/WhatsApp Image 2026-11-11 at 08.18.07.jpeg>) — seção “lista de páginas durante a tradução” abaixo.
-4. [Ações da revisão de ordem](</Users/ruanmoraes/Downloads/WhatsApp Unknown 2026-11-11 at 08.18.18/WhatsApp Image 2026-11-11 at 08.18.08 (1).jpeg>) — seção “revisão da ordem” abaixo.
-5. [Resumo da etapa de idiomas](</Users/ruanmoraes/Downloads/WhatsApp Unknown 2026-11-11 at 08.18.18/WhatsApp Image 2026-11-11 at 08.18.08.jpeg>) — seção “exibição das imagens” abaixo; o resumo mostra 33 páginas, mas apenas cinco miniaturas.
+1. Lista de capítulos (`WhatsApp Image 2026-11-11 at 08.18.05.jpeg`) — seção “lista de capítulos” abaixo.
+2. Vincular capítulo à obra (`WhatsApp Image 2026-11-11 at 08.18.07 (1).jpeg`) — seção “vincular capítulo” abaixo.
+3. Fila de tradução (`WhatsApp Image 2026-11-11 at 08.18.07.jpeg`) — seção “lista de páginas durante a tradução” abaixo.
+4. Ações da revisão de ordem (`WhatsApp Image 2026-11-11 at 08.18.08 (1).jpeg`) — seção “revisão da ordem” abaixo.
+5. Resumo da etapa de idiomas (`WhatsApp Image 2026-11-11 at 08.18.08.jpeg`) — seção “exibição das imagens” abaixo; o resumo mostra 33 páginas, mas apenas cinco miniaturas.
 
-As imagens são referências de interface; conferir o estado atual do aplicativo antes de implementar. Os caminhos dependem de os arquivos permanecerem em Downloads.
+As imagens são referências de interface sem cópia versionada. Confira o estado atual do aplicativo antes de implementar.
 
 ### Lista de capítulos da obra — imagem 1
 

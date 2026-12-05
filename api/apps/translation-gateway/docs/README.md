@@ -1,23 +1,20 @@
-# Documentação do translation-gateway
+# Documentação do Translation Gateway
 
-> **Normativo:** [`principios-de-correcao.md`](principios-de-correcao.md) — sem correção estática; corrigir a classe do erro.
+O [README do serviço](../README.md) reúne comandos, configuração e o contrato
+em uso. Consulte também os [princípios de correção](principios-de-correcao.md)
+e o [índice de scripts](../scripts/README.md).
 
-Organizada por assunto. Documentos datados são registros históricos (ver [política de documentação](../../../../docs/documentation-policy.md)); comandos e scripts ficam em [`scripts/`](../scripts/README.md).
-
-| Pasta | Conteúdo |
+| Área | Conteúdo |
 | --- | --- |
-| [`architecture/`](architecture/README.md) | **Arquitetura e ciclo de vida** — Contratos de tradução, entrega/expiração de resultados, retenção, cleanup e rascunhos de política. Maioria são decisões e planos; os datados são registros históricos. |
-| [`rendering/`](rendering/README.md) | **Renderização** — Contratos do renderer, codec, fontes, composição, worker, persistência, imagem nativa e validações de nuvem. Documentos datados são registros históricos. |
-| [`native-runtime/`](native-runtime/README.md) | **Runtime nativo (Java 25, JRE único, base de imagem)** — Migração Java 25/Boot 4, imagem nativa, single-JRE, auditoria de rootfs e fontes Ubuntu. Registros datados de out/2026; o `pom.xml` atual declara Java 23. |
-| [`security/`](security/README.md) | **Segurança** — Triagens e revisões de segurança do gateway (registros datados). |
-| [`worker-isolation/`](worker-isolation/README.md) | **Prova de isolamento do worker (Cloud Run / VM)** — Evidências de isolamento do worker, quase todas de out/2026. São registros históricos: não editar o conteúdo; ordem alfabética por fase (`n1`, `n2`, `prepull`, `import`, `spot`, `vm`, ...). |
-| [`ocr-evaluation/`](ocr-evaluation/README.md) | **Avaliação de OCR e layout** — Protocolo, catálogo, calibração, experimentos de layout e diagnósticos offline. |
+| [Arquitetura](architecture/README.md) | Contratos de tradução, entrega, retenção, glossário e ciclo de vida. |
+| [Renderização](rendering/README.md) | Contratos, codec, fontes, composição e auditorias de qualidade visual. |
+| [Avaliação de OCR](ocr-evaluation/README.md) | Protocolo, catálogo, calibração e experimentos de layout. |
+| [Runtime nativo](native-runtime/README.md) | Java, empacotamento, fontes e base das imagens. |
+| [Segurança](security/README.md) | Revisões e evidências sobre a segurança do gateway. |
+| [Verificação](verification/README.md) | Testes v2, evidências Linux e Android, e operação em ambiente privado. |
+| [Isolamento do worker](worker-isolation/README.md) | Registros históricos de isolamento em Cloud Run e VM. |
+| [Histórico](legacy/README.md) | Ciclo anterior ao processamento volátil e atalhos de v1. |
 
-**Auditoria em aberto:** [`auditoria-2026-11-15.md`](auditoria-2026-11-15.md) — roteiro para auditar a qualidade
-visual, OCR, inpainting, letreiros, camada Gemini, regressão visual e infraestrutura de dev (2026-11-14 → 15).
-Resultado da 2ª rodada de tradução (12 páginas): [`auditoria-rodada-2-2026-11-15.md`](auditoria-rodada-2-2026-11-15.md).
-Confronto com o original japonês (cap. 1): [`fidelidade-cap1-2026-11-15.md`](fidelidade-cap1-2026-11-15.md).
-
-## Pendência
-
-O `pom.xml` e o `Dockerfile` do gateway usam Java 23, enquanto os documentos de `native-runtime/` e `rendering/` (e `scripts/runtime/gateway-runtime.test.mjs`) assumem Java 25. Decisão de alinhamento pendente.
+O [POM](../pom.xml) declara Java 25. O [Dockerfile do módulo](../Dockerfile)
+ainda declara base Java 23. Os registros datados descrevem a configuração
+da sua execução. Consulte a [política de documentação do Toonlira](../../../../docs/documentation-policy.md).

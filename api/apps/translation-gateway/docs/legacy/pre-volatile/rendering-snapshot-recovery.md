@@ -67,4 +67,4 @@ Regressões de aplicação, timer e reinício: 70 testes focados passaram com ze
 falhas, erros ou skips, incluindo concorrência de fechamento e seis cenários
 entre JVMs. Os gates globais, pacote Linux atual, hashes e profiling Android
 são consolidados na
-[evidência da continuação](../../../../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/evidence/deadline-restart-android-2026-10-30.md).
+[evidência da continuação](../../../../../../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/evidence/deadline-restart-android-2026-10-30.md).

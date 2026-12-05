@@ -2,7 +2,7 @@
 > Aquisição/leitura nativas verificadas em iOS simulado e Android físico;
 > nomes falados e Ver original confirmados pelo usuário com TalkBack.
 > A 020 segue em andamento; produção pública desabilitada.
-> [Evidência corrente](../mobile/docs/specs/features/MOB-FEAT-021-local-translation-result-reader/evidence/android-physical-2026-10-26.md).
+> [Evidência corrente](../../../../../mobile/docs/specs/features/MOB-FEAT-021-local-translation-result-reader/evidence/android-physical-2026-10-26.md).
 > As seções datadas anteriores preservam o histórico, não o status corrente.
 
 # Tradução de obras — mapa de progresso em 2026-10-17
@@ -15,10 +15,10 @@ por ID textual revelou incompatibilidade com a normalização numérica do Googl
 a regressão e o pin do número canônico corrigem a configuração. O replay da
 resposta capturada, sem nova chamada paga, chegou a READY no worker ARM64 local:
 WebP 900 × 600, português legível, zero overflow, hashes/manifesto e retirada
-conferidos. Ver a [evidência e os limites](translation-real-page-2026-10-24.md).
+conferidos. Ver a [evidência e os limites](../../../../../docs/history/translation/translation-real-page-2026-10-24.md).
 
 Não é uma rodada cloud integrada com providers reais ou entrega ao app. A 020
-continua em andamento e a 021 bloqueada. A [revisão proposta da 021](translation-reader-revision-2026-10-24.md)
+continua em andamento e a 021 bloqueada. A [revisão proposta da 021](../../../../../docs/history/translation/translation-reader-revision-2026-10-24.md)
 aguarda aprovação humana para reconciliar leitor/SQLite atuais e dependências.
 A reserva máxima de US$ 1 dos providers não renova US$ 5/US$ 100 nem representa
 medição confirmada de faturamento. Produção continua desabilitada.
@@ -27,7 +27,7 @@ medição confirmada de faturamento. Produção continua desabilitada.
 
 Ruan autorizou recuperar os gates locais e uma validação cloud simples com uma
 página sintética. Estado e evidências atuais ficam no
-[registro desta execução](translation-validation-2026-10-24.md). Essa autorização
+[registro desta execução](../../../../../docs/history/translation/translation-validation-2026-10-24.md). Essa autorização
 não habilita produção ou providers reais. O orçamento atual é US$ 100 para o
 piloto completo e US$ 5 para a rodada, sem renovar os valores históricos abaixo.
 
@@ -79,7 +79,7 @@ cada feature. A investigação principal de isolamento não foi interrompida.
 | 020: renderização          | `in-progress/open`     | Codec/fontes, composição, overflow, worker e cleanup testados localmente                             | Segurança/distribuição, isolamento/memória, operação cloud e revisão visual     |
 | 021: resultado no leitor   | `approved/blocked`     | Spec e primitives locais parciais                                                                    | Aquisição/download/hash, commit, ACK, abertura única e teste offline real       |
 
-O [controller do worker](../../src/main/java/com/toonlira/translationgateway/presentation/OcrTaskController.java)
+O [controller do worker](../../src/test/java/com/toonlira/translationgateway/presentation/OcrTaskController.java)
 já encadeia OCR → tradução → renderização. Não falta escrever todo o pipeline.
 Falta comprovar a composição real no ambiente admitido e completar sua entrega
 ao aplicativo. Os modos continuam desabilitados por padrão; simulador e leitor

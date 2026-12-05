@@ -8,13 +8,13 @@ TASK-006; não autoriza publicação ou habilitação de uploads.
 
 ## Contrato que continua valendo
 
-A [020](../../../../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/spec.md)
+A [020](../../../../../../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/spec.md)
 exige limite absoluto de uma hora e remoção de saída/manifesto por ACK ou TTL.
-A [017](../../../../mobile/docs/specs/features/MOB-FEAT-017-remote-processing-consent-gateway/spec.md)
+A [017](../../../../../../mobile/docs/specs/features/MOB-FEAT-017-remote-processing-consent-gateway/spec.md)
 é ainda explícita: original removido após no máximo uma hora, inclusive em
 falha, com retenção real correspondente ao disclosure. A
-[018](../../../../mobile/docs/specs/features/MOB-FEAT-018-multilingual-ocr-regions/spec.md)
-e a [019](../../../../mobile/docs/specs/features/MOB-FEAT-019-contextual-language-pair-translation/spec.md)
+[018](../../../../../../mobile/docs/specs/features/MOB-FEAT-018-multilingual-ocr-regions/spec.md)
+e a [019](../../../../../../mobile/docs/specs/features/MOB-FEAT-019-contextual-language-pair-translation/spec.md)
 também conservam esse failsafe/remoção. A interpretação usada nesta validação
 é ausência confirmada de todas as gerações via API, não apenas URL expirada.
 
@@ -36,7 +36,7 @@ também conservam esse failsafe/remoção. A interpretação usada nesta valida�
 Fontes: [consistência GCS](https://docs.cloud.google.com/storage/docs/consistency),
 [retries](https://docs.cloud.google.com/storage/docs/retry-strategy),
 [lifecycle](https://docs.cloud.google.com/storage/docs/lifecycle) e
-[evidência integral](../../../../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/evidence/deadline-restart-android-2026-10-30.md).
+[evidência integral](../../../../../../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/evidence/deadline-restart-android-2026-10-30.md).
 
 Antecipar timestamps, ignorar gerações, tomar expiração de URL como exclusão,
 limitar o timeout do cliente ou remover o original antes do commit para obter

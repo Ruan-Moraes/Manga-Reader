@@ -11,7 +11,7 @@ mídia privada, alteração cloud ou ativação.
 
 ## Fontes e testes
 
-- [Plano/implementação delimitada](../../../../../../api/apps/translation-gateway/docs/rendering-supervised-native.md).
+- [Plano/implementação delimitada](../../../../../../api/apps/translation-gateway/docs/rendering/rendering-supervised-native.md).
 - [IPC](../../../../../../api/apps/translation-gateway/src/test/java/com/toonlira/translationgateway/infrastructure/rendering/RenderSubprocessProtocol.java):
   CLI TRN1 preservado, FFM TRN2 explícito; TRS1/contratos públicos iguais.
 - [Adapter da filha](../../../../../../api/apps/translation-gateway/src/test/java/com/toonlira/translationgateway/infrastructure/rendering/NativeFileRenderAdapter.java):

@@ -30,7 +30,7 @@ paridade antigos como se fossem nova auditoria global.
 
 [Aditamento c6](evidence/volatile-candidate-6-completion-audit-2026-11-03.md),
 [timeout/autorização anterior](evidence/volatile-timeout-and-authorization-review-2026-11-02.md)
-e [prova backend](../../../../../api/apps/translation-gateway/docs/volatile-runtime-candidate-6-verification-2026-11-03.md).
+e [prova backend](../../../../../api/apps/translation-gateway/docs/verification/volatile-runtime-candidate-6-verification-2026-11-03.md).
 
 ## Atualização posterior — 2026-11-03
 
@@ -42,7 +42,7 @@ alvo; TASK-006 continua aberta, assim como ciclo iOS/físico e auditoria final.
 ## Ensaio sintético no Android — 2026-11-04
 
 Uma tradução sintética real foi recebida e reaberta offline no emulador após
-reinício do app. A [evidência operacional](../../../../../api/apps/translation-gateway/docs/private-android-test-2026-11-04.md)
+reinício do app. A [evidência operacional](../../../../../api/apps/translation-gateway/docs/verification/private-android-test-2026-11-04.md)
 registra vestígios das letras originais no resultado. A prova não encerra a
 análise de qualidade visual, cancelamento explícito ou matriz física; as tasks
 e o status permanecem abertos.

@@ -23,8 +23,6 @@ contêm instruções operacionais específicas.
 | Documento                                                                                                | Conteúdo                                                                                          |
 | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | [`deployment-plan.md`](deployment-plan.md)                                                               | Plano de deploy, infraestrutura, CI/CD e segurança                                                |
-| [Primeira página real](translation-real-page-2026-10-24.md) | Vision/Translation reais capturados, renderer isolado, integridade e limites; aquisição mobile pendente |
-| [`translation-validation-2026-10-24.md`](translation-validation-2026-10-24.md)                              | Gates recuperados e validação de uma página sintética na cloud, com artefatos e retirada verificados |
 | [`volatile-processing-architecture.md`](volatile-processing-architecture.md) | Arquitetura vigente do processamento volátil do gateway de tradução |
 | [`translation-subscription-quotas.md`](translation-subscription-quotas.md) | Requisitos e precificação das cotas de tradução nas assinaturas |
 | [`tech-debt.md`](tech-debt.md) | Resumo ativo e histórico das dívidas `DT-NN`; fonte única para pendências técnicas |
@@ -45,7 +43,16 @@ contêm instruções operacionais específicas.
 - [`../web/apps/landing-page/README.md`](../web/apps/landing-page/README.md): landing page.
 - [`../web/apps/gateway-tester/README.md`](../web/apps/gateway-tester/README.md): tester de tradução.
 - [`../mobile/README.md`](../mobile/README.md): aplicativo mobile.
-- [Auditorias e evidências históricas](audits/README.md).
+- [Índice mobile](../mobile/docs/README.md): specs, planos e evidências.
+
+## Histórico e trabalho em acompanhamento
+
+- [Auditorias e evidências administrativas](audits/README.md).
+- [Histórico de tradução e handoffs anteriores](history/README.md).
+- [Proposta de dados para obras e tradução em lote](proposals/mobile-works-batch-data-plan-2026-11-04.md).
+- Registros de trabalho na raiz: [renderização MOB-FEAT-020](../MOB-FEAT-020-META.md)
+  e [obras, capítulos e lote MOB-FEAT-055](../MOB-FEAT-055-META.md).
+  O [registry mobile](../mobile/docs/specs/registry.md) registra o status vigente.
 
 ## Regra de manutenção
 

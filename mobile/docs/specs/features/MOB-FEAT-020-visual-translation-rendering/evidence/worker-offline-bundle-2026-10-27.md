@@ -61,7 +61,7 @@ bibliotecas do sistema; Docker e Node não são incluídos nos archives. Não ho
 prova em outra máquina ou daemon vazio, nem chamadas pagas, publicação, IAM ou
 admissão de memória cloud. A prova de entrega usa principal e transporte local
 de teste; não afirma autenticação ou GCS reais. Comandos e gates estão no
-[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md)
+[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md)
 e na review.
 
 ## Fonte atual e timestamps — 2026-10-28
@@ -72,7 +72,7 @@ o build após extração reproduziu o JAR acima sem rede, checkout ou cache Mave
 O lock v2 verifica timestamps em segundos; o hash final do JAR continua
 obrigatório. A falha de uma montagem com tempos normalizados, os hashes do lock
 e as restrições da prova estão no
-[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 Não houve teste em outro host ou daemon vazio, nem aprovação operacional.
 
 ## Auditoria da TASK-002 — 2026-10-28
@@ -93,4 +93,4 @@ Isso encerra a preparação e validação local da TASK-002, não a segurança d
 JRE, a admissão de operação ou revisão visual/linguística da feature. A prova
 é local ARM64; não se inferem outro host ou daemon vazio. Os hashes, resultados
 e limites detalhados estão no
-[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).

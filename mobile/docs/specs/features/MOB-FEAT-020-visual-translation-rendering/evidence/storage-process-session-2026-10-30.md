@@ -5,7 +5,7 @@ Incremento candidato, sem aceite da feature. 020 `in-progress/open`, review
 021 `implemented` preservada. Nenhum provider pago, upload de produto, deploy
 ou recurso cloud foi criado nesta continuação.
 
-[Desenho e matriz de viabilidade](../../../../../../api/apps/translation-gateway/docs/rendering-storage-session-2026-10-30.md).
+[Desenho e matriz de viabilidade](../../../../../../api/apps/translation-gateway/docs/legacy/pre-volatile/rendering-storage-session-2026-10-30.md).
 O plano aprovado no chat precedeu a implementação. A escolha humana foi uma
 filha por página, mesma identidade restrita, sem nova rodada cloud.
 

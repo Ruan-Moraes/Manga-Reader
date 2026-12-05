@@ -51,24 +51,24 @@ concluída e não tente retomá-la por alteração de arquivos locais.
 
 Leia o `AGENTS.md` aplicável e os guias normativos antes de trabalhar na área:
 
-- [Arquitetura](architecture.md), [testes](testing.md),
-  [clean code](clean-code.md) e [política de documentação](documentation-policy.md).
-- [README mobile](../mobile/README.md), instruções locais e skills SDD aplicáveis
+- [Arquitetura](../../architecture.md), [testes](../../testing.md),
+  [clean code](../../clean-code.md) e [política de documentação](../../documentation-policy.md).
+- [README mobile](../../../mobile/README.md), instruções locais e skills SDD aplicáveis
   antes de editar o pacote de specs. Confira as regras atuais de status e review.
-- [Spec 020](../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/spec.md),
-  [tasks](../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/tasks.md),
-  [review](../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/review.md)
-  e [drift](../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/drift-audit.md).
+- [Spec 020](../../../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/spec.md),
+  [tasks](../../../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/tasks.md),
+  [review](../../../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/review.md)
+  e [drift](../../../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/drift-audit.md).
 - Specs 017/018/019 e seus disclosures: confira no registry os caminhos atuais;
   o limite de retenção também atravessa essas features. Preserve a 021.
-- [Bloqueio e decisão humana](../api/apps/translation-gateway/docs/retention-deadline-feasibility-2026-10-30.md).
-- [Evidência consolidada atual](../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/evidence/deadline-restart-android-2026-10-30.md).
-- [Validação cloud anterior e hora real](../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/evidence/cloud-priority-validation-2026-10-30.md).
-- [Recuperação de snapshots](../api/apps/translation-gateway/docs/rendering-snapshot-recovery.md),
-  [supervisão de render](../api/apps/translation-gateway/docs/rendering-call-deadline.md),
-  [retenção original](../api/apps/translation-gateway/docs/original-retention.md),
-  [fila durável](../api/apps/translation-gateway/docs/lifecycle-retention.md)
-  e [ACK](../api/apps/translation-gateway/docs/result-acknowledgement.md).
+- [Bloqueio e decisão humana](../../../api/apps/translation-gateway/docs/legacy/pre-volatile/retention-deadline-feasibility-2026-10-30.md).
+- [Evidência consolidada atual](../../../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/evidence/deadline-restart-android-2026-10-30.md).
+- [Validação cloud anterior e hora real](../../../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/evidence/cloud-priority-validation-2026-10-30.md).
+- [Recuperação de snapshots](../../../api/apps/translation-gateway/docs/legacy/pre-volatile/rendering-snapshot-recovery.md),
+  [supervisão de render](../../../api/apps/translation-gateway/docs/rendering/rendering-call-deadline.md),
+  [retenção original](../../../api/apps/translation-gateway/docs/architecture/original-retention.md),
+  [fila durável](../../../api/apps/translation-gateway/docs/architecture/lifecycle-retention.md)
+  e [ACK](../../../api/apps/translation-gateway/docs/architecture/result-acknowledgement.md).
 
 Há entradas históricas que dizem que TASK-008 ou 021 estavam abertas/bloqueadas.
 Preserve essas fotografias; use o estado mais recente, datado e fundamentado.

@@ -12,6 +12,7 @@ Target Spec aprovada.
 | [`plans/`](plans/)            | informativa | planos de execução e migrações                          |
 | [`references/`](references/)  | informativa | mapas, riscos e análises de apoio                       |
 | [`legacy/`](legacy/README.md) | histórica   | material preservado sem autoridade atual                |
+| [`ui-captures/`](ui-captures/README.md) | evidência | capturas de interface e roteiro de reprodução |
 
 Pontos de entrada operacionais permanecem na raiz do módulo:
 [`README.md`](../README.md) para execução e [`AGENTS.md`](../AGENTS.md) para os
@@ -30,6 +31,12 @@ guardrails SDD.
 [Auditoria e correções de design mobile](plans/auditoria-design-mobile.md) reúne o roteiro de revisão visual, padronização e validação de FPS.
 
 [Revisão tela a tela](plans/2026-11-13-revisao-tela-a-tela.md) acompanha a passagem por cada tela do app resolvendo problemas de design e de performance.
+
+## Tradução
+
+- [Referência de tradução e capítulos](references/translation-and-chapters-flow.md).
+- [Verificação do gateway](../../api/apps/translation-gateway/docs/verification/README.md).
+- [Histórico de validações entre mobile e gateway](../../docs/history/README.md).
 
 ## Arquivo de performance
 

@@ -48,14 +48,14 @@ Ubuntu da imagem diagnóstica; duas ocorrências têm versão corrigida indicada
 O scan foi restrito a pacotes OS e não avalia JRE, Java ou codec manual. Não é
 prova de exploração nem aprovação de segurança. Relatório e DB compactada foram
 preservados; hashes, versão e limites estão no
-[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 
 ## Integridade durante montagem — 2026-10-27
 
 Uma regressão reproduziu adulteração temporária de insumo durante a cópia,
 sem alteração nos hashes antes e depois. A receita agora valida os bytes lidos
 para o archive; três testes passaram e nova montagem reproduziu o mesmo hash.
-Detalhes no [registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+Detalhes no [registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 
 ## Montagem determinística do archive nativo — 2026-10-27
 
@@ -64,7 +64,7 @@ insumos fixados. O conteúdo do archive reproduziu codec e contexto em diretóri
 novo; o JAR era cópia verificada e o daemon já tinha o builder. A segunda
 cópia, a extração e o pacote manual anterior foram removidos. A prova não
 aprova o JRE nem operação; hashes e limites estão no
-[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 
 ## Distribuição portátil da base corrigida — 2026-10-27
 
@@ -74,7 +74,7 @@ reproduziram os hashes esperados; build sem cache e o worker com READY/ACK
 passaram. O JAR veio de cópia local verificada, e o daemon já possuía as
 imagens. A imagem temporária e o archive portátil anterior foram removidos.
 Isso não aprova o JRE nem operação; hashes e limites no
-[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 
 ## Associação de manifests OCI — 2026-10-27
 
@@ -84,7 +84,7 @@ builder, parent e base corrigida foram revalidados. O pacote portátil foi
 atualizado e o anterior removido para liberar espaço. O codec foi reconstruído
 sem rede a partir do archive novo e reproduziu o manifesto; daemon vazio e outro
 host não foram testados. Hashes e limites no
-[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 
 ## Janela entre ACK e exclusão — 2026-10-27
 
@@ -94,14 +94,14 @@ intenção, não revoga por si uma URL direta já assinada. Isso pode divergir d
 exigência de expiração após ACK se ela significar bloqueio imediato, sobretudo
 quando o delete falha. TASK-006 permanece aberta; é necessária uma garantia
 compatível com o contrato e a semântica de falha. A inferência sobre GCS e o
-XML da fixture constam no [registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+XML da fixture constam no [registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 
 ## URLs após cleanup — 2026-10-27
 
 Na prova local do worker, após ACK e cleanup, as URLs de imagem e manifesto
 foram solicitadas novamente ainda dentro do prazo e receberam 403. Isso não
 comprova revogação antes do cleanup ou comportamento GCS real. Detalhes e XML
-estão no [registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+estão no [registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 
 ## ACK durante assinatura — 2026-10-27
 
@@ -109,7 +109,7 @@ Com a cadeia servlet e PostgreSQL locais, uma consulta foi pausada durante a
 assinatura e outra requisição confirmou ACK. A consulta retomada retornou
 `RESULT_EXPIRED` sem URLs; uma intenção durável foi registrada. Dez testes
 passaram sem skips. O assinador nesta interleaving é simulado; detalhes e XML
-estão no [registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+estão no [registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 Maven global passou nos sete módulos após a regressão; gateway com 1.319 testes,
 zero falhas/erros e 106 skips opt-in. Validação SDD e links também passou.
 
@@ -120,7 +120,7 @@ com chave RSA efêmera, metadados simulados e sem credenciais ou rede. As
 assinaturas foram verificadas e vinculadas às URLs; posse e ACK também passaram
 com PostgreSQL. Nove testes passaram sem skips. Não é teste de IAM, GCS ou
 transporte HTTPS reais; limitações e XML no
-[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 Maven global foi repetido após integrar o SDK: sete módulos aprovados, gateway
 com 1.318 testes e 106 skips opt-in, sem falhas ou erros.
 
@@ -130,7 +130,7 @@ O contexto servlet completo com filtros de segurança e PostgreSQL confirmou
 sessões separadas, rejeição cross-owner sem chamar o assinador, READY, ACK
 idempotente e RESULT_EXPIRED. O assinador é simulado; não é prova de GCS real.
 Nove testes passaram sem skips; hash do XML e limites no
-[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 Maven global repetido após a alteração passou nos sete módulos; o gateway teve
 1.318 testes, zero falhas/erros e 106 skips opt-in.
 
@@ -141,7 +141,7 @@ com PostgreSQL: consulta e ACK por outra instalação retornaram 404 sem criar
 URL ou intenção; a proprietária concluiu downloads, ACK idempotente e cleanup.
 Passaram também 176 regressões focadas sem skips. O transporte assinado segue
 fixture local; detalhes e hash do XML estão no
-[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 TASK-002/006/007/008 e o verdict permanecem abertos.
 Após essa regressão, Maven global offline passou nos sete módulos (gateway:
 1.317 testes, 106 skips opt-in); `tsc -b` e `lint:fsd` web passaram; e
@@ -152,7 +152,7 @@ Após essa regressão, Maven global offline passou nos sete módulos (gateway:
 Temurin 25.0.5+8 foi publicado, mas sua disponibilidade não comprova correção
 dos findings das bibliotecas embarcadas. A comparação das notas oficiais e do
 advisory, com limites e próximos passos, está no
-[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 O runtime da imagem não foi trocado e o finding segue aberto.
 Inspeção posterior do archive oficial ARM64 confirmou os avisos de FreeType
 2.14.3 e libpng 1.6.58; a fonte declarada não apresenta o contador do patch
@@ -166,7 +166,7 @@ archive e prova foram preservados. A imagem derivada passou no preflight e em
 duas provas locais de entrega/ACK e falha de memória. O archive offline anterior
 continua contendo o parent histórico. Não houve scan atual nem aprovação do
 FreeType embarcado no JRE; segurança e admissão operacional permanecem abertas.
-IDs, hashes e limites constam no [registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+IDs, hashes e limites constam no [registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 
 ## Limpeza de intermediários — 2026-10-27
 
@@ -174,7 +174,7 @@ A pedido do usuário, foram removidos archives preliminares e diretórios
 extraídos de trabalho após confirmar os hashes dos dois archives finais. Os
 insumos fixados, lock inicial, logs e XMLs de evidência foram preservados. As
 referências históricas aos archives preliminares preservados descrevem o estado
-anterior a esta limpeza. Detalhes no [registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+anterior a esta limpeza. Detalhes no [registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 
 ## Segurança da imagem reproduzida — 2026-10-27
 
@@ -183,7 +183,7 @@ libpng anteriores a correções publicadas; o font manager também aponta para
 FreeType dentro do JRE. A base histórica corrigida não estava no daemon local.
 A reprodução permanece válida como prova de integridade, mas não é admissão de
 segurança. Versões, hashes, fontes e limites estão no
-[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 Nenhum default mudou; o finding de segurança continua aberto.
 
 ## Sessão na prova integrada — 2026-10-27
@@ -193,7 +193,7 @@ O worker da imagem reconstruída voltou a produzir `READY`, dois downloads
 de sessão reais com PostgreSQL local, e rejeita consulta e ACK sem token. O
 controller é standalone e a assinatura é fixture loopback; a cadeia HTTP
 completa, TLS e IAM/GCS reais não foram exercitados. Detalhes e hash do XML no
-[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 O verdict e as tasks abertas permanecem inalterados.
 Após a alteração do harness, `./mvnw -o test` passou nos sete módulos; gateway
 com 1.317 testes, zero falhas/erros e 106 skips opt-in. O teste do worker foi
@@ -288,7 +288,7 @@ checksum mobile reconfirmado: SHA-256
 Flags de qualidade, segurança e operação continuam false; não é promoção da
 feature nem substitui revisão humana ou controles no ambiente alvo.
 
-Suplemento de segurança: [scan do pacote corrigido](../../../../../../api/apps/translation-gateway/docs/rendering-security-refresh-2026-10-12.md)
+Suplemento de segurança: [scan do pacote corrigido](../../../../../../api/apps/translation-gateway/docs/rendering/rendering-security-refresh-2026-10-12.md)
 concluído offline nas imagens novas, DBs locais conferidos/read-only e válidos
 na execução. Cada alvo: 121 pacotes OS, 18 ocorrências (13 MEDIUM/cinco LOW),
 zero nas 195 dependências Java identificadas. Config exportado/scan e todas
@@ -1211,7 +1211,7 @@ Runtime mobile não alterado; performance nativa não inferida de testes Java.
 
 ## Isolamento explícito de JVM — parcela de 2026-10-04
 
-[Plano](../../../../../../api/apps/translation-gateway/docs/rendering-isolation.md)
+[Plano](../../../../../../api/apps/translation-gateway/docs/rendering/rendering-isolation.md)
 e [evidência](rendering-isolation-2026-10-04.md) inspecionados. IPC
 sem desserialização arbitrária, contagens/tamanho/EOF limitados, reconstrução
 pelos validadores e revalidação do arquivo conferidos. Processo Java filho tem
@@ -1334,7 +1334,7 @@ substitui revisão visual/operacional nem altera o verdict parcial.
 
 ## Entrega privada nas consultas — parcela posterior, 2026-10-04
 
-[Plano](../../../../../../api/apps/translation-gateway/docs/result-query-delivery.md)
+[Plano](../../../../../../api/apps/translation-gateway/docs/architecture/result-query-delivery.md)
 e [evidência](result-query-delivery-2026-10-04.md) inspecionados.
 Projeção bloqueante owner-scoped, snapshots curtos e NOT_SUPPORTED no
 coordenador mantêm assinatura fora de TX. ACK/TTL durante I/O, mudança de
@@ -1361,7 +1361,7 @@ SDD/links finais reexecutados após estabilização, sem instalação/cloud/prov
 
 ## Fila de ciclo de vida — parcela posterior, 2026-10-04
 
-[Plano](../../../../../../api/apps/translation-gateway/docs/lifecycle-retention.md)
+[Plano](../../../../../../api/apps/translation-gateway/docs/architecture/lifecycle-retention.md)
 e [evidência](lifecycle-retention-2026-10-04.md) inspecionados.
 BCNF, FK cascade, CHECKs e índice parcial da V7 preservam V1–V6. Intenção
 individual acompanha estado na transação; reconciliador limitado cobre históricos
@@ -1385,7 +1385,7 @@ são reclassificados como mera falta de benchmark. Detalhes na evidência.
 
 ## Admissão Boot — parcela posterior, 2026-10-04
 
-[Plano](../../../../../../api/apps/translation-gateway/docs/rendering-archive.md)
+[Plano](../../../../../../api/apps/translation-gateway/docs/rendering/rendering-archive.md)
 e [evidência](rendering-archive-2026-10-04.md) conferidos contra launcher
 e testes. Admissão de um único JAR Boot com manifest/conteúdo allowlisted;
 configuração externa, mistura de classpath ou main indevida falham fechadas.
@@ -1402,7 +1402,7 @@ blocked. A prova do JAR não substitui recursos/deadline/profiling/retenção pe
 
 ## Linux ARM64 local — parcela posterior, 2026-10-04
 
-[Plano](../../../../../../api/apps/translation-gateway/docs/rendering-linux.md)
+[Plano](../../../../../../api/apps/translation-gateway/docs/rendering/rendering-linux.md)
 e [evidência](rendering-linux-2026-10-04.md) conferidos. Aquisição
 explicitamente autorizada, pins de imagem/binaries e ausência de pull/rede/
 credenciais em teste. Docker CLI local com configuração vazia, mounts mínimos,
@@ -1420,7 +1420,7 @@ changes-requested e tasks/status/gate conservadores preservados; 021 blocked.
 
 ## Prazo e posse da chamada — parcela posterior, 2026-10-04
 
-[Plano](../../../../../../api/apps/translation-gateway/docs/rendering-call-deadline.md)
+[Plano](../../../../../../api/apps/translation-gateway/docs/rendering/rendering-call-deadline.md)
 e [evidência](rendering-call-deadline-2026-10-04.md) conferidos contra
 código/testes. Regressão real de launcher travado foi reproduzida antes da
 implementação; espera limitada, transferência única e descarte tardio conferidos.
@@ -1611,7 +1611,7 @@ montado duas vezes com o mesmo hash; extração, verificação OCI e reconstruç
 do codec foram conferidas. A imagem local resultante passou nos dois testes de
 entrega privada/ACK e falha controlada de memória com recuperação. Node: 151
 passaram e um opt-in foi ignorado. Detalhes, hashes e limites estão no
-[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 O JRE continua sem aprovação de segurança, o daemon não estava vazio e a URL
 assinada já emitida permanece válida na janela antes do cleanup. TASK-002,
 TASK-006, TASK-007 e TASK-008 seguem abertas; 020 permanece in-progress.
@@ -1628,7 +1628,7 @@ A receita da base diagnóstica passou a exigir os SHA-256 fixos dos dois debs
 antes da instalação, além dos metadados apt autenticados. A regressão cobre os
 dois pacotes; 152 testes Node passaram e um opt-in foi ignorado. O pacote
 portátil foi remontado duas vezes e seu verificador extraído foi exercitado.
-Hashes e limites estão no [registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+Hashes e limites estão no [registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 A base existente e o JRE não mudaram; as quatro tasks abertas permanecem.
 
 ## Auditoria de fontes e codec — 2026-10-27
@@ -1675,7 +1675,7 @@ inclui geração; ausência da geração assinada após delete ainda não está 
 em bucket versionado. TASK-006 permanece aberta até resolver/verificar essa
 fronteira. JRE, operação e qualidade também não foram aprovados. O checksum
 mobile foi rebaseado mecanicamente após atualização de tasks, sem alterar os
-verdicts históricos. [Plano](../../../../../../api/apps/translation-gateway/docs/ack-delete-before-202-2026-10-28.md).
+verdicts históricos. [Plano](../../../../../../api/apps/translation-gateway/docs/legacy/pre-volatile/ack-delete-before-202-2026-10-28.md).
 
 ## Gerações GCS — 2026-10-28
 
@@ -1684,7 +1684,7 @@ confirma por nova listagem; excesso de itens ou erro mantêm retry. O sweep por
 prazo inclui versões não atuais. Passaram 68 testes focados de SDK simulado,
 assinatura e ACK/PostgreSQL, sem skips. Isso não verifica IAM ou comportamento
 do bucket real, e soft delete pode reter conteúdo recuperável. Os limites e as
-fontes oficiais constam no [plano](../../../../../../api/apps/translation-gateway/docs/ack-delete-before-202-2026-10-28.md).
+fontes oficiais constam no [plano](../../../../../../api/apps/translation-gateway/docs/legacy/pre-volatile/ack-delete-before-202-2026-10-28.md).
 A TASK-006 permanece aberta até a auditoria integral do ciclo de vida.
 
 Após a mudança de gerações, Maven global passou nos sete módulos; gateway:
@@ -1705,7 +1705,7 @@ atual fora do checkout e do cache Maven. Uma montagem inicial com tempos
 normalizados gerou hash diferente e foi recusada; preservá-los reproduziu o
 JAR após extração. O lock v2 detecta alteração dos timestamps em segundos e
 continua verificando o hash final. Sete testes do verificador passaram. Hashes,
-logs e limites estão no [registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+logs e limites estão no [registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 As quatro tasks abertas permanecem; a prova não aprova operação ou qualidade.
 
 ## Paginação da exclusão — 2026-10-28
@@ -1770,7 +1770,7 @@ portáteis extraídos; o contexto reproduziu o hash daquele usado no worker já
 verificado. Sem rede, com checkout e cache Maven bloqueados para o build Java.
 O daemon já possuía as imagens; a base e o JRE permanecem diagnósticos e sem
 admissão operacional. Hashes e log estão no
-[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+[registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 TASK-002 continua aberta para distribuição/admissão integrais.
 
 ## Consolidação da TASK-002 — 2026-10-28
@@ -1825,15 +1825,15 @@ manifestos eram carregados. O worker revalida antes de abrir o original e após
 a inspeção, antes da reserva; testes cobrem vencimento nos dois intervalos e
 139 testes focados passaram. Um stream já iniciado não é interrompido no instante
 do deadline, e a remoção física pontual continua sem garantia operacional.
-Detalhes e logs no [plano de retenção](../../../../../../api/apps/translation-gateway/docs/ack-delete-before-202-2026-10-28.md).
+Detalhes e logs no [plano de retenção](../../../../../../api/apps/translation-gateway/docs/legacy/pre-volatile/ack-delete-before-202-2026-10-28.md).
 
 A pedido do usuário, as sete fixtures foram regeneradas com a imagem local
 histórica já existente; o relatório e seus limites estão em
-[galeria visual](../../../../../../api/apps/translation-gateway/docs/rendering-visual-review-2026-10-12.md).
+[galeria visual](../../../../../../api/apps/translation-gateway/docs/rendering/rendering-visual-review-2026-10-12.md).
 Dez testes passaram, mas a revisão humana permanece pendente; o JAR dessa
 imagem é anterior à alteração do deadline. A nova fonte foi reconstruída em
 pacote offline separado; hashes no
-[registro de reprodutibilidade](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+[registro de reprodutibilidade](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 O checksum de 201 arquivos `src/main`, POM e OpenAPI é
 `c966d3fe0bc9f322a22a203b8691bb73091b1c05a685fbd294ea503978eafed8`;
 não inclui testes, scripts ou POM pai. TASK-006/008 e a feature continuam abertas.
@@ -1855,7 +1855,7 @@ refere às sete páginas sintéticas do relatório SHA-256
 `4e69aec0bef5d892c4be93db54a88c4a56aa58533db0295f2b4edd36fa23da00`.
 Não é avaliação linguística independente, qualidade em página real ou
 aprovação operacional. A imagem da galeria usa JAR histórico; hashes e limites
-constam no [registro visual](../../../../../../api/apps/translation-gateway/docs/rendering-visual-review-2026-10-12.md).
+constam no [registro visual](../../../../../../api/apps/translation-gateway/docs/rendering/rendering-visual-review-2026-10-12.md).
 TASK-008 continua aberta para as demais verificações exigidas.
 
 ## Leitura durante expiração — 2026-10-28
@@ -1864,17 +1864,17 @@ Uma regressão reproduziu nova leitura do original após o prazo. O worker agora
 verifica o menor prazo entre a expiração da chave e uma hora antes e depois de
 cada bloco; o snapshot parcial é limpo e não há reserva ou renderização. Foram
 aprovados 42 testes focados, incluindo uma expiração embutida mais curta. A
-evidência e os limites estão no [registro de retenção](../../../../../../api/apps/translation-gateway/docs/ack-delete-before-202-2026-10-28.md).
+evidência e os limites estão no [registro de retenção](../../../../../../api/apps/translation-gateway/docs/legacy/pre-volatile/ack-delete-before-202-2026-10-28.md).
 Uma leitura bloqueada não é interrompida, e exclusão física pontual depende do
 storage real; TASK-006 permanece aberta.
 
 Uma regressão posterior demonstrou abertura de storage mesmo com prazo menor
 da chave já vencido. A abertura agora é precedida pela conferência desse prazo;
 145 testes focados passaram, incluindo PostgreSQL. O XML e os limites constam
-no [registro de retenção](../../../../../../api/apps/translation-gateway/docs/ack-delete-before-202-2026-10-28.md).
+no [registro de retenção](../../../../../../api/apps/translation-gateway/docs/legacy/pre-volatile/ack-delete-before-202-2026-10-28.md).
 A prova de imagem descrita abaixo usa o JAR anterior a essa correção pontual.
 O pacote Java atualizado foi reconstruído após extração, com os hashes e as
-condições no [registro de reprodução](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+condições no [registro de reprodução](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 O Maven global passou nos sete módulos; gateway teve 1.336 testes, zero falhas
 ou erros e 108 opt-ins ignorados. O log está em
 `.local/worker-isolation/repro-020-2026-10-26/expired-key-2026-10-28/`.
@@ -1913,7 +1913,7 @@ kernel. O XML em `.local/worker-isolation/repro-020-2026-10-26/`
 `ce920d6ab88dcadd0e482f23a4bb35e4d3ea0396052514d0fa93a03147b38f09`.
 
 O pacote Java foi reproduzido offline após extração, com checkout e cache
-bloqueados; hashes e condições estão no [registro de reprodução](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+bloqueados; hashes e condições estão no [registro de reprodução](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 O Maven global passou nos sete módulos; gateway 1.335 testes, 108 opt-ins
 ignorados. Node teve 153 aprovados e um opt-in ignorado; web `tsc -b` e FSD
 passaram; mobile `pnpm check` teve 121 suítes e 953 testes aprovados. A primeira
@@ -1961,7 +1961,7 @@ limite diagnóstico 8 GiB, swap zero e nenhum OOM kernel. O XML local
 O Maven global passou nos sete módulos; gateway 1.344 testes, zero falhas ou
 erros e 108 opt-ins ignorados. Node teve 153 aprovados e um opt-in ignorado;
 web `tsc -b` e FSD passaram. Hashes do archive e condições de reprodução estão
-no [registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-reproducibility-2026-10-26.md).
+no [registro técnico](../../../../../../api/apps/translation-gateway/docs/worker-isolation/worker-reproducibility-2026-10-26.md).
 O `pnpm check` mobile passou com 121 suítes e 953 testes.
 As provas são locais com providers sintéticos, não admissão operacional ou
 qualidade em página real. TASK-006/008 permanecem abertas.
@@ -1984,7 +1984,7 @@ Um timer virtual único por estado compartilhado também tenta o backlog a cada
 remoção após a permissão voltar sem nova inspeção. O timer não recupera a
 referência não registrada em caso de saturação nem sobrevive ao processo.
 Detalhes e regressões red/green estão
-no [registro de retenção](../../../../../../api/apps/translation-gateway/docs/ack-delete-before-202-2026-10-28.md).
+no [registro de retenção](../../../../../../api/apps/translation-gateway/docs/legacy/pre-volatile/ack-delete-before-202-2026-10-28.md).
 
 O JAR `f2338b783950362e0444ea8ccc7ae39f6c3bbbdb8821035093aa9ac4838191c0`
 foi reconstruído offline após extração. A imagem local ARM64
@@ -2045,7 +2045,7 @@ histórico `toonlira-rm`, o bucket previsto do gateway não foi encontrado e a
 listagem do scheduler retornou `SERVICE_DISABLED`. As políticas de retenção,
 permissões e agendamentos reais continuam sem verificação. Nenhuma API foi
 habilitada, nenhum objeto acessado e nenhum recurso alterado. O
-[registro sanitizado](../../../../../../api/apps/translation-gateway/docs/cloud-readonly-gateway-2026-10-29.md)
+[registro sanitizado](../../../../../../api/apps/translation-gateway/docs/legacy/pre-volatile/cloud-readonly-gateway-2026-10-29.md)
 detalha o alcance e os limites. TASK-006/008 e a 020 permanecem abertos.
 
 ## Validação prioritária GCS/VM — 2026-10-30
@@ -2171,7 +2171,7 @@ Estado corrente: **7/8 tasks**, apenas TASK-006 aberta. Verdict
 ## Decisão humana de retenção — 2026-10-30
 
 Ruan escolheu **«Manter requisito atual e bloqueio no GCS»** após receber o
-[diagnóstico e a proposta exata](../../../../../../api/apps/translation-gateway/docs/retention-deadline-feasibility-2026-10-30.md).
+[diagnóstico e a proposta exata](../../../../../../api/apps/translation-gateway/docs/legacy/pre-volatile/retention-deadline-feasibility-2026-10-30.md).
 Nenhum requisito ou disclosure foi alterado; a proposta não foi aprovada.
 Permanece TASK-006 aberta por retenção absoluta/I/O não cooperativo, com
 7/8 tasks, 020 `in-progress/open` e verdict `changes-requested`. TASK-008

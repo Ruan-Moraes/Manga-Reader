@@ -5,10 +5,10 @@ em memória com entrega na mesma sessão autenticada. O aplicativo conserva o
 original e persiste o resultado no aparelho após validar bytes, hashes,
 dimensões, idiomas e vínculo da tentativa.
 
-A referência técnica é [processamento volátil](../../../../docs/volatile-processing-architecture.md).
-Os contratos de produto estão nas [specs mobile](../../../../mobile/docs/specs/registry.md),
-017–021, e na [DEC-008](../../../../mobile/docs/decisions/MOB-DEC-008-volatile-processing.md).
-A [versão anterior](../../../../docs/translation-gateway-plan-pre-volatile-2026-11-01.md) é
+A referência técnica é [processamento volátil](../../../../../docs/volatile-processing-architecture.md).
+Os contratos de produto estão nas [specs mobile](../../../../../mobile/docs/specs/registry.md),
+017–021, e na [DEC-008](../../../../../mobile/docs/decisions/MOB-DEC-008-volatile-processing.md).
+A [versão anterior](../../../../../docs/history/translation/translation-gateway-plan-pre-volatile-2026-11-01.md) é
 histórica e não comprova os critérios do novo transporte.
 
 ## Fronteiras e comportamento

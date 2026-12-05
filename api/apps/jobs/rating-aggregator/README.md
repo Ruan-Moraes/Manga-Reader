@@ -182,8 +182,8 @@ tolerância a divergências e o tamanho da coleção `reviews`.
 
 ## Links relacionados
 
-- [Visão do backend](../../README.md)
+- [Visão do backend](../../../README.md)
 - [API principal](../../core/README.md)
 - [Orphan Cleaner](../orphan-cleaner/README.md)
 - [Trending Aggregator](../trending-aggregator/README.md)
-- [Arquitetura](../../../docs/architecture.md)
+- [Arquitetura](../../../../docs/architecture.md)

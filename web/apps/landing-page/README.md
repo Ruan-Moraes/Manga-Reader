@@ -88,6 +88,6 @@ pnpm i18n:clean:landing
 
 ## Links relacionados
 
-- [Workspace web](../README.md)
+- [Workspace web](../../README.md)
 - [Aplicação principal](../toonlira/README.md)
 - [README do projeto](../../README.md)

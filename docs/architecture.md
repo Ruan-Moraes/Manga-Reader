@@ -124,7 +124,7 @@ não é recuperável em outra sessão; nova execução exige ação explícita.
 Ver [arquitetura volátil](volatile-processing-architecture.md),
 [README do serviço](../api/apps/translation-gateway/README.md) e contratos
 017–021 no [registry mobile](../mobile/docs/specs/registry.md).
-O [trecho anterior](architecture-gateway-pre-volatile-2026-11-01.md) é histórico.
+O [trecho anterior](history/translation/architecture-gateway-pre-volatile-2026-11-01.md) é histórico.
 
 ### Key Patterns
 
