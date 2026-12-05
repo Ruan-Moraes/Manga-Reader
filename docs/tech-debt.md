@@ -599,13 +599,14 @@ Fonte: auditoria visual das 12 páginas pt-BR (relatório anexado na conversa de
 
 ### DT-79: Evidências e gates de verificação da tradução e do mobile
 
-**Estado:** aberto em 2026-12-04. O gate SDD do mobile detectou reviews com
-referências de implementação que precisam ser reconciliadas com a árvore
-integrada. As referências devem apontar para as evidências efetivamente
-revisadas. A suíte do gateway encontrou um teste de cadeia de migrações que
-esperava V11 após a introdução de V12 a V14. Testes de disponibilidade do
-renderizador também usam a espera de produção pelo slot, prolongando a suíte.
+**Estado:** aberto para o mobile. O gate SDD detectou reviews com referências
+que precisam ser reconciliadas com a árvore integrada. Cada referência deve
+apontar para a implementação e a evidência efetivamente revisadas.
 
-**Critério de aceite:** recuperar a cadeia de evidências das specs indicadas
-pelo gate; alinhar a asserção da cadeia de migrações com o contrato que o teste
-protege e manter a cobertura de concorrência com esperas de teste limitadas.
+**Gateway:** o teste verifica que o Flyway não deixa migrações pendentes, que
+os recibos não ganham colunas de conteúdo e que a V15 remove a tabela de termos.
+Os testes de concorrência usam uma espera curta pela vaga. O prazo de
+produção continua coberto pelo comportamento do supervisor.
+
+**Critério de aceite restante:** recuperar ou repetir as evidências das specs
+indicadas pelo gate mobile e registrar a referência verificável de cada revisão.

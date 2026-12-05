@@ -113,11 +113,13 @@ describe('MOB-FEAT-056 lote e consentimento em camadas', () => {
         expect(await screen.findByText('Antes de enviar')).toBeOnTheScreen();
         const summary = screen.getByTestId('batch-consent-summary');
         expect(within(summary).getByText(/saem do aparelho/)).toBeOnTheScreen();
-        expect(within(summary).getByText(/não guarda imagens nem textos/)).toBeOnTheScreen();
+        expect(within(summary).getByText(/glossário permanece só na memória volátil do serviço entre páginas/)).toBeOnTheScreen();
         expect(within(summary).getByText(/não é reenviada sozinha/)).toBeOnTheScreen();
         expect(screen.queryByTestId('batch-consent-details')).toBeNull();
         fireEvent.press(screen.getByRole('button', { name: 'Ver detalhes' }));
-        expect(within(screen.getByTestId('batch-consent-details')).getByText(/Toonlira \(privacy@toonlira.com\)/)).toBeOnTheScreen();
+        const details = within(screen.getByTestId('batch-consent-details'));
+        expect(details.getByText(/Toonlira \(privacy@toonlira.com\)/)).toBeOnTheScreen();
+        expect(details.getByText(/o serviço mantém esses termos só na memória volátil entre páginas/)).toBeOnTheScreen();
         // Política e termos são links no texto, não botões.
         const links = screen.getByTestId('batch-consent-links');
         expect(within(links).getByRole('link', { name: 'política de privacidade' })).toBeOnTheScreen();

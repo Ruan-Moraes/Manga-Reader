@@ -14,7 +14,7 @@ export function SessionGate({ children }: PropsWithChildren) {
 
     const [isHydrated, setIsHydrated] = useState(false);
 
-    const segments = useSegments();
+    const segments: readonly string[] = useSegments();
 
     const params = useGlobalSearchParams<{ returnTo?: string | string[] }>();
 
@@ -54,7 +54,7 @@ export function SessionGate({ children }: PropsWithChildren) {
         const atRoot = first === undefined || first === 'index';
         const inNotFound = first === '+not-found';
         const inPlatform = first === 'platform';
-        const inPlatformTabs = inPlatform && (second === '(tabs)' || segments.includes('(tabs)' as never));
+        const inPlatformTabs = inPlatform && (second === '(tabs)' || segments.includes('(tabs)'));
 
         if (!isAuthenticated) {
             if (inPlatform) {

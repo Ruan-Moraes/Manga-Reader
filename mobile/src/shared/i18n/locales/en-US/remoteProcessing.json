@@ -49,7 +49,7 @@
         "title": "Allow sending the first page?",
         "description": "Page {{page}} will be sent to recognize text, translate it, and prepare a translated image.",
         "network": "Internet is required. Processing does not happen entirely on this device.",
-        "data": "We send the image bytes, including visible text, MIME type, dimensions, languages and attempt identifiers. Recognized text is used for translation. We also send the names the service already translated in this project (such as character names), to keep them the same across pages; the service keeps those names, without the image, for up to 1 hour after the chapter's last page. The app does not add the filename, local path or account to the request; the image itself may contain personal data.",
+        "data": "We send the image bytes, including visible text, MIME type, dimensions, languages and attempt identifiers. Recognized text is used for translation. We also send the names the service already translated in this project (such as character names), to keep them the same across pages; the service keeps those terms only in volatile memory between pages. The cache can expire, discard terms or be cleared on restart. The app does not add the filename, local path or account to the request; the image itself may contain personal data.",
         "operator": "Operated by {{operator}} ({{contact}}), using Google Cloud services.",
         "regions": "The gateway operates in {{gateway}}. OCR uses the US region {{ocr}}. Translation uses the {{translation}} endpoint without a guarantee of remaining in a specific region.",
         "languageModel": "A language layer (Gemini, Google Vertex AI) reviews the recognized text and the translation in the {{location}} region. It receives only the page text, never the image.",
@@ -151,7 +151,7 @@
         },
         "consent": {
             "leaves": "The chosen pages leave this device, one at a time, to recognize the text and translate it. Internet is required.",
-            "retention": "The server keeps no images or text: they only pass through memory during the session. Original and result stay on this device.",
+            "retention": "The image and result pass through memory during the session. The glossary stays only in the service’s volatile memory between pages. Original and result stay on this device.",
             "uncertain": "If a response is uncertain, the page is not sent again on its own. You decide later."
         },
         "pageCount_one": "{{count}} page",

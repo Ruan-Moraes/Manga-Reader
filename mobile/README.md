@@ -29,7 +29,7 @@ Implementado:
   físico;
 - fundação do processamento remoto com tentativas e consentimento versionado
   em SQLite, capabilities validadas e identidade anônima no SecureStore;
-  integração volátil (v2: página e resultado na mesma resposta, nada guardado no servidor) em verificação,
+  integração volátil (v2: resultado na mesma resposta e glossário apenas na memória do gateway) em verificação,
   desabilitada enquanto o gateway não for admitido; cada página do projeto leva o mesmo `contextRef` e o
   glossário do capítulo (SQLite v13), para os nomes ficarem iguais entre as páginas (MOB-FEAT-022/023);
 - simulador de tradução estritamente de desenvolvimento, com resultados e
@@ -282,7 +282,7 @@ login obrigatório, dependência da Core ou placeholders em requisitos futuros.
 1. **Entrada local:** revisão, ordenação, idiomas independentes e validação da mídia.
 2. **Prova ponta a ponta:** consentimento remoto, gateway separado, OCR,
    tradução, renderização e reader local. O contrato vigente 017–021 é volátil:
-   nenhum conteúdo persistido no servidor, entrega na mesma sessão e validação/
+   nenhum conteúdo gravado pelo servidor, glossário em memória entre páginas, entrega na mesma sessão e validação/
    commit no aparelho antes da leitura. O [registry](docs/specs/registry.md#processamento-volátil)
    acompanha o status e as verificações em aberto.
 3. **Continuidade:** processamento incremental e retry; biblioteca e retomada

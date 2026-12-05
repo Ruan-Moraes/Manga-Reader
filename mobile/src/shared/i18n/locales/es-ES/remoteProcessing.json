@@ -49,7 +49,7 @@
         "title": "¿Autorizar el envío de la primera página?",
         "description": "La página {{page}} se enviará para reconocer texto, traducirlo y preparar una imagen traducida.",
         "network": "Se requiere internet. El procesamiento no ocurre completamente en este dispositivo.",
-        "data": "Enviamos los bytes de la imagen, incluido el texto visible, MIME, dimensiones, idiomas e identificadores del intento. El texto reconocido se usa para traducir. También enviamos los nombres que el servicio ya tradujo en este proyecto (como nombres de personajes), para mantenerlos iguales entre las páginas; el servicio guarda esos nombres, sin la imagen, hasta 1 hora después de la última página del capítulo. La aplicación no añade el nombre del archivo, la ruta local ni la cuenta a la solicitud; la propia imagen puede contener datos personales.",
+        "data": "Enviamos los bytes de la imagen, incluido el texto visible, MIME, dimensiones, idiomas e identificadores del intento. El texto reconocido se usa para traducir. También enviamos los nombres que el servicio ya tradujo en este proyecto (como nombres de personajes), para mantenerlos iguales entre las páginas; el servicio mantiene esos términos solo en memoria volátil entre páginas. La caché puede caducar, descartar términos o vaciarse al reiniciar. La aplicación no añade el nombre del archivo, la ruta local ni la cuenta a la solicitud; la propia imagen puede contener datos personales.",
         "operator": "Operación: {{operator}} ({{contact}}), usando servicios de Google Cloud.",
         "regions": "El gateway opera en {{gateway}}. El OCR usa la región estadounidense {{ocr}}. La traducción usa el endpoint {{translation}}, sin garantía de permanecer en una región específica.",
         "languageModel": "Una capa de lenguaje (Gemini, Google Vertex AI) revisa el texto reconocido y la traducción en la región {{location}}. Solo recibe el texto de la página, nunca la imagen.",
@@ -151,7 +151,7 @@
         },
         "consent": {
             "leaves": "Las páginas elegidas salen del dispositivo, una por vez, para reconocer el texto y traducirlo. Se necesita internet.",
-            "retention": "El servidor no guarda imágenes ni textos: solo pasan por la memoria durante la sesión. Original y resultado quedan en este dispositivo.",
+            "retention": "La imagen y el resultado pasan por la memoria durante la sesión. El glosario permanece solo en la memoria volátil del servicio entre páginas. Original y resultado quedan en este dispositivo.",
             "uncertain": "Si una respuesta queda incierta, la página no se vuelve a enviar sola. Tú decides después."
         },
         "pageCount_one": "{{count}} página",
