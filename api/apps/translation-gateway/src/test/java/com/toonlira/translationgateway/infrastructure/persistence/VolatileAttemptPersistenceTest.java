@@ -13,6 +13,7 @@ import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Tag;
@@ -38,6 +39,7 @@ class VolatileAttemptPersistenceTest {
         registry.add("spring.datasource.password", POSTGRES::getPassword);
     }
     @Autowired JdbcClient jdbc;
+    @Autowired Flyway flyway;
     @Autowired TransactionTemplate transactions;
     @Autowired VolatileAttemptUseCase attempts;
     @Autowired VolatileAttemptRepository repository;
@@ -106,7 +108,11 @@ class VolatileAttemptPersistenceTest {
         assertThat(attempts.find(owner, key).orElseThrow().status()).isEqualTo(VolatileAttemptRepository.Status.FINISHED);
         assertThat(jdbc.sql("SELECT column_name FROM information_schema.columns WHERE table_name='volatile_processing_attempts'")
             .query(String.class).list()).containsExactlyInAnyOrder("operation_ref", "installation_id", "idempotency_key", "status", "created_at", "finished_at", "error_code");
-        assertThat(jdbc.sql("SELECT max(version::int) FROM flyway_schema_history WHERE success=true").query(Integer.class).single()).isEqualTo(11);
+        assertThat(flyway.info().pending()).isEmpty();
+        assertThat(jdbc.sql("SELECT version FROM flyway_schema_history WHERE success=true")
+            .query(String.class).list()).contains("10", "11", "15");
+        assertThat(jdbc.sql("SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_name='translation_context_terms')")
+            .query(Boolean.class).single()).isFalse();
     }
 
     @Test void testBudgetAndReceiptCommitTogetherAndNeverRefundFailedCalls() {

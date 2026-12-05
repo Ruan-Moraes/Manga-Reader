@@ -10,10 +10,14 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class SupervisedVolatileSession implements VolatileSessionPort {
-    private final RenderCallSupervisor calls = new RenderCallSupervisor();
+    private final RenderCallSupervisor calls;
     private final Duration deadline;
     public SupervisedVolatileSession() { this(Duration.ofMinutes(5)); }
-    SupervisedVolatileSession(Duration deadline) { this.deadline = deadline; }
+    SupervisedVolatileSession(Duration deadline) { this(deadline, RenderCallSupervisor.DEFAULT_CAPACITY_WAIT); }
+    SupervisedVolatileSession(Duration deadline, Duration capacityWait) {
+        this.calls = new RenderCallSupervisor(Thread::interrupt, capacityWait);
+        this.deadline = deadline;
+    }
     @Override public void execute(Consumer<Fence> operation, Runnable cancellation) {
         var abandoned = new AtomicBoolean();
         try {

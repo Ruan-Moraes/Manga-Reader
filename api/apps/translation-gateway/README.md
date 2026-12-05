@@ -18,6 +18,7 @@ e as evidências anteriores são históricos; não aprovam a nova sessão ou ope
 | `POST /v1/anonymous/sessions` | Bearer curto e revogável |
 | `GET /v2/capabilities` | Contrato, limites, pares e disclosure volátil |
 | `POST /v2/page-translations` | Corpo binário e resposta direta limitada |
+| `PUT /v2/page-translations/chapter-contexts/{contextRef}/glossary` | Repõe termos do capítulo na memória da instância |
 | `GET /v2/page-translations/by-idempotency/{key}` | Recibo operacional próprio, sem conteúdo |
 
 As rotas antigas de conteúdo, incluindo consulta, cancelamento e ACK de
@@ -50,6 +51,15 @@ bucket, banco, fila persistente ou logs no caminho volátil. A filha nativa usa
 pipes privados, pacote fixado e limites Linux aplicados antes do conteúdo.
 Logs normais de segurança/operação permanecem sanitizados e não capturam corpo,
 Authorization, nomes/caminhos, texto ou mensagens brutas dos providers.
+
+Com `contextRef`, os termos do glossário ficam apenas na memória da instância
+entre páginas. Cada termo expira pelo prazo de retenção configurado (uma hora
+por padrão), com renovação limitada a um dia desde a primeira inclusão.
+O cache limita cada contexto e par a 256 termos e a instância a 32 combinações de
+instalação, capítulo e par de idiomas. Pressão no cache ou reinício pode remover
+termos antes do prazo. O aplicativo pode repor seu glossário local pela v2.
+A V15 remove a antiga tabela de termos; aplique a migração com os processos
+da versão anterior desligados.
 
 ## Recibos e idempotência
 

@@ -209,7 +209,7 @@
         -
           "anonymousSession": []
       "x-log-policy": "sanitized-operational-metadata-no-content"
-      "description": "Glossário do capítulo que o cliente guarda (nomes que o gateway decidiu nas páginas anteriores, vindos dos manifestos 1.2). Reabastece a memória do capítulo, por exemplo depois de uma pausa maior que a retenção; nunca sobrescreve um termo que a memória ainda guarda. É dado para a tradução, nunca instrução. Exige o disclosure vigente, que nomeia esse armazenamento."
+      "description": "Glossário do capítulo que o cliente guarda (nomes que o gateway decidiu nas páginas anteriores, vindos dos manifestos 1.2). Repõe o cache em memória volátil da instância após expiração, descarte ou reinício. Termos ativos preservam a primeira tradução. Exige o disclosure vigente."
       "parameters":
         -
           "name": "contextRef"

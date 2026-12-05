@@ -37,8 +37,9 @@ capabilities indisponíveis.
   decodificado só pela filha do render, então uma página WebP é traduzida sem agrupamento por balão e sem releitura.
 - **Uma página por vez.** A volátil renderiza uma página por instância e responde `503 capabilities-unavailable`
   (retryable) às outras. O cliente espera e tenta de novo (o testador faz isso).
-- **Memória do capítulo no servidor.** Os nomes ficam em `translation_context_terms` até a retenção divulgada
-  (1 hora, renovável até 1 dia). É o único dado de conteúdo que sobrevive à sessão, e o disclosure o nomeia.
+- **Memória do capítulo no servidor.** Na integração original, a V14 guardava os termos em
+  `translation_context_terms`. A decisão vigente mantém o glossário apenas em memória volátil
+  entre páginas. A V15 remove a tabela e o cliente pode repor seu glossário local após um reinício.
 
 ## Banco e testes
 

@@ -11,6 +11,10 @@ o desenho anterior; não comprovam este desenho. A aprovação não é um deploy
 - Original, pixels decodificados, OCR, tradução e manifesto existem somente
   na sessão de processamento, em memória. Nenhum desses conteúdos vai para
   banco, bucket, arquivo temporário, cache distribuído, fila ou log.
+- O glossário é uma exceção ao fim da chamada: o gateway conserva somente os
+  termos na memória volátil e limitada da instância para uso nas próximas páginas.
+  O app mantém a cópia local que pode repor o cache. A V15 remove a persistência
+  introduzida na V14.
 - A entrada é um corpo binário limitado, autenticado, com metadados limitados
   separados. Multipart com spool em disco não faz parte do novo transporte.
 - O OCR usa Vision online com bytes inline; tradução usa texto inline na API

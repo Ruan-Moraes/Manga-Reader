@@ -250,8 +250,18 @@ class ResultRetentionPersistenceTest {
         copyLegacy(legacy, schema, "processing_job_stages", "job_id", job.id());
         copyLegacy(legacy, schema, "processing_job_dispatches", "job_id", job.id());
         var migration = Flyway.configure().dataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword())
+            .schemas(schema).defaultSchema(schema).target(MigrationVersion.fromVersion("14")).load().migrate();
+        assertThat(migration.migrationsExecuted).isEqualTo(6); // V9–V14
+        legacy.sql("""
+            INSERT INTO translation_context_terms
+                (installation_id, context_ref, source_language, target_language, source_term, target_term, created_at, expires_at)
+            VALUES (:id, :context, 'en', 'pt-BR', 'Sage', 'Sálvia', now(), now() + interval '1 hour')
+            """).param("id", job.installationId()).param("context", UUID.randomUUID()).update();
+
+        var retirement = Flyway.configure().dataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword())
             .schemas(schema).defaultSchema(schema).load().migrate();
-        assertThat(migration.migrationsExecuted).isEqualTo(6); // V9 retention, V10/V11 volatile, V12 text quality, V13 small text, V14 chapter memory
+        assertThat(retirement.migrationsExecuted).isEqualTo(1); // V15
+        assertThat(legacy.sql("SELECT to_regclass('translation_context_terms') IS NULL").query(Boolean.class).single()).isTrue();
         assertThat(legacy.sql("SELECT result_retention_seconds FROM processing_jobs WHERE id=:id").param("id", job.id()).query(Integer.class).single()).isEqualTo(3600);
         var boundary = new JdbcResultDownloadRepository(legacy);
         var legacyTx = new TransactionTemplate(new DataSourceTransactionManager(dataSource));

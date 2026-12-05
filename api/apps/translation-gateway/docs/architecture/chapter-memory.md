@@ -1,5 +1,9 @@
 # Memória do capítulo (2026-11-18)
 
+Registro histórico da implementação com armazenamento. O
+[contrato v2 vigente](../../README.md#providers-e-conteúdo) mantém o glossário
+em memória volátil, com reposição pelo cliente. A V15 aposenta a tabela antiga.
+
 Páginas do mesmo capítulo traduziam o mesmo nome de formas diferentes. No lote de validação apareceram, por exemplo:
 
 | Original | Traduções |

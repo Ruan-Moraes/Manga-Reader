@@ -51,7 +51,6 @@ class ChapterMemoryServiceTest {
         @Override public void forget(UUID installation, UUID context, LanguagePair pair, java.util.Collection<String> words) {
             words.forEach(terms::remove);
         }
-        @Override public int deleteExpired(Instant now, int limit) { return 0; }
     }
 
     private static TranslationJobRepository.WorkItem job(UUID context) {
