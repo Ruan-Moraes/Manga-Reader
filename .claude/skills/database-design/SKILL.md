@@ -114,4 +114,4 @@ testes) e o plano de verificação.
 - [ ] Contadores com tabela-fonte têm plano de reconciliação?
 - [ ] Migration Flyway forward-only, com backfill antes de drop, validada em Postgres real?
 - [ ] Entity/DTO/mapper/seed/testes ajustados em conjunto?
-- [ ] Item de dívida atualizado em `docs/technical-debt/sql-technical-debt.md` se aplicável?
+- [ ] Item de dívida atualizado em `docs/tech-debt.md` se aplicável?

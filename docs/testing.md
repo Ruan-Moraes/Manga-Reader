@@ -3,13 +3,13 @@
 Convenções de teste (backend + frontend), cobertura exigida e limitações
 conhecidas. Ler antes de escrever/alterar testes. Referenciado por `CLAUDE.md`.
 
-### Workflow Obrigatório (TDD-like)
+## Workflow Obrigatório (TDD-like)
 
 1. Escrever/atualizar testes primeiro (red)
 2. Implementar funcionalidade (green)
 3. Rodar todos os testes após implementação
 
-### Backend — Anotações por Camada
+## Backend — Anotações por Camada
 
 | Camada                 | Anotação                                                                                 | Estilo                                                       |
 | ---------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
@@ -19,7 +19,7 @@ conhecidas. Ler antes de escrever/alterar testes. Referenciado por `CLAUDE.md`.
 | Infrastructure JPA     | `@DataJpaTest` + `@ActiveProfiles("test")`                                               | H2 in-memory                                                 |
 | Infrastructure MongoDB | `@DataMongoTest` + `@ActiveProfiles("test")` + `@Import(MongoTestContainerConfig.class)` | TestContainers (mongo:8.0)                                   |
 
-### Frontend
+## Frontend
 
 | Tipo       | Local                                         | Estilo                                    |
 | ---------- | --------------------------------------------- | ----------------------------------------- |
@@ -34,7 +34,7 @@ conhecidas. Ler antes de escrever/alterar testes. Referenciado por `CLAUDE.md`.
 - **Auth via Context**: `useAuth` lê o `AuthProvider` (`@features/auth`) — estado de sessão compartilhado entre Header/Footer/Login (sem isso o header não atualizava pós-login até refresh). `AuthProvider` está no provider tree em `main.tsx`. `renderWithProviders` e `createWrapper` (`src/test/`) já envolvem em `AuthProvider`; teste que mocka `@features/auth/api/authService` parcialmente **deve** stubar `getStoredSession` (ex.: `() => null`) pois o provider o consome no mount.
 - **Toast mocking**: `vi.mock('@shared/service/util/toastService')`
 
-### Cobertura Exigida por Tipo de Mudança
+## Cobertura Exigida por Tipo de Mudança
 
 | Tipo de Mudança                | Teste Exigido                                                 |
 | ------------------------------ | ------------------------------------------------------------- |
@@ -47,7 +47,7 @@ conhecidas. Ler antes de escrever/alterar testes. Referenciado por `CLAUDE.md`.
 | Novo hook frontend             | Hook test com `renderHookWithProviders` + MSW                 |
 | Novo componente frontend       | Component test com `render` + @testing-library/react + MSW    |
 
-### Exemplos de Teste
+## Exemplos de Teste
 
 **Domain** — JUnit 5 puro:
 
@@ -107,7 +107,7 @@ class UserControllerTest {
 }
 ```
 
-### Known Test Limitations
+## Known Test Limitations
 
 
 Snapshots temporários com recuperação após reinício exigem prova entre JVMs
@@ -199,10 +199,12 @@ autorizadas. Diferenciar esses testes do purge por idade do bucket.
 - **Docker API version**: `docker-java.properties` em test resources define `api.version=1.44` para compatibilidade Docker 29+ com TestContainers 1.20.x
 - **MongoDB indexes**: após `mongoTemplate.dropCollection()` no `@BeforeEach`, indexes compostos devem ser recriados manualmente via `IndexResolver`
 - **Singleton TestContainers **: `MongoTestContainerConfig` e `PostgresTestContainerConfig` mantêm o container como **singleton por JVM** (iniciado em bloco `static`, `stop()` no-op, startup timeout 120s). Evita restart por contexto Spring (cache LRU) que causava `DataAccessResourceFailure: Connection refused` intermitente. Não criar `@Bean static Container` gerido pelo ciclo do Spring.
-- **Tag `testcontainers`**: todas as classes que sobem container (Mongo/Postgres) têm `@Tag("testcontainers")`. Rodar suíte leve sem Docker: `mvn test -Dtest.excludedGroups=testcontainers` (property `test.excludedGroups` no `pom.xml`, default vazio → CI roda tudo). Nova classe de teste com container **deve** levar o tag.
+- **Tag `testcontainers`**: todas as classes que sobem container (Mongo/Postgres) têm `@Tag("testcontainers")`. Rodar suíte sem os grupos de containers: em `api/`, rode `./mvnw -pl apps/core -am test -Dtest.excludedGroups=testcontainers`.
+  A [integração de segurança](../api/apps/core/src/test/java/com/toonlira/infrastructure/security/AuthSecurityIntegrationTest.java)
+  lê a configuração de MongoDB do [profile de teste](../api/apps/core/src/test/resources/application-test.yml). Disponibilize essa instância mesmo quando os grupos Testcontainers forem omitidos. Nova classe de teste com container **deve** levar o tag.
 - **Mongock em teste**: Mongock é `@Profile("!test")` — `@DataMongoTest`/`@ActiveProfiles("test")` chamam ChangeUnits via `new V00X(...).execute()` direto. Validação pela orquestração real do Mongock (runner, lock, guarda de changelog) usa profile dedicado `migration-it` + app slim `@EnableMongock` e seed pré-contexto via `@DynamicPropertySource` (ver `V009MongockIntegrationTest`).
 
-### Lazy Collections & Transactions
+## Lazy Collections & Transactions
 
 JPA `@OneToMany` usa `FetchType.LAZY` por padrão. Quando um use case retorna entity cujas lazy collections serão acessadas fora da transaction (ex.: no mapper do controller):
 

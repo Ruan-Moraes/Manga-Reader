@@ -1,5 +1,8 @@
 # Cleanup de referências de um job — 2026-10-12
 
+> Registro histórico do ciclo anterior ao processamento volátil. Preserva a correção e as medições locais do cleanup de objetos de um job no caminho antigo.
+> O [contrato vigente](../../../../../docs/volatile-processing-architecture.md) descreve a v2.
+
 Parcela de 020/TASK-006, distinta do
 [purge por idade](cleanup-isolation.md). A 020 continua `in-progress/open` e a
 021 bloqueada. Nenhum provider real, credencial, instalação, ativação ou recurso

@@ -13,9 +13,9 @@ Feature-Sliced Design.
 - configurações de usuário e internacionalização;
 - painéis administrativos.
 
-Nem toda interface representa um backend concluído. O gerenciamento de
-capítulos admin ainda usa gateways locais documentados em
-[`architecture.md`](../../../docs/architecture.md) e na dívida DT-57.
+O gerenciamento de capítulos administrativos usa os gateways HTTP
+[descritos no guia de arquitetura](../../../docs/architecture.md#capítulos-admin--ports--gateways-http).
+O upload binário de páginas segue no [DT-44](../../../docs/tech-debt.md#dt-44-funcionalidades-não-implementadas--adiado-não-prod).
 
 ## Documentos legais
 
@@ -64,7 +64,7 @@ defaults. Referência: [`.env.example`](.env.example).
 | Variável | Uso | Padrão |
 |---|---|---|
 | `VITE_API_BASE_URL` | URL base da API | vazio em desenvolvimento, usando o proxy `/api` |
-| `VITE_BASE_URL` | base de roteamento e assets | `/` em desenvolvimento e produção |
+| `VITE_BASE_URL` | base de roteamento e assets | `/` quando ausente. O exemplo usa `/Toonlira` para deploy em subdiretório. |
 
 O servidor Vite encaminha `/api` para `http://localhost:8080`.
 
@@ -120,8 +120,8 @@ específicos.
 
 ## Internacionalização
 
-A UI possui três idiomas: `pt-BR`, `en-US` e `es-ES`, distribuídos em 19
-namespaces. Regras para chaves, idiomas de conteúdo e labels de domínio:
+A UI possui três idiomas: `pt-BR`, `en-US` e `es-ES`. Regras para namespaces,
+chaves, idiomas de conteúdo e labels de domínio:
 
 - [`src/i18n/locales/README.md`](src/i18n/locales/README.md)
 - [`i18n-guide.md`](../../../docs/i18n-guide.md)

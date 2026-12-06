@@ -1,5 +1,8 @@
 # ACK e limpeza remota do resultado
 
+> Registro histórico do ciclo anterior ao processamento volátil. Preserva a decisão sobre ACK e exclusão de objetos do fluxo anterior.
+> O [contrato vigente](../../../../../docs/volatile-processing-architecture.md) descreve a v2.
+
 ## Plano anterior ao código — 2026-10-03
 
 Parcela da TASK-004 da MOB-FEAT-019 e fronteira já declarada no OpenAPI v1.

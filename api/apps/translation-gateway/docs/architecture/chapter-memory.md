@@ -2,7 +2,8 @@
 
 Registro histórico da implementação com armazenamento. O
 [contrato v2 vigente](../../README.md#providers-e-conteúdo) mantém o glossário
-em memória volátil, com reposição pelo cliente. A V15 aposenta a tabela antiga.
+em memória volátil, com reposição pelo cliente. Na cadeia atual, V14 é a
+migração que criou `translation_context_terms`, posteriormente removida pela V15.
 
 Páginas do mesmo capítulo traduziam o mesmo nome de formas diferentes. No lote de validação apareceram, por exemplo:
 
@@ -26,7 +27,7 @@ páginas dele. Sem esse campo, a página é traduzida sozinha, exatamente como a
 - Um `contextRef` malformado responde `400 invalid-request`. O mesmo vale agora para qualquer parâmetro de tipo
   inválido; antes, um `attemptRef` malformado devolvia 500.
 
-## Dados (V12)
+## Dados no desenho anterior ao porte
 
 `processing_jobs.context_ref` guarda o capítulo de cada página e pode ser nulo.
 

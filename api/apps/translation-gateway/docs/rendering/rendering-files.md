@@ -1,5 +1,8 @@
 # Renderer de arquivos — plano de execução, 2026-10-03
 
+> Plano e evidência histórica do adapter de arquivos da pipeline com armazenamento.
+> O [contrato volátil](../../../../../docs/volatile-processing-architecture.md) descreve a fronteira em memória.
+
 Parcela de TASK-005 da MOB-FEAT-020. O adapter explícito implementa RenderPort,
 sem bean, ativação, provider ou integração transacional nesta parcela.
 

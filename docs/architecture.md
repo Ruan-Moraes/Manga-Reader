@@ -4,6 +4,8 @@ Padrões arquiteturais do Toonlira. Ler antes de criar controller, use case
 ou mapper, alterar domínios, persistência poliglota, jobs, i18n ou contratos de
 resposta da API. Referenciado por `AGENTS.md` e `CLAUDE.md`.
 
+## Estrutura da API Core
+
 **Clean Architecture — 4 camadas, dependência flui para dentro:**
 
 ```
@@ -30,12 +32,15 @@ o plugin Spring Boot pula a execução no agregador e na biblioteca.
 
 - **presentation**: REST controllers, DTOs, MapStruct mappers
 - **application**: use cases (cada um implementa uma Port interface)
-- **domain**: entities, value objects, enums — zero dependência de framework
+- **domain**: entidades, value objects e enums. A Core ainda usa anotações JPA e
+  Spring Data em parte das entidades persistidas. Objetos de domínio novos
+  podem manter o mapeamento no adapter quando o modelo de armazenamento divergir,
+  como em `NewsItem` e `NewsDocument`.
 - **infrastructure**: persistence adapters, security, email, messaging
 
 ### Domínios
 
-Os 19 pacotes em `domain/` são `analytics`, `auth`, `author`, `category`,
+Os pacotes em `domain/` incluem `analytics`, `auth`, `author`, `category`,
 `comment`, `errorlog`, `event`, `forum`, `group`, `label`, `library`, `manga`,
 `news`, `payment`, `publisher`, `review`, `search`, `store`, `subscription` e
 `user`. Há ainda pacotes só de `application`/`presentation` (sem entidade
@@ -108,9 +113,9 @@ Detalhes operacionais ficam no
 
 ### Gateway de tradução em implementação
 
-O serviço independente `api/apps/translation-gateway` processa a primeira página
-por OCR, tradução contextual e renderer em memória, retornando manifesto e WebP
-na mesma sessão autenticada. O aplicativo valida e persiste o resultado no
+O serviço independente `api/apps/translation-gateway` processa uma página por
+requisição, com OCR, tradução contextual e renderer em memória. Entrega manifesto
+e WebP na mesma sessão autenticada. O aplicativo valida e persiste o resultado no
 aparelho antes de `READY` e leitura offline. A integração permanece desabilitada
 por padrão e em verificação; provas anteriores do worker não aprovam a nova
 composição pública.
@@ -210,12 +215,14 @@ permanece local ao navegador.
 
 ### API Response Patterns
 
-Todas as respostas da API seguem um dos dois padrões:
+As respostas JSON de negócio da API Core usam `ApiResponse<T>`, com
+`PageResponse<T>` nas listagens paginadas. Endpoints técnicos e conteúdos binários
+seguem o contrato específico publicado no OpenAPI.
 
 **Resposta simples** — `ApiResponse<T>`:
 
 ```json
-{ "data": T, "success": true, "message": "...", "statusCode": 200 }
+{ "data": { "id": "..." }, "success": true }
 ```
 
 Frontend acessa: `response.data.data`
@@ -238,7 +245,10 @@ Frontend acessa: `response.data.data`
 
 Frontend acessa: `response.data.data.content` (ou `res.content` após extrair `data.data` no service)
 
-**Regra**: Endpoints de listagem **devem** retornar `ApiResponse<PageResponse<T>>` com paginação. Endpoints de item único retornam `ApiResponse<T>` direto.
+**Regra:** listagens paginadas retornam `ApiResponse<PageResponse<T>>`. Consultas
+com resultado delimitado pelo contrato, como categorias do fórum e planos de
+assinatura, podem retornar `ApiResponse<List<T>>`. Consultas de item único
+retornam `ApiResponse<T>`.
 
 ### Notícias — workflow editorial e mídia provisória
 

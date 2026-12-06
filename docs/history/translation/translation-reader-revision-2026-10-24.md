@@ -1,5 +1,8 @@
 # Proposta de revisão delimitada da MOB-FEAT-021 — 2026-10-24
 
+> Revisão histórica do contrato em outubro. A aprovação documentada vale para o escopo daquela revisão.
+> Para o contrato e o status vigentes, consulte a [arquitetura volátil](../../volatile-processing-architecture.md) e o [registry mobile](../../../mobile/docs/specs/registry.md).
+
 **Estado: aprovada por Ruan em 2026-10-25**, com a resposta explícita
 “Aprovar revisão e implementar”. Autoriza aplicar os ajustes abaixo à spec
 e ao registry, abrir o gate da 021 e implementar dentro destes limites. Solicitada para continuar o primeiro fluxo real de uma página

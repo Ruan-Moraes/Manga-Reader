@@ -59,10 +59,10 @@ Para cada import no arquivo analisado:
 Nunca proponha reescrever tudo de uma vez. Siga a ordem de resolução:
 
 ```
-app → pages → widgets → features → entities → shared
+shared → entities → features → widgets → pages → app
 ```
 
-Resolva uma camada completamente antes de avançar para a próxima. Isso garante que as camadas superiores já estejam corretas quando as inferiores forem refatoradas.
+Resolva uma camada completamente antes de avançar para a próxima. Isso estabiliza as dependências inferiores antes de revisar as camadas que as consomem.
 
 ---
 

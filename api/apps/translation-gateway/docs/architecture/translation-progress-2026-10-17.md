@@ -1,9 +1,11 @@
-> Atualização 2026-10-26: 021 `implemented`, review aprovado e tasks concluídas.
+> Registro histórico do ciclo anterior ao processamento volátil. Consulte o
+> [registry mobile](../../../../../mobile/docs/specs/registry.md) para o estado vigente.
+>
+> Em 2026-10-26: 021 `implemented`, review aprovado e tasks concluídas.
 > Aquisição/leitura nativas verificadas em iOS simulado e Android físico;
 > nomes falados e Ver original confirmados pelo usuário com TalkBack.
 > A 020 segue em andamento; produção pública desabilitada.
-> [Evidência corrente](../../../../../mobile/docs/specs/features/MOB-FEAT-021-local-translation-result-reader/evidence/android-physical-2026-10-26.md).
-> As seções datadas anteriores preservam o histórico, não o status corrente.
+> [Evidência daquela rodada](../../../../../mobile/docs/specs/features/MOB-FEAT-021-local-translation-result-reader/evidence/android-physical-2026-10-26.md).
 
 # Tradução de obras — mapa de progresso em 2026-10-17
 

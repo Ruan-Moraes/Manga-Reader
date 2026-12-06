@@ -32,6 +32,9 @@ TrendingAggregationJob / POST /admin/reconcile
 ```
 
 O snapshot usa a data como chave lógica e é substituído de forma idempotente.
+O recálculo agendado e o manual usam o mesmo advisory lock transacional no
+PostgreSQL. Cada réplica espera a anterior liberar o lock antes de ler sinais e
+substituir o snapshot no MongoDB.
 Os índices são criados pelo Mongock; um TTL remove snapshots antigos conforme a
 retenção configurada.
 
@@ -94,7 +97,9 @@ docker compose -f docker-compose.prod.yml up -d trending-aggregator
 
 ```bash
 ./mvnw -pl apps/jobs/trending-aggregator -am test
-./mvnw -pl apps/jobs/trending-aggregator -am test -Dtest=TrendScoreCalculatorTest,RecalculateTrendingUseCaseTest
+./mvnw -pl apps/jobs/trending-aggregator -am test \
+  -Dtest=TrendScoreCalculatorTest,RecalculateTrendingUseCaseTest \
+  -Dsurefire.failIfNoSpecifiedTests=false
 ```
 
 A suíte atual cobre cálculo, use case, persistência por adapter, contratos das

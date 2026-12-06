@@ -1,6 +1,6 @@
 > Trecho histórico substituído em 2026-11-01.
 
-### Gateway de tradução em implementação
+# Gateway de tradução antes do processamento volátil
 
 O pipeline privado de OCR/tradução não será incorporado à Core. O serviço Spring
 Boot independente em `api/apps/translation-gateway` possui contrato OpenAPI v1,

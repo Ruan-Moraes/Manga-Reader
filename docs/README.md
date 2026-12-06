@@ -1,8 +1,8 @@
 # Documentação do Toonlira
 
 Este diretório concentra os guias normativos e os documentos de apoio do
-projeto. O README da raiz apresenta a visão geral; os READMEs de cada módulo
-contêm instruções operacionais específicas.
+projeto. O [README da raiz](../README.md) apresenta a visão geral. Consulte
+os READMEs de módulo para configuração, execução e verificação.
 
 ## Guias normativos
 
@@ -22,7 +22,7 @@ contêm instruções operacionais específicas.
 
 | Documento                                                                                                | Conteúdo                                                                                          |
 | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| [`deployment-plan.md`](deployment-plan.md)                                                               | Plano de deploy, infraestrutura, CI/CD e segurança                                                |
+| [`deployment-plan.md`](deployment-plan.md)                                                               | Plano de implantação, infraestrutura, validação e segurança                                                |
 | [`volatile-processing-architecture.md`](volatile-processing-architecture.md) | Arquitetura vigente do processamento volátil do gateway de tradução |
 | [`translation-subscription-quotas.md`](translation-subscription-quotas.md) | Requisitos e precificação das cotas de tradução nas assinaturas |
 | [`tech-debt.md`](tech-debt.md) | Resumo ativo e histórico das dívidas `DT-NN`; fonte única para pendências técnicas |
@@ -49,10 +49,9 @@ contêm instruções operacionais específicas.
 
 - [Auditorias e evidências administrativas](audits/README.md).
 - [Histórico de tradução e handoffs anteriores](history/README.md).
-- [Proposta de dados para obras e tradução em lote](proposals/mobile-works-batch-data-plan-2026-11-04.md).
-- Registros de trabalho na raiz: [renderização MOB-FEAT-020](../MOB-FEAT-020-META.md)
-  e [obras, capítulos e lote MOB-FEAT-055](../MOB-FEAT-055-META.md).
-  O [registry mobile](../mobile/docs/specs/registry.md) registra o status vigente.
+- [Proposta histórica de dados para obras e tradução em lote](proposals/mobile-works-batch-data-plan-2026-11-04.md).
+- O [registry mobile](../mobile/docs/specs/registry.md) registra o status vigente
+  de specs, gates e verificações.
 
 ## Regra de manutenção
 

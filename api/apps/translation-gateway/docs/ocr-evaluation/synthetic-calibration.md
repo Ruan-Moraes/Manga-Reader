@@ -125,8 +125,9 @@ acima continua restrito a saída fabricada; o novo leitor vincula captura e
 proveniência antes de aplicar as medidas compartilhadas. Execução real exige
 autorização específica para credenciais/envio/custo; não foi feita neste marco.
 
-Este suporte local de TASK-004 não encerra TASK-004/005 ou MOB-FEAT-018
-(`in-progress`). A insuficiência da experiência anterior e a revisão competente
+Este suporte local de TASK-004 não encerra a avaliação da MOB-FEAT-018. Confira
+o [registry mobile](../../../../../mobile/docs/specs/registry.md). A insuficiência
+da experiência anterior e a revisão competente
 de japonês histórico continuam abertas. Não pedir ao usuário sem domínio do idioma
 que aprove qualidade linguística. Ver [evidência](synthetic-calibration-validation-2026-09-27.md).
 Migração de runtime: [evidência JS/Java](synthetic-calibration-js-java-2026-09-27.md).

@@ -1,5 +1,8 @@
 # Recuperação dos gates e validação simples de tradução — 2026-10-24
 
+> Registro histórico da validação delimitada de outubro. Os resultados e a autorização pertencem à rodada registrada.
+> Para o contrato e o status vigentes, consulte a [arquitetura volátil](../../volatile-processing-architecture.md) e o [registry mobile](../../../mobile/docs/specs/registry.md).
+
 ## Escopo autorizado
 
 Ruan autorizou recuperar os gates e executar uma página sintética na cloud,

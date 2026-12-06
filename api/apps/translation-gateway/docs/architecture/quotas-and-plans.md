@@ -1,9 +1,11 @@
 # Cotas e assinaturas (registro, 2026-11-18)
 
-Este documento registra a cota atual e o que falta para um sistema de cotas e assinaturas. Ele ainda não foi
-implementado: fica para uma etapa própria, por decisão do produto.
+Os [recibos e a admissão da v2](../../README.md#recibos-e-idempotência) são a
+referência para os limites em uso. O [plano de cotas comerciais](../../../../../docs/translation-subscription-quotas.md)
+registra a proposta de produto. Este documento preserva as regras e hipóteses
+discutidas em 18 de novembro de 2026 para a pipeline com armazenamento.
 
-## Hoje
+## Admissão no ciclo anterior
 
 `ReserveJobUseCase` reserva cada página numa transação com trava global do dia (UTC):
 

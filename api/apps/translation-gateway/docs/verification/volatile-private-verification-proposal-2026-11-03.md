@@ -1,5 +1,8 @@
 # Proposta de verificação privada AMD64 — 2026-11-03
 
+> Proposta histórica para a candidata 6. O [registro da candidata 7](volatile-candidate-7-amd64-2026-11-03.md)
+> descreve uma rodada posterior com pacote próprio.
+
 Estado: **preparada localmente, sem autorização para executar a nova rodada**.
 A revisão automática rejeitou `cloud_round.py prepare` antes da criação do
 processo: a autorização confiável selecionava contenção local, sem nova rodada

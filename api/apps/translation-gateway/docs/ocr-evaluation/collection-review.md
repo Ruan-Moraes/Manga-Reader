@@ -65,9 +65,10 @@ Fontes adicionais indicadas pelo usuário, verificadas sem baixar arquivos:
   [Internet Archive — busca manga](https://archive.org/search?query=manga): URLs de
   busca, não licenças por item; indisponíveis na ferramenta nesta consulta.
   Dataset específico, procedência e condições continuam pendentes.
-- [Categoria Public domain manga no Commons](https://commons.wikimedia.org/wiki/Category:Public_domain_manga):
-  URL indicada não acessível na ferramenta; existência/conteúdo não confirmados.
-  O nome da categoria não comprova autorização de nenhum arquivo.
+- A categoria `Category:Public_domain_manga` indicada originalmente no Commons
+  retornou HTTP 404 na auditoria de 2026-12-05. A categoria
+  [Manga pages](https://commons.wikimedia.org/wiki/Category:Manga_pages) pode
+  servir para pesquisas futuras. Confira a licença na página de cada arquivo.
 - [Manga-OCR no GitHub](https://github.com/kha-white/manga-ocr): README acessível,
   descreve ferramenta OCR japonesa e exemplos selecionados. Não foi demonstrada
   autorização específica dos assets para esta coleta; a licença de código não

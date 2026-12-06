@@ -64,7 +64,7 @@ Se parte do Compose já estiver ativa e um serviço tiver sido acrescentado
 depois, suba a infraestrutura completa antes de iniciar a API:
 
 ```bash
-docker compose up -d
+docker compose -f apps/core/docker-compose.yml up -d
 ```
 
 ## Configuração
@@ -123,13 +123,15 @@ duplicar uma lista de endpoints neste arquivo.
 
 ## Testes e build
 
+Execute a partir de `api/`, onde o reactor resolve `testing-support`:
+
 ```bash
-./mvnw test                                         # suíte completa
-./mvnw test -Dtest.excludedGroups=testcontainers   # exclui grupos marcados
-./mvnw test -Dtest=UserTest                         # classe
-./mvnw test -Dtest=UserTest#nomeDoMetodo            # método
-./mvnw test -Dtest=**/domain/**/*Test               # recorte por pacote
-./mvnw package -DskipTests                          # JAR
+./mvnw -pl apps/core -am test
+./mvnw -pl apps/core -am test -Dtest.excludedGroups=testcontainers
+./mvnw -pl apps/core -am test -Dtest=UserTest -Dsurefire.failIfNoSpecifiedTests=false
+./mvnw -pl apps/core -am test '-Dtest=UserTest#shouldInitializeDefaultValuesWhenUsingBuilder' -Dsurefire.failIfNoSpecifiedTests=false
+./mvnw -pl apps/core -am test '-Dtest=**/domain/**/*Test' -Dsurefire.failIfNoSpecifiedTests=false
+./mvnw -pl apps/core -am package -DskipTests
 ```
 
 A suíte completa requer Docker para PostgreSQL, MongoDB e Neo4j via

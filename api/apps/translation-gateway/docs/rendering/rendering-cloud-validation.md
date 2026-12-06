@@ -1,5 +1,8 @@
 # Validação operacional da 020 no Google Cloud
 
+> Roteiro e histórico das provas de outubro, anteriores ao processamento volátil. As sucessivas seções registram decisões válidas para as rodadas correspondentes.
+> O [índice de verificação v2](../verification/README.md) reúne as evidências do transporte atual.
+
 Preparado e atualizado em 2026-10-12. **Inventário, registry/push e conta dedicada
 executados após autorizações delimitadas; uma execução diagnóstica concluída,
 admissão não aprovada (9 PASS / 3 FAIL / 6 UNKNOWN).** Armazenamento e essa

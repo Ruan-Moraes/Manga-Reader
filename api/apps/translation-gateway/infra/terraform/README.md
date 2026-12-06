@@ -1,5 +1,10 @@
 # Infraestrutura do Translation Gateway
 
+> Registro da infraestrutura anterior ao processamento volátil. O Terraform
+> desta pasta conserva a composição dividida entre gateway, worker, bucket e
+> Cloud Tasks. Para executar e verificar a v2, consulte o
+> [README do gateway](../../README.md#configuração-e-execução).
+
 Terraform declarativo do marco server-side de `MOB-FEAT-017`. O código mantém
 `gateway_enabled = false` e `worker_enabled = false` por padrão. O primeiro `terraform apply` deve manter
 esses valores até que billing, credenciais, imagem imutável e OCR real estejam
@@ -92,7 +97,7 @@ confirme as novas URLs em `/v2/capabilities` antes de retirar as rotas legais
 do proxy. A aprovação final do operador, a revisão da configuração implantada
 e o worker com OCR real continuam gates independentes.
 
-## Sequência de implantação
+## Sequência planejada para a infraestrutura anterior
 
 1. instalar e autenticar o Google Cloud CLI no projeto `toonlira-rm` e confirmar
    que billing está ativo;

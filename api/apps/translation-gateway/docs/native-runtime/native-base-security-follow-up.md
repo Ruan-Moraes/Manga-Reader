@@ -1,5 +1,8 @@
 # Segurança da base nativa — próximo incremento
 
+> Proposta histórica. A [rodada seguinte](native-base-update-2026-10-11.md)
+> registra as duas atualizações feitas nas bases derivadas e seus limites.
+
 Triagem em 2026-10-10, complementar à
 [migração Boot 4](boot4-execution-2026-10-10.md). Nenhuma instalação, rebuild
 de base ou mudança de pacote OS foi executada aqui. Zero alertas Java no novo

@@ -1,5 +1,8 @@
 # Toonlira — APK Android e gateway de tradução
 
+> Registro histórico de APK e infraestrutura de teste. As referências a artefatos em .local pertencem ao ambiente daquela execução.
+> Para o contrato e o status vigentes, consulte a [arquitetura volátil](../../volatile-processing-architecture.md) e o [registry mobile](../../../mobile/docs/specs/registry.md).
+
 Data: 2026-11-03. Documento para desenvolvimento; não é evidência de deploy
 ou de funcionamento do processamento remoto.
 

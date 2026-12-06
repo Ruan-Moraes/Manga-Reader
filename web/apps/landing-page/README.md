@@ -32,6 +32,8 @@ pnpm install
 | Variável | Uso | Padrão atual |
 |---|---|---|
 | `VITE_APP_URL` | Destino centralizado dos links para a aplicação principal | `http://localhost:5173` em desenvolvimento e `https://toonlira-rm.firebaseapp.com` em produção |
+| `VITE_APP_STORE_URL` | Link HTTPS do aplicativo em `apps.apple.com` | Selo localizado de disponibilidade |
+| `VITE_GOOGLE_PLAY_URL` | Link HTTPS do aplicativo em `play.google.com` | Selo localizado de disponibilidade |
 
 Defina `VITE_APP_URL` no ambiente de build para apontar planos, gift codes,
 suporte e contato para a URL pública da aplicação principal. Os links para
@@ -90,4 +92,4 @@ pnpm i18n:clean:landing
 
 - [Workspace web](../../README.md)
 - [Aplicação principal](../toonlira/README.md)
-- [README do projeto](../../README.md)
+- [README do projeto](../../../README.md)

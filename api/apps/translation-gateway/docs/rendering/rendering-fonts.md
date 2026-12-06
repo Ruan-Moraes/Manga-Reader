@@ -1,5 +1,11 @@
 # Fontes da renderização — plano e recursos verificados
 
+O pacote [`noto-sans-1.2`](../../src/main/resources/rendering/fonts/font-pack.json)
+inclui as faces Regular e Black, com Noto Sans para `en`, `es`, `pt-BR` e as
+variantes Noto Sans CJK para `ja`, `ko`, `zh-Hans` e `zh-Hant`. O manifesto
+empacotado registra versões, origem, hashes e licenças. O primeiro incremento
+abaixo documenta a aquisição das cinco faces Regular.
+
 MOB-FEAT-020/TASK-002. Incremento autorizado de 2026-10-03, sem integração ao
 worker ou aprovação de legibilidade. Nenhuma chamada OCR/tradução ou upload.
 

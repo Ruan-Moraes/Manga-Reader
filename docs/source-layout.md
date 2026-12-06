@@ -1,7 +1,7 @@
 # Source Layout
 
-Estrutura de pastas (backend + frontend FSD): onde colocar cada arquivo,
-entity×feature, regras de boundary/import. Referenciado por `CLAUDE.md`.
+Estrutura de pastas do backend e do frontend FSD. Para as camadas lógicas
+em Expo Router, consulte o [contrato mobile](../mobile/AGENTS.md).
 
 ```
 api/apps/core/src/main/java/com/toonlira/
@@ -31,12 +31,13 @@ o código em segmentos canônicos: `ui/` (componentes), `api/` (chamadas de serv
 `model/` (hooks, tipos, contexts, state), `lib/` (utils), `config/` (constantes).
 `shared/` mantém nomes próprios por caminho de segmento (`@shared/service`, `@shared/component`, `@ui`).
 
-**Arquitetura frontend — Feature-Sliced Design (em migração)**
+**Arquitetura da aplicação web principal — Feature-Sliced Design**
 
 Camadas FSD com import unidirecional (camada superior importa inferior, nunca o contrário):
 `app → pages → widgets → features → entities → shared`. Aliases: `@app`, `@pages`, `@widgets`, `@features`, `@entities`, `@shared`, `@ui`.
 
-- **app**: só `router/` (PublicRoutes, ProtectedRoutes) + bootstrap em `main.tsx`. Sem páginas/widgets aqui.
+- **app**: roteamento, providers globais e composição de inicialização em
+  conjunto com `main.tsx`.
 - **features vs entities — regra para não errar a classificação**:
     - **entity = substantivo / modelo.** O que a app *é*. Contém: tipos (`model`),
       acesso a dados (`api`) e **exibição "burra"** do conceito (cards/átomos que só
@@ -54,8 +55,8 @@ Camadas FSD com import unidirecional (camada superior importa inferior, nunca o 
       na entity; input/modais/reactions/editor viram feature. **Ex. canônico**:
       `comment` foi dividido em `entities/comment` (modelo+exibição) + `features/comment`
       (interações). Nomes de slice podem coexistir nas duas camadas.
-    - Hook que combina dados de entity + `useAuth`/estado de UI é **page hook**
-      (ex.: `pages/event/useEvents.tsx`), não fica em `entities/`.
+    - Hooks que combinam dados de uma entity com `useAuth` ou estado da UI
+      ficam na página ou no widget que os consome.
     - Consulte `src/entities/` e `src/features/` para a lista atual (ex.: entities
       `user`, `manga`, `chapter`, `review`, `comment`, `news`, `event`, `group`,
       `store`, `forum`; features `auth`, `library`, `admin`, `contact`, `comment`,
@@ -63,6 +64,8 @@ Camadas FSD com import unidirecional (camada superior importa inferior, nunca o 
 - **pages / widgets / features / entities**: cada slice expõe public API via `index.ts` (barrel). **Importar sempre da raiz do slice** (`@pages/home`, `@widgets/header`, `@features/auth`, `@entities/user`), nunca de arquivos internos — exceto `import()` dinâmico do router/`main.tsx` (code-splitting por página).
 - **widgets**: slices coesos por bloco de UI. `layouts/` contém os shells de rota (RootLayout, ChapterLayout, PageShell) — esses compõem `@widgets/header|footer|mobile-tab-bar` (desvio pragmático widget→widget, permitido na config do steiger).
 
-**Boundary lint**: `pnpm --filter toonlira lint:fsd` (steiger + `@feature-sliced/steiger-plugin`, config `steiger.config.ts`). Verde no escopo atual. Regras de trabalho adiado desligadas com nota (ver `steiger.config.ts`).
-
-**Estado FSD**: layers completas (`app→pages→widgets→features→entities→shared`), slices segmentados em `ui/api/model/lib/config`, lint verde. **Pendências** : cross-import API (`@x`) p/ refs entity↔entity (hoje import direto, aceito); public API nos segmentos de `shared/` (`no-public-api-sidestep`, idiomático/deferido).
+**Boundary lint**: em `web/`, rode `pnpm --filter toonlira lint:fsd`. A
+[configuração do Steiger](../web/apps/toonlira/steiger.config.ts) documenta
+as exceções mantidas para `shared/` e composições específicas de layout e design.
+O [verificador de API pública](../web/tools/scripts/check-fsd-public-imports.mjs)
+também inspeciona imports estáticos e reexports entre slices.

@@ -1,5 +1,9 @@
 # Reconstrução local do worker ARM64 — 2026-10-26
 
+> Registro da reprodução offline do worker anterior à v2. Os pins e locks
+> fixam o código e as imagens de cada rodada. Para a execução volátil, veja o
+> [guia do gateway](../../README.md#configuração-e-execução).
+
 Esta receita é uma prova local, sem publicação ou admissão operacional. O modo
 de renderização e os providers continuam desabilitados por padrão. Os arquivos
 locais abaixo são insumos privados ignorados pelo Git; o código-fonte e o

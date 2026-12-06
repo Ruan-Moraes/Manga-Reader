@@ -265,50 +265,20 @@ export const AppProvider = ({ children }) => {
 
 ## Fase 4 — Validação
 
-Após cada camada migrada, rode:
+Após cada camada migrada, rode o gate da aplicação que foi alterada:
 
 ```bash
-# Verificar imports proibidos (adapte para sua estrutura)
-npx eslint --rule '{"import/no-restricted-paths": "error"}' src/
+# Na pasta web/
+pnpm --filter toonlira lint:fsd
 
-# Ou com o plugin FSD para ESLint
-npx eslint src/ --ext .ts,.tsx
+# Na pasta mobile/
+pnpm lint:fsd
 ```
 
-### ESLint Config para FSD (referência)
-
-```js
-// eslint.config.js
-import { defineConfig } from 'eslint-define-config'
-
-export default defineConfig({
-  rules: {
-    // Proibir imports de camadas superiores
-    'import/no-restricted-paths': ['error', {
-      zones: [
-        // shared não pode importar de camadas acima
-        { target: './src/shared', from: './src/entities' },
-        { target: './src/shared', from: './src/features' },
-        { target: './src/shared', from: './src/widgets' },
-        { target: './src/shared', from: './src/pages' },
-        { target: './src/shared', from: './src/app' },
-        // entities não pode importar de features+
-        { target: './src/entities', from: './src/features' },
-        { target: './src/entities', from: './src/widgets' },
-        { target: './src/entities', from: './src/pages' },
-        { target: './src/entities', from: './src/app' },
-        // features não pode importar de widgets+
-        { target: './src/features', from: './src/widgets' },
-        { target: './src/features', from: './src/pages' },
-        { target: './src/features', from: './src/app' },
-        // widgets não pode importar de pages+
-        { target: './src/widgets', from: './src/pages' },
-        { target: './src/widgets', from: './src/app' },
-      ]
-    }]
-  }
-})
-```
+A configuração de cada aplicação registra as exceções locais. O
+[layout web](../../../../docs/source-layout.md) define os imports de `shared/`
+por segmento. O [contrato mobile](../../../../mobile/AGENTS.md) define as
+fronteiras entre `src/application` e `src/app`.
 
 ---
 

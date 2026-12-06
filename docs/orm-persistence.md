@@ -3,14 +3,14 @@
 Contrato de persistência do projeto. Ler antes de qualquer mudança que toque
 repository/JPA/Mongo. Referenciado por `CLAUDE.md`.
 
-### Princípio Geral
+## Princípio Geral
 
 JPA/Hibernate é poderoso mas traiçoeiro. Toda interação com o ORM deve ser
 **explícita, observável e previsível**. Comportamentos implícitos (lazy loading
 fora de transaction, cascade não documentado, flush automático em meio a leituras)
 são fonte primária de bugs em produção.
 
-### Regra de Ouro: Transações Sempre Explícitas
+## Regra de Ouro: Transações Sempre Explícitas
 
 Toda operação que toca o repositório **deve** rodar dentro de uma transação
 demarcada. Use cases são o ponto correto para `@Transactional`:
@@ -28,10 +28,11 @@ demarcada. Use cases são o ponto correto para `@Transactional`:
 - `@Transactional` em método `private`, `protected` ou `final` — proxy AOP não intercepta
 - Auto-invocação: `this.metodoTransacional()` dentro da mesma classe **não abre transação**
 - `@Transactional` em construtor ou método `static`
-- Misturar leitura e escrita em método marcado como `readOnly = true` (lança exceção em runtime no PostgreSQL com Hibernate)
+- Mantenha escritas fora de transações `readOnly = true`. O comportamento
+  depende do transaction manager, do driver e da estratégia de flush.
 - Confiar no rollback automático para `Exception` checada — Spring só faz rollback para `RuntimeException` e `Error` por padrão; usar `@Transactional(rollbackFor = Exception.class)` quando necessário
 
-### Detecção e Prevenção de N+1
+## Detecção e Prevenção de N+1
 
 **Definição rápida**: 1 query para buscar N entidades + N queries para buscar
 cada relacionamento = N+1. Mata performance silenciosamente.
@@ -67,7 +68,7 @@ cada relacionamento = N+1. Mata performance silenciosamente.
    Em produção, usar APM (Micrometer + traços por query) ou
    `p6spy`/`datasource-proxy` com sampling.
 
-### Projeções: Use a Menor Possível
+## Projeções: Use a Menor Possível
 
 Buscar entity completa quando o caso de uso só precisa de 3 campos é
 desperdício de memória, rede e cache de primeiro nível. Hierarquia preferida:
@@ -89,7 +90,7 @@ desperdício de memória, rede e cache de primeiro nível. Hierarquia preferida:
 Page<MangaListItem> listForCatalog(@Param("status") Status status, Pageable pageable);
 ```
 
-### Paginação Obrigatória em Listagens
+## Paginação Obrigatória em Listagens
 
 Todo endpoint de listagem **deve** receber `Pageable` e retornar
 `Page<T>` ou `Slice<T>`. **Nunca** retornar `List<T>` de uma tabela que
@@ -98,11 +99,10 @@ pode crescer sem limite (já é regra do projeto via `PageResponse<T>`).
 - Para volumes muito grandes ou rolagem infinita: preferir `Slice<T>`
   (não executa `COUNT(*)` adicional) ou **keyset pagination** (cursor-based) em
   vez de offset pagination, que degrada linearmente com o offset.
-- `COUNT(*)` separado em queries pesadas: o próprio CLAUDE.md já cita o caso
-  de `ListaControleFinanciamentoRepasse` — manter essa prática para reports
-  custosos.
+- Para relatórios custosos que precisam de total, avalie uma query de contagem
+  separada e confira o plano das duas consultas.
 
-### Índices: Decisão de Design, Não Otimização Tardia
+## Índices: Decisão de Design, Não Otimização Tardia
 
 - Toda coluna usada em `WHERE`, `JOIN`, `ORDER BY` frequente deve ter índice
   avaliado **na criação da migration**, não depois.
@@ -113,7 +113,7 @@ pode crescer sem limite (já é regra do projeto via `PageResponse<T>`).
 - Documentar índices criados em Flyway migrations com comentário explicando
   qual query os justifica.
 
-### Batch Operations
+## Batch Operations
 
 Operações em massa **nunca** devem ser feitas em loop com `save()` individual.
 
@@ -138,7 +138,7 @@ spring.jpa.properties.hibernate:
 Para volumes acima de 10k registros: considerar `JdbcTemplate` com `batchUpdate`
 diretamente, ou `COPY` no PostgreSQL via driver nativo.
 
-### Cascade e orphanRemoval: Use Com Parcimônia
+## Cascade e orphanRemoval: Use Com Parcimônia
 
 - `CascadeType.ALL` em agregados grandes é fonte comum de deletes/updates
   inesperados. Preferir cascade explícito (`PERSIST`, `MERGE`).
@@ -146,7 +146,7 @@ diretamente, ou `COPY` no PostgreSQL via driver nativo.
   (relação parte-todo). Para associações, gerenciar lifecycle manualmente.
 - Documentar no JavaDoc da entity qualquer cascade não óbvio.
 
-### Conexões e Pool
+## Conexões e Pool
 
 - HikariCP é o pool padrão do Spring Boot — não trocar sem motivo.
 - Dimensionar `maximum-pool-size` considerando: workers da aplicação,
@@ -156,7 +156,7 @@ diretamente, ou `COPY` no PostgreSQL via driver nativo.
 - Monitorar via Micrometer: `hikaricp.connections.active`,
   `hikaricp.connections.pending`, `hikaricp.connections.timeout`.
 
-### MongoDB (Spring Data Mongo)
+## MongoDB (Spring Data Mongo)
 
 Embora menos suscetível a N+1 que JPA, atenção a:
 
@@ -171,7 +171,7 @@ Embora menos suscetível a N+1 que JPA, atenção a:
 - **Projeções**: usar `@Query(fields = "{ ... }")` para limitar campos
   retornados em listagens grandes.
 
-### Observabilidade Obrigatória
+## Observabilidade Obrigatória
 
 Toda mudança que toca persistência deve manter ou adicionar:
 
@@ -180,7 +180,7 @@ Toda mudança que toca persistência deve manter ou adicionar:
 - Spans de tracing em queries críticas (Micrometer Tracing)
 - Alertas em queries lentas (PostgreSQL `log_min_duration_statement`)
 
-### Checklist Antes de Mergear Mudança em Repository/Use Case
+## Checklist Antes de Mergear Mudança em Repository/Use Case
 
 1. Query gerada inspecionada (log SQL) — confirma que não há N+1
 2. Há índice cobrindo as colunas filtradas? (verificar via `EXPLAIN ANALYZE`)

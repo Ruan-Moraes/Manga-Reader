@@ -1,5 +1,8 @@
 # Retenção terminal e original — plano de implementação
 
+> Registro histórico do ciclo anterior ao processamento volátil. Preserva o plano V7, os experimentos de transações e as decisões de cleanup anteriores à v2.
+> O [contrato vigente](../../../../../docs/volatile-processing-architecture.md) descreve a v2.
+
 Incremento da 020/TASK-006 e 017/TASK-017, iniciado em 2026-10-04.
 Não habilita processamento, assinatura, providers ou recursos cloud.
 

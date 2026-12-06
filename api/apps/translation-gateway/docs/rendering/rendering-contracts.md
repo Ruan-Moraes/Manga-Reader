@@ -1,5 +1,13 @@
 # Renderer — contratos e plano do primeiro incremento
 
+Na v2, [`VolatileRenderPort`](../../src/main/java/com/toonlira/translationgateway/application/port/VolatileRenderPort.java)
+recebe bytes em memória e retorna WebP e metadados para a mesma resposta HTTP.
+O manifesto contém `quality` e `terms`. O
+[`RenderManifestService`](../../src/main/java/com/toonlira/translationgateway/application/RenderManifestService.java)
+serializa e valida o JSON. O [contrato volátil](../../../../../docs/volatile-processing-architecture.md)
+define a fronteira de conteúdo e a validação no aparelho. As seções de plano,
+porta por arquivos e persistência abaixo preservam o desenho inicial.
+
 MOB-FEAT-020, TASK-001, iniciada após 019 `verification-pending` e 020
 `approved/open`, agora em execução. Execução incremental autorizada por Ruan. Esta parcela define
 contratos e validação; não desenha imagens, carrega fontes/codec, cria bean ou
@@ -38,15 +46,15 @@ arquivo de cada idioma; nunca dentro de URL, e-mail ou caminho). Português, esp
 demais destinos mantêm só palavras inteiras. O esforço foi reduzido
 para resolver a alocação do JPEG máximo sem elevar caps ou alterar a imagem.
 Java FFM e CLI usam a versão, sem fallback silencioso entre métodos.
-Fonte entre 12 e 48 pixels da imagem, padding de 2 pixels,
-saída `image/webp` **lossless**, até 64 MiB; manifesto até 4 MiB. Entrada
+O piso absoluto é de 8 px. O teto é de 48 px para falas e de 256 px para
+letreiros, com padding de 2 px. A saída é `image/webp` **lossless**, até 64 MiB;
+o manifesto tem até 4 MiB. A entrada
 preserva os limites atuais: JPEG/PNG/WebP, 12 MiB, 12.000 pixels por dimensão e
 80 milhões de pixels. A política aceita um snapshot com limites de mídia mais
 restritos, para respeitar capabilities/configuração na integração futura.
 
-12 pixels é parâmetro inicial experimental de execução, não meta de aprovação
-de legibilidade. A adequação visual precisa de fixtures e revisão; nenhum dado
-atual comprova wrapping/glyph/desempenho. A política de bytes é explícita: um
+O mínimo confortável de 12 px é uma regra de execução. A adequação visual
+depende de fixtures e revisão por tipo de página. A política de bytes é explícita: um
 arquivo que não caiba falhará inteiro; não reduzir qualidade, resolução ou
 truncar texto silenciosamente. Limites de fonte não são tamanho da fonte na UI.
 
@@ -56,7 +64,7 @@ descreve preservação exata de ARGB, inclusive RGB de pixels transparentes; o
 adapter deverá provar isso em round-trip e não presumir configuração `exact`
 do encoder. [Especificação WebP](https://developers.google.com/speed/webp/docs/webp_lossless_bitstream_specification).
 
-## Domínio e porta
+## Domínio e porta no primeiro incremento
 
 - `RenderPolicy`: versão e limites de entrada/saída/fonte; a compressão não
   oferece opção com perdas para enfraquecer AC-001.
@@ -88,8 +96,9 @@ existentes:
 - `regions`: `id`, `readingOrder`, `sourceText`, `translatedText`, `polygon`
   (quatro vértices normalizados `x`/`y`), `overflow`, `fontSizePx`, `kept` (original mantido **de propósito**:
   texto desenhado que não é fala — onomatopeia, tela, placa —; só com `overflow=true`);
-- `terms` (1.2): nomes do capítulo que valeram para a página, `{source, target}`, no máximo 64, vindos do manifesto
-  de tradução 1.1; vazio sem `contextRef`. Ver `docs/architecture/chapter-memory.md` (glossário do cliente);
+- `terms` (1.2): nomes do capítulo que valeram para a página, `{source, target}`, no máximo 64.
+  A v2 usa a tradução da sessão em memória e o campo fica vazio sem `contextRef`.
+  Veja o [contrato do glossário](../../README.md#providers-e-conteúdo);
 - `quality`: `status` (`OK` | `NEEDS_REVIEW`) e `issues` (`TEXT_NOT_RENDERED`,
   `ALL_TEXT_NOT_RENDERED`, `TEXT_TOO_SMALL`), derivados de `overflow`, `fontSizePx` e do polígono e revalidados
   no decode. `TEXT_TOO_SMALL` (2026-11-18): alguma tradução desenhada abaixo de 0,4 × o tamanho da letra de
@@ -97,13 +106,14 @@ existentes:
   do tamanho, legendas a 13 px ao lado de kana de 40 px. Fala comum nunca é marcada. Região `kept` (como região com
   tradução igual ao original) não conta como texto não renderizado.
   Não bloqueia a entrega: o job continua `READY`.
-- Exposto também em `ReadyResult.quality` (OpenAPI `PageQuality`, opcional). A V10 persiste na
+- No contrato anterior, `ReadyResult.quality` (OpenAPI `PageQuality`, opcional) pode representar o
+  estado gravado. Na cadeia atual, a V12 acrescenta à
   etapa `RENDERING` só `rendered_text_region_count` (regiões cuja tradução difere do original) e
   `rendered_text_missing_count` (dessas, quantas mantiveram o original); status e issues são
   derivados por `PageQuality.of(RenderTextCounts)`, a mesma regra do manifesto. Resultados
-  renderizados antes da V10 não têm contagens e a API omite `quality`.
-  A V11 acrescenta `rendered_text_small_count` (das regiões desenhadas, quantas ficaram pequenas demais), com
-  CHECK entre 0 e as desenhadas, e só junto das contagens da V10. Linhas anteriores à V11 ficam nulas e não
+  renderizados antes da V12 não têm contagens e a API antiga omite `quality`.
+  A V13 acrescenta `rendered_text_small_count` (das regiões desenhadas, quantas ficaram pequenas demais), com
+  CHECK entre 0 e as desenhadas, e só junto das contagens da V12. Linhas anteriores à V13 ficam nulas e não
   reportam letra pequena.
 - **Sem `LEFTOVER_TEXT` (calibrado em 2026-11-18, não entrou no contrato).** A ideia era marcar a página quando a
   letra original continua visível depois do LaMa. A medida foi: dos pixels de tinta (luma abaixo de
@@ -162,8 +172,9 @@ polígono inteiro, como antes.
 - menos de 25% da tinta de origem dentro do polígono cercada pelo balão (texto
   sobre arte ou borda de quadro): conta como `TEXT_NOT_RENDERED` (`NEEDS_REVIEW`).
 
-Palavra mais larga que a caixa nunca é quebrada no meio (`requireNextWord`): a
-fonte diminui e, se ainda não couber, a região preserva o original.
+O layout tenta preservar palavras inteiras (`requireNextWord`). Quando a regra
+de hifenização da política se aplica, o renderer pode usar uma quebra silábica.
+Se o texto continuar sem caber, a região preserva o original.
 
 Halo de compressão: pixels até 8 px do polígono com distância de cor entre 6 e
 120 (ruído JPEG em volta do texto original, que vira um contorno retangular ao
@@ -184,9 +195,9 @@ coerções escalares, números fracionários para inteiros, chaves duplicadas e
 tokens posteriores. Confere job, par, política, todos os hashes, imagem,
 texto, geometria e ordem integralmente antes de reconstruir o contrato.
 JSON não executa markup. A validação do manifesto não substitui a inspeção
-dos bytes da imagem final. O serviço não é bean e não altera o pipeline.
+dos bytes da imagem final.
 
-## Persistência — mini-protocolo database-design
+## Persistência planejada no ciclo anterior
 
 - Banco escolhido: PostgreSQL existente para estados/locks e bucket privado
   para imagem/texto; nenhum MongoDB, texto/região no PostgreSQL ou SQL novo.
@@ -202,7 +213,7 @@ dos bytes da imagem final. O serviço não é bean e não altera o pipeline.
   repository/cleanup/consulta/testes conjuntamente e validar a cadeia PostgreSQL.
   Este documento não antecipa tabela/coluna ainda não escolhida.
 
-## Recursos e integrações ainda pendentes
+## Recursos e pendências do primeiro ciclo
 
 Noto Sans/Noto Sans CJK foram empacotadas no incremento local posterior,
 com versão/hash, SIL OFL, atribuição e loader verificado; ver

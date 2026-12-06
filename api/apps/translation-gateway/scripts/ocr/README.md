@@ -1,6 +1,8 @@
 # ocr/
 
-Avaliação **offline** de OCR sobre amostras locais. Referência de uso:
+Avaliação de OCR sobre amostras locais. Os exemplos abaixo rodam offline. A CLI
+também oferece download de amostras e um modo Vision que usa o provedor.
+Referência de uso:
 [`docs/ocr-evaluation/`](../../docs/ocr-evaluation/). Os artefatos são gravados em
 `.local/` na raiz do repositório (ignorado pelo Git).
 

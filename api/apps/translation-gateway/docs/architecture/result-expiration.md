@@ -1,5 +1,8 @@
 # Expiração consultável — plano anterior ao código
 
+> Registro histórico do ciclo anterior ao processamento volátil. Preserva o plano para expiração consultável de resultados anteriormente armazenados.
+> O [contrato vigente](../../../../../docs/volatile-processing-architecture.md) descreve a v2.
+
 Parcela de TASK-006 da MOB-FEAT-020 e retenção da 017. Somente execução
 local/offline, sem assinatura de URLs, credenciais, provider ou ativação.
 

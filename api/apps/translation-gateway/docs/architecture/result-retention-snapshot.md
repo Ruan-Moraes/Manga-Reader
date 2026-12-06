@@ -1,5 +1,8 @@
 # Retenção de resultado imutável — plano antes do código
 
+> Registro histórico do ciclo anterior ao processamento volátil. Preserva a correção V9 do prazo imutável do resultado no storage anterior.
+> O [contrato vigente](../../../../../docs/volatile-processing-architecture.md) descreve a v2.
+
 Plano inicial de 020/TASK-006, elaborado antes de corrigir o finding confirmado na
 [auditoria local](../../../../../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/evidence/original-retention-audit-2026-10-09.md).
 Não muda intenção, defaults, limite de uma hora, contratos HTTP/task/manifestos,

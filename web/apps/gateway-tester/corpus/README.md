@@ -1,14 +1,15 @@
 # Corpus de validação do translation-gateway
 
-Capítulos livres de direitos usados pelo **Pipeline de validação** do gateway-tester. Cada capítulo
+Capítulos de domínio público e capítulos sob as licenças indicadas na tabela,
+usados pelo **Pipeline de validação** do gateway-tester. Cada capítulo
 cobre um conjunto de cenários de texto (catálogo em `corpus.json` → `scenarioCatalog`), para que
 uma mudança no OCR, na tradução ou no render possa ser conferida em várias obras de uma vez — e
-não só no caso que motivou a correção (ver `api/apps/translation-gateway/docs/principios-de-correcao.md`).
+não só no caso que motivou a correção (ver os [princípios de correção](../../../../api/apps/translation-gateway/docs/principios-de-correcao.md)).
 
 As páginas são versionadas no git (≈24 MB, para testar em qualquer máquina); só os lotes gerados
 (`corpus/runs/`) ficam fora.
 
-## Rebaixar as páginas
+## Baixar as páginas novamente
 
 Só é preciso para incluir capítulos novos ou restaurar um arquivo:
 

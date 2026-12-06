@@ -1,5 +1,9 @@
 # Auditoria funcional da área administrativa
 
+> Relatório histórico de 01/08/2026. Os resultados se referem ao ambiente e à
+> revisão auditados. Os relatórios auxiliares registram o bloqueio das sessões
+> paralelas; a sessão principal executou a cobertura descrita aqui.
+
 ## Resumo executivo
 
 | Item | Resultado |

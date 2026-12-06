@@ -1,5 +1,8 @@
 # Isolamento do purge por objeto — plano antes do código
 
+> Registro histórico do ciclo anterior ao processamento volátil. Preserva o desenho de purge por objeto vencido e o tratamento de falha parcial da pipeline com storage.
+> O [contrato vigente](../../../../../docs/volatile-processing-architecture.md) descreve a v2.
+
 Parcela de 020/TASK-006 e 017/TASK-017. Um locator inválido ou falha de delete
 não pode bloquear os outros objetos vencidos. A execução incompleta deve
 continuar falhando com código sanitizado, nunca ser reconhecida como sucesso.

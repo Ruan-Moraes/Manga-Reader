@@ -1,5 +1,8 @@
 # Rascunho de localização para revisão — 2026-10-02
 
+> Registro histórico do ciclo anterior ao processamento volátil. Preserva a proposta textual de localização para a infraestrutura com armazenamento.
+> O [contrato vigente](../../../../../docs/volatile-processing-architecture.md) descreve a v2.
+
 > Não aprovado, não publicado e não vinculante. Não substituir Termos ou
 > Privacidade públicos por este texto sem revisão jurídica e aprovação de Ruan.
 

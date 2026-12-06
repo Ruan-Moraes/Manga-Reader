@@ -10,7 +10,7 @@ Detalhe das *Database Modeling Guidelines* (`docs/database-modeling.md`). Exempl
 |---------------------------|---------------------------------|
 | users, groups, group_users, group_works | titles |
 | events, event_tickets, event_participants, event_organizers | chapters |
-| — (forum migrou p/ Mongo em V016; tabelas dropam na fase 2/V33) | comments (unificado: obra/resenha/fórum), comments_votes |
+| Fórum legado para rollback da migração Mongock V016 | comments (unificado: obra/resenha/fórum), comments_votes |
 | | forum_topics, forum_topics_votes, reviews_votes |
 | user_libraries, user_recommendations, user_social_links | reviews, reviews_aggregate, title_trend_daily |
 | stores, store_titles | news |
@@ -52,7 +52,7 @@ O campo é lista/objeto?
 ```
 
 - **jsonb ok**: `users.settings`, `LocalizedString` (`name`/`description`), `users.content_locales`,
-  `events.gallery/schedule/special_guests/social_links`, `groups.focus_tags`, `forum_topics.tags`,
+  `events.gallery/schedule/special_guests/social_links`, `groups.focus_tags`,
   `stores.features`.
 - **Vira tabela** quando surgir filtro relacional. *Nota:* filtro de gênero hoje é no **Mongo** (`$all`
   em `titles`), por isso as arrays de gênero do Postgres seguem jsonb. Reabrir se aparecer filtro no
@@ -95,14 +95,14 @@ ALTER TABLE stores ADD CONSTRAINT chk_stores_category CHECK (category IN ('OFICI
 
 | Política | Usar quando | Exemplos |
 |----------|-------------|----------|
-| **CASCADE** | filha/junção perde sentido sem o pai | `event_tickets→events`, `forum_replies→forum_topics`, `group_users→groups/users`, `event_participants→events/users`, `user_social_links/libraries/recommendations→users`, `store_titles→stores` |
-| **RESTRICT** | conteúdo autorado ou registro financeiro/plano-em-uso | `forum_topics/forum_replies.author→users`, `payments→users`, `subscriptions→users`, `subscriptions/gift_codes.plan→subscription_plans`, `subscription_audit_logs→subscriptions` |
+| **CASCADE** | filha/junção perde sentido sem o pai | `event_tickets→events`, `group_users→groups/users`, `event_participants→events/users`, `user_social_links/libraries/recommendations→users`, `store_titles→stores` |
+| **RESTRICT** | conteúdo autorado ou registro financeiro/plano-em-uso | `payments→users`, `subscriptions→users`, `subscriptions/gift_codes.plan→subscription_plans`, `subscription_audit_logs→subscriptions` |
 | **SET NULL** | referência opcional | `gift_codes.redeemed_by_user_id`, `subscription_audit_logs.performed_by`, `events.organizer_ref` |
 
 ```sql
-ALTER TABLE forum_replies DROP CONSTRAINT fk_forum_replies_topic,
-    ADD CONSTRAINT fk_forum_replies_topic
-        FOREIGN KEY (topic_id) REFERENCES forum_topics(id) ON DELETE CASCADE;
+ALTER TABLE event_participants DROP CONSTRAINT fk_event_participants_event,
+    ADD CONSTRAINT fk_event_participants_event
+        FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE;
 ```
 FK criada sem nome (inline `REFERENCES`) → Postgres nomeia `<tabela>_<col>_fkey`. Indexe toda FK.
 
@@ -145,13 +145,10 @@ Reconciliáveis hoje: `groups.total_titles`←`group_works`,
 3. Destrutivo (drop coluna, troca de tipo): **backfill na mesma migration antes do drop**.
 4. Coluna mapeada mudou → ajustar **entity + DTO + mapper + seed + testes** no mesmo PR (senão
    Hibernate `validate` quebra no boot).
-5. **Validar a cadeia `V1..Vn`** aplicando em Postgres real antes de concluir:
-   ```bash
-   docker run -d --name fwcheck -e POSTGRES_USER=manga -e POSTGRES_PASSWORD=manga -e POSTGRES_DB=manga postgres:17-alpine
-   for f in $(ls .../db/migration/V*.sql | sort -V); do
-     docker exec -i fwcheck psql -v ON_ERROR_STOP=1 -U manga -d manga < "$f" || break
-   done
-   ```
+5. **Validar a cadeia `V1..Vn`** pelo Flyway em PostgreSQL real. Exercitar o
+   histórico, os checksums e a configuração do serviço. Use o
+   [plano de implantação](../../../../docs/deployment-plan.md#migrations) e
+   os testes que executam migrations no módulo.
 6. Testes que persistem entidades com `jsonb` precisam de **Testcontainers Postgres** (H2 não suporta
    jsonb) — `@DataJpaTest @Tag("testcontainers") @Import(PostgresTestContainerConfig.class)` + Flyway.
 
@@ -160,5 +157,5 @@ Reconciliáveis hoje: `groups.total_titles`←`group_works`,
 ## 9. Documentação
 
 Toda decisão de modelagem nova ou dívida identificada → registrar em
-`docs/technical-debt/sql-technical-debt.md` (fonte oficial da dívida de banco). Item resolvido =
+`docs/tech-debt.md` (fonte oficial da dívida de banco). Item resolvido =
 marcar **RESOLVIDO** com o número da migration, não apagar.

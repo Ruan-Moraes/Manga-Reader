@@ -1,5 +1,8 @@
 # Estado dos controles do teste — 2026-11-04
 
+> Fotografia de preparação. O [registro da implantação posterior](private-android-test-2026-11-04.md)
+> documenta as condições efetivamente observadas na rodada e seu agendamento.
+
 Consulta de leitura ao projeto `toonlira-rm`: nenhuma VM com o nome
 `tl-translate-test-1103` apareceu no inventário. O workflow de prazo estava
 `ACTIVE`, com `VM_ID=1` provisório; o agendamento estava `ENABLED`, configurado

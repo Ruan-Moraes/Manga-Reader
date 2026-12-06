@@ -5,6 +5,12 @@ sem regra por obra, idioma ou palavra. Ligado por padrão: `GATEWAY_OCR_REREAD_M
 (`0` desliga; máximo 16). Pesquisa e opções avaliadas: discussão de 2026-11-14 (ferramentas de mangá,
 correção pós-OCR, votação entre variantes, super-resolução, LLM multimodal).
 
+Na v2, o gateway só executa a releitura quando obtém o raster em memória, a
+partir de PNG ou JPEG. Uma página pode fazer uma chamada extra para recuperar
+texto omitido quando há detecções e outra para reler regiões duvidosas.
+A [configuração do detector](../architecture/volatile-pipeline-port.md#decisões-e-limites)
+limita a recuperação por caixas de layout no launcher atual.
+
 ## Fluxo (`OcrRereadService`, depois do agrupamento)
 
 1. **Dúvida**: o Vision devolve confiança por palavra (`OcrParagraph.Word.confidence`). Uma fala é
@@ -44,9 +50,9 @@ O traço engrossado repetia os erros e saiu do conjunto.
 
 ## Limites conhecidos
 
-- Quando todas as variantes erram igual, não corrige ("THE CHOSEN 05..." — ambíguo até com contexto;
-  "the chosen 5" também é plausível). É onde uma camada de linguagem (LLM, opcional, ainda não
-  implementada; exige atualizar o disclosure) ajudaria.
+- Quando todas as variantes erram igual, a releitura conserva o original.
+  A [camada de linguagem](../architecture/language-layer.md#estado-da-v2) pode
+  revisar o contexto textual e ainda tem configuração pendente no fluxo v2.
 - Recorte de texto inclinado pode pegar rótulo vizinho ("mar Survey"); essas regiões costumam ser
   preservadas no render (texto sobre arte).
 - Léxico só para en/es/pt-BR (`src/main/resources/lexicon/`, FrequencyWords 50k, CC BY-SA 4.0 — ver

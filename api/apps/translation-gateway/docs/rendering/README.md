@@ -1,10 +1,18 @@
 # Renderização
 
-Contratos do renderer, codec, fontes, composição, worker, persistência, imagem nativa e validações de nuvem. Documentos datados são registros históricos.
+Contratos do renderer, codec, fontes, composição e provas operacionais. O
+[porte para a v2](../architecture/volatile-pipeline-port.md) descreve a
+renderização em memória. O [índice do gateway](../README.md) reúne as demais áreas.
 
-Índice do gateway: [`docs/README.md`](../README.md).
+## Composição e regressão
 
-## Documentos
+- [Inpainting](inpainting.md) — tratamento de falas sobre arte e a comunicação da v2 com a filha nativa.
+- [Regressão visual](visual-regression.md) — testes por região e portão do corpus.
+
+## Planos e evidências de implementação
+
+Os planos e medidas abaixo descrevem a versão indicada em cada documento.
+Vários cobrem a pipeline anterior com armazenamento e worker separado.
 
 - [rendering-archive.md](rendering-archive.md) — Admissão do renderer no JAR Boot — 2026-10-04
 - [rendering-call-deadline.md](rendering-call-deadline.md) — Prazo e posse da chamada de render — plano, 2026-10-04

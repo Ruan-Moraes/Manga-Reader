@@ -1,5 +1,8 @@
 # Plano de dados — etapa de tradução (MOB-FEAT-019)
 
+> Registro histórico do ciclo anterior ao processamento volátil. Preserva o plano V4 da etapa persistida de tradução no fluxo com armazenamento.
+> O [contrato vigente](../../../../../docs/volatile-processing-architecture.md) descreve a v2.
+
 ## Banco escolhido
 
 PostgreSQL mantém somente estado, referência privada e hash da etapa; o bucket

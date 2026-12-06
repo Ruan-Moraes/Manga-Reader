@@ -1,8 +1,9 @@
 # Layout automático experimental
 
-Extensão própria do gateway, fora do aceite atual da `MOB-FEAT-018`, que permanece
-`in-progress`. Não controla tradução, renderização ou estados públicos, nem altera
-texto, geometria ou ordem do manifesto OCR `1.0`. Nenhuma rota nova foi criada.
+O texto abaixo registra a extensão experimental da pipeline com armazenamento.
+O [porte para a v2](../architecture/volatile-pipeline-port.md) explica o
+agrupamento e as dicas de render em memória, com a limitação atual do perfil
+de inicialização. O replay local continua isolado no harness do worker.
 
 ## Configuração e modelo
 
@@ -115,7 +116,7 @@ contador ou cache: o hash existente cobre também a auditoria no storage privado
 
 ## Replay local
 
-Requer Docker, Java 23, dependências Maven instaladas e modelo adquirido com
+Requer Docker, Java 25, dependências Maven instaladas e modelo adquirido com
 aprovação. O executor usa Maven **offline** e PostgreSQL 17 temporário; não aceita
 banco externo. Harness exclusivo de testes, controller real por MockMvc com filtros,
 sem listener HTTP. Replay protobuf usa o mapper real sem criar ADC/GCS/Vision.

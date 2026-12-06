@@ -124,8 +124,8 @@ opcional no diretório de execução também é carregado como properties.
 
 ## Execução
 
-Pré-requisitos: Java 25, Maven 3.9.x, MongoDB e RabbitMQ. Para subir a
-infraestrutura pelo core, execute em outro terminal:
+Use Java 25, o Maven Wrapper em `api/`, MongoDB e RabbitMQ. Para subir a
+infraestrutura pelo Core, execute em outro terminal:
 
 ```bash
 cd api
@@ -149,7 +149,9 @@ docker compose -f docker-compose.prod.yml up -d rating-aggregator
 ### Testes
 
 ```bash
-./mvnw -pl apps/jobs/rating-aggregator -am test -Dtest=RecalculateTitleRatingUseCaseTest,TitleRatingReconciliationJobTest,AdminReconcileControllerTest  # unit (sem Docker)
+./mvnw -pl apps/jobs/rating-aggregator -am test \
+  -Dtest=RecalculateTitleRatingUseCaseTest,TitleRatingReconciliationJobTest,AdminReconcileControllerTest \
+  -Dsurefire.failIfNoSpecifiedTests=false
 ./mvnw -pl apps/jobs/rating-aggregator -am test                                                                                                         # + integração Mongo (Testcontainers, requer Docker)
 ```
 

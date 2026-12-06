@@ -1,5 +1,8 @@
 # Retenção original por snapshot — plano anterior ao código
 
+> Registro histórico do ciclo anterior ao processamento volátil. Preserva o desenho V8 e a prova do prazo do original no armazenamento anterior.
+> O [contrato vigente](../../../../../docs/volatile-processing-architecture.md) descreve a v2.
+
 Parcela de 020/TASK-006 e 017/TASK-017. Não muda a intenção aprovada de reter
 original até render/terminal, sempre limitado ao prazo publicado e a uma hora.
 Sem mídia real, credenciais, novas chamadas, deploy ou runtime mobile.

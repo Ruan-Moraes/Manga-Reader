@@ -1,5 +1,8 @@
 # Imagem nativa opt-in — 2026-10-10
 
+> Registro do contexto da imagem `Dockerfile.native` e dos testes do worker do ciclo anterior.
+> A v2 tem [execução](../../README.md#configuração-e-execução) e [provas próprias](../verification/README.md).
+
 Distribuição candidata local da MOB-FEAT-020, não deploy ou admissão operacional.
 `Dockerfile.native` entrega JAR, fontes/licenças já presentes nele e pacote
 libwebp readonly. Os defaults de ativação e Terraform não mudaram. O Dockerfile

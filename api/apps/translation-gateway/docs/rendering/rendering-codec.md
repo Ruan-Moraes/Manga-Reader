@@ -1,5 +1,8 @@
 # Codec da renderização — plano e preparação local
 
+> Registro do primeiro adapter por CLI. O caminho volátil usa a distribuição fixada do libwebp e uma JVM filha.
+> Consulte a [distribuição nativa](rendering-native-distribution.md) para empacotamento e o [README](../../README.md#configuração-e-execução) para execução.
+
 MOB-FEAT-020/TASK-002, incremento local de 2026-10-03. Não conclui fontes,
 renderer, integração ou aprovação visual. Nenhuma imagem sai do computador.
 

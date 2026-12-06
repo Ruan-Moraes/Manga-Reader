@@ -1,6 +1,7 @@
 # Diagnóstico independente de isolamento
 
-Ferramenta Java/JDK 23, sem dependências adicionais, separada do JAR Spring:
+Ferramenta Java compilada para o release 23, sem dependências adicionais e
+separada do JAR Spring:
 [`WorkerIsolationProbe.java`](../../scripts/isolation/WorkerIsolationProbe.java).
 Não inicia worker, banco, OCR/tradução/layout/rendering, ADC ou rede. Não carrega
 FFM/ONNX/libwebp, não altera limites, mounts ou preferência OOM e não envia arquivos.
@@ -8,13 +9,14 @@ Somente o relatório opcional explicitamente solicitado é gravado, em arquivo n
 
 ## Executar localmente
 
-Na pasta do módulo, preparar um diretório novo ignorado pelo Git:
+Com o JDK 25 do projeto, preparar um diretório novo ignorado pelo Git a partir
+da pasta do módulo:
 
 ```bash
 mkdir -p ../../../.local/worker-isolation
 probe_dir=$(mktemp -d "../../../.local/worker-isolation/probe.XXXXXX")
 probe_dir=$(cd "$probe_dir" && pwd)
-javac -d "$probe_dir" scripts/isolation/WorkerIsolationProbe.java
+javac --release 23 -d "$probe_dir" scripts/isolation/WorkerIsolationProbe.java
 java -cp "$probe_dir" WorkerIsolationProbe --scratch "$probe_dir" --output "$probe_dir/host.json"
 ```
 
@@ -57,7 +59,7 @@ substituto da imagem x86_64. Emulação x86_64 não é hardware nativo ou benchm
 
 ## Container local sem aquisição
 
-Para a prova Linux, usar **somente uma imagem JDK 23 já cacheada**, pinada por
+Para repetir o diagnóstico Linux, usar uma imagem Java 23 ou 25 já cacheada e pinada por
 ID/digest, com `--pull never`, `--network none`, rootfs read-only, usuário não root,
 cap-drop ALL, no-new-privileges, namespace cgroup privado, PIDs 64, memória/swap
 8 GiB/8 GiB, CPUs 2, bind readonly do diretório compilado em `/probe` e tmpfs
@@ -97,8 +99,9 @@ Próxima decisão exige diagnóstico no alvo e prova separada das operações
 nativas. Execução cloud, publicação de imagem, IAM ou custos precisam de
 aprovação específica. Este documento não fornece autorização ou comando de deploy.
 
-A sequência proposta, os custos de referência e as aprovações necessárias estão
-no [plano da prova cloud](worker-isolation-cloud-plan.md), ainda não executado.
+O [plano da prova cloud](worker-isolation-cloud-plan.md) registra a sequência
+proposta. O [diagnóstico realizado](../ocr-evaluation/diagnostic-cloud-result-2026-10-12.md)
+registra observações incompatíveis com a admissão operacional na configuração testada.
 
 ## Imagem local exclusiva do diagnóstico
 
@@ -124,8 +127,8 @@ Destino existente, hash inválido ou alvo inesperado falham sem sobrescrita.
 Falha depois da reserva deixa `isolation-image-incomplete`: preservar para
 inspeção e usar diretório novo, sem recriação/limpeza automática.
 
-Runtime Temurin 25 LTS x86_64 fixado no Dockerfile; compilação continua `--release 23`
-e o Java do projeto/worker não muda. Confirmar primeiro
+O Dockerfile fixa o runtime Temurin 25 LTS x86_64. O preparador mantém `--release 23`
+para as classes do probe. Confirmar primeiro
 que está cacheada; se `image inspect` falhar, parar — build sem `--pull` ainda
 pode buscar base ausente. Nenhum download está autorizado por estes comandos.
 

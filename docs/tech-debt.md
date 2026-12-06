@@ -14,9 +14,9 @@ fica no git); aqui só permanecem dívidas abertas, adiadas ou com resíduo.
 | Área | Itens com ação ou acompanhamento pendente |
 |---|---|
 | Qualidade | DT-02 (testes de componente/E2E), DT-79 (integridade das verificações de tradução e mobile) |
-| Produção e infraestrutura | DT-03 (CI/CD), DT-09 (conteúdo legal), DT-21 (validação da migração em staging), DT-59 (notas operacionais de refresh token) e DT-73 (lock distribuído do trending) |
+| Produção e infraestrutura | DT-03 (CI/CD), DT-09 (conteúdo legal), DT-21 (validação da migração em staging), DT-59 (notas operacionais de refresh token) |
 | Produto e governança | DT-44 (funcionalidades adiadas, inclusive armazenamento/upload de mídia), DT-48 (resíduos do perfil) e DT-74 (default de analytics comportamental) |
-| Arquitetura e persistência | DT-50 (resíduos da unificação de comentários), DT-52 (escrita cross-DB não atômica), DT-67 (sessões analytics multiaba/offline), DT-69 (outbox de eventos) e DT-70 (invalidação imediata de access tokens) |
+| Arquitetura e persistência | DT-50 (resíduos da unificação de comentários), DT-52 (escrita cross-DB não atômica), DT-67 (sessões analytics multiaba/offline), DT-69 (outbox de eventos) |
 | Performance e escala | DT-71 (exportação de dados sem streaming) e DT-72 (filtro adulto da biblioteca em memória) |
 | Interface | DT-58 (tokens e portais de elementos flutuantes) |
 | Pipeline de tradução | DT-76 (renderização híbrida), DT-77 (cotas e preço) e DT-78 (qualidade visual) |
@@ -30,27 +30,24 @@ fica no git); aqui só permanecem dívidas abertas, adiadas ou com resíduo.
 
 ## Registro detalhado por item
 
-### DT-02 (parcial): Sem testes de componente / E2E
+### DT-02 (parcial): Cobertura de componente e E2E
 
-**Estado**: A parte "8 testes falhando" está **resolvida/stale** — a suíte atual
-roda **817 testes em 120 arquivos, 0 falhas** (`npx vitest run`). Os 8 falhando
-descritos em 2026-03 não existem mais.
-
-**Fix 2026-05-30**: 4 testes falhavam por **chaves i18n ausentes** (componente chamava
-`t(...)` sem chave nos 3 locales): `filters.metaSuffix` (manga), `page.worksCount` (library),
-`passwordStrength.{weak,medium,strong,great}` (auth). Chaves adicionadas em pt-BR/en-US/es-ES → suíte verde.
-
-**Adiado (não-prod)**: ainda **não há testes de componente nem E2E**
-(CommentsSection, Library, UserProfile, SearchResults sem cobertura; sem
-Playwright). Não-bloqueante enquanto não vai a produção.
+O histórico de correções de chaves de UI está no Git. O workspace web usa
+Vitest e já possui testes de componentes, por exemplo
+[MangaCard](../web/apps/toonlira/src/entities/manga/ui/__tests__/MangaCard.test.tsx)
+e [RelatedWorkCard](../web/apps/toonlira/src/entities/manga/ui/__tests__/RelatedWorkCard.test.tsx).
+Falta estabelecer a cobertura esperada dos fluxos críticos em navegador,
+incluindo autenticação, comunidade e biblioteca. Antes de ampliar a suíte,
+confira a cobertura atual por fluxo e o [guia de testes](testing.md).
 
 ---
 
-### DT-03: Sem pipeline CI/CD — **Adiado (não-prod)**
+### DT-03: Pipeline de entrega — **Adiado (não-prod)**
 
-Nenhum workflow de CI/CD. **Decisão 2026-05-16**: não implementar pipelines
-enquanto o projeto não for a produção. Quando for: GitHub Actions
-lint → test → build (ver `deployment-plan.md`).
+Os workflows de PR executam [verificação documental](../.github/workflows/documentation.yml)
+e [builds e testes do monorepo](../.github/workflows/verification.yml).
+O pipeline de entrega ainda precisa de publicação, credenciais,
+observabilidade e rollback conforme o [plano de implantação](deployment-plan.md).
 
 ---
 
@@ -202,7 +199,7 @@ e leitura real em `useProfileData`. TODO no código para futuramente *sugerir*
 automaticamente a partir das obras mais lidas/avaliadas (mini-algoritmo) e mesclar com a
 seleção manual.
 
-**Ainda simulado** (mock em `src/mock/userProfile.ts`, marcado com `// TODO(tech-debt)`):
+**Estado histórico anterior às entregas de follow e feed:**
 
 - **Seguidores/seguindo** — não existe domínio social (follow/unfollow, contagens, listas).
 - **Grupos seguidos** — `GroupController` não expõe "grupos seguidos por um usuário"
@@ -214,9 +211,9 @@ seleção manual.
 
 **Impacto**: parte do perfil mistura dado real + fake. Não bloqueante.
 
-**Recomendação**: criar os domínios/endpoints restantes (grafo social, grupos seguidos por
-usuário, activity feed, username) quando a feature de rede social entrar no roadmap — cada
-um é um épico próprio (passar pela skill `database-design`).
+**Acompanhamento vigente:** conferir grupos seguidos e os campos de identidade
+no estado atual do [perfil web](../web/apps/toonlira/src/pages/profile/ui/UserProfile.tsx).
+O feed e o grafo de seguidores já constam nas entregas descritas neste item.
 
 ### DT-50: Persistência de comentários (resenha, obra, fórum) não padronizada — **Em aberto (Média)**
 
@@ -417,22 +414,14 @@ mesma transação; o relay recupera eventos pendentes após restart sem duplicar
 
 ### DT-70: Access tokens emitidos não têm revogação imediata
 
-**Contexto comprovado (auditoria de 2026-07-19).** Login e refresh já bloqueiam contas
-banidas/desativadas, e reset/exclusão revogam todas as sessões de refresh. Entretanto,
-`JwtAuthenticationFilter` valida somente assinatura e claims do access token. Um token
-emitido antes de banimento, desativação ou troca de senha permanece aceito até expirar
-(atualmente, janela máxima de 15 minutos).
+**Resolvido em 2026-12-06.** A geração de acesso faz parte do JWT e é comparada
+com `users.access_token_generation` pelo filtro. Banimento, desativação,
+redefinição de senha e mudança de papel trocam a geração na transação da ação.
+A consulta é feita pela chave primária em cada instância.
 
-**Tratamento futuro.** Escolher entre `tokenVersion` persistido no usuário e incluído
-no JWT, denylist Redis com TTL até a expiração, ou access tokens ainda mais curtos. A
-primeira opção exige migration e leitura/cache coerente; a segunda exige política de
-degradação quando Redis estiver indisponível. Documentar a semântica esperada por ação
-administrativa e testar banimento, reset, exclusão e indisponibilidade do cache.
-
-**Critério de aceite:** após uma ação revogadora confirmada, qualquer access token
-anterior recebe 401 em todas as instâncias dentro do SLA definido.
-
-**Prioridade:** Alta antes de produção. **Complexidade:** M. **Risco:** Alto.
+A migração V52 inicializa contas existentes. Access tokens emitidos antes da
+mudança precisam ser renovados. Sessões de refresh seguem as regras anteriores,
+inclusive revogação de todas as sessões em reset ou exclusão.
 
 ---
 
@@ -477,21 +466,10 @@ tamanho da página, mantém `totalElements` correto e não introduz N+1.
 
 ### DT-73: Exclusão mútua do trending vale apenas dentro de uma JVM
 
-**Contexto comprovado (auditoria de 2026-07-19).**
-`RecalculateTrendingUseCase.execute` é sincronizado e impede sobreposição entre o
-gatilho agendado e o manual na mesma instância. Em deployment com duas ou mais
-réplicas, cada JVM possui seu próprio monitor e duas reconstruções ainda podem
-intercalar a substituição do ranking diário.
-
-**Tratamento futuro.** Usar advisory lock PostgreSQL, ShedLock ou lease equivalente
-com timeout e owner identificável. O lock deve cobrir a reconstrução/substituição
-completa, liberar após crash e produzir métrica para execução ignorada ou expirada.
-
-**Critério de aceite:** teste com duas instâncias concorrentes comprova um único
-escritor por data e recuperação após expiração do lease.
-
-**Prioridade:** Média quando houver mais de uma réplica. **Complexidade:** S/M.
-**Risco:** Médio.
+**Resolvido em 2026-12-06.** O serviço usa advisory lock transacional no
+PostgreSQL durante a leitura de sinais e substituição do snapshot no MongoDB.
+O gatilho agendado e o manual compartilham o mesmo caminho. O teste com
+PostgreSQL real verifica a exclusão entre conexões e a liberação após rollback.
 
 ---
 
@@ -599,14 +577,20 @@ Fonte: auditoria visual das 12 páginas pt-BR (relatório anexado na conversa de
 
 ### DT-79: Evidências e gates de verificação da tradução e do mobile
 
-**Estado:** aberto para o mobile. O gate SDD detectou reviews com referências
-que precisam ser reconciliadas com a árvore integrada. Cada referência deve
-apontar para a implementação e a evidência efetivamente revisadas.
+**Estado:** os 18 checksums divergentes foram arquivados nos reviews e o gate
+SDD passou com a [revalidação automatizada da revisão integrada](../mobile/docs/active/mobile-automation-2026-12-06.md).
+As verificações manuais abertas continuam registradas nas specs correspondentes.
 
 **Gateway:** o teste verifica que o Flyway não deixa migrações pendentes, que
 os recibos não ganham colunas de conteúdo e que a V15 remove a tabela de termos.
 Os testes de concorrência usam uma espera curta pela vaga. O prazo de
 produção continua coberto pelo comportamento do supervisor.
 
-**Critério de aceite restante:** recuperar ou repetir as evidências das specs
-indicadas pelo gate mobile e registrar a referência verificável de cada revisão.
+**Critério de aceite restante:** executar as verificações físicas e resolver as
+divergências de contrato registradas nos drift audits.
+
+A auditoria também encontrou divergências de contrato com evidência própria:
+
+- [MOB-FEAT-037](../mobile/docs/specs/features/MOB-FEAT-037-switch-row-content-layout/drift-audit.md). Confirmações: a área interativa atual difere do AC-003 original.
+- [MOB-FEAT-045](../mobile/docs/specs/features/MOB-FEAT-045-validation-gallery-redesign/drift-audit.md). Validação de mídia: a tela atual mostra só os problemas e permite remover itens inválidos.
+- [MOB-FEAT-020](../mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/drift-audit.md). Renderização: preservar a distinção entre tarefas históricas e provas físicas pendentes.

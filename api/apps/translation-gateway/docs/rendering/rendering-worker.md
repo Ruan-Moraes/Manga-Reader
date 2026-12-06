@@ -1,5 +1,8 @@
 # Worker do renderer — plano anterior ao código
 
+> Plano histórico da renderização em worker separado, com ACK e armazenamento privado.
+> O [porte para a v2](../architecture/volatile-pipeline-port.md) descreve o processamento em memória por requisição.
+
 Parcela de TASK-005/006 da MOB-FEAT-020. Execução local/offline; nenhum
 provider, credencial, recurso cloud ou upload público será ativado.
 

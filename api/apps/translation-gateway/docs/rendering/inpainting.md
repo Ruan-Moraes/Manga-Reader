@@ -1,5 +1,15 @@
 # Inpainting de falas sobre arte (LaMa, CPU)
 
+Na v2, o modelo roda no processo pai. A filha nativa seleciona as janelas na
+primeira passagem e devolve pedidos pelo pipe privado. Quando há pedidos, o
+pai roda o LaMa e envia as janelas e os patches pela mesma interface para uma
+segunda passagem. O transporte [`VolatileRenderProtocol`](../../src/main/java/com/toonlira/translationgateway/infrastructure/rendering/VolatileRenderProtocol.java)
+mantém essas trocas em memória. A configuração usa `GATEWAY_RENDERING_INPAINTING_MODEL_PATH`
+e `GATEWAY_RENDERING_INPAINTING_THREADS`. O [porte para a v2](../architecture/volatile-pipeline-port.md)
+registra os limites do runtime.
+
+## Implementação inicial com armazenamento
+
 Texto de **fala ou legenda** desenhado sobre a arte (fora de balão: "Thank you for finally calling it
 Ubuntu!", "Now Akane... Fine then!!") era preservado em inglês. Agora, no modo de render `local`, a arte sob
 ele é reconstruída e a tradução é escrita por cima (preto com contorno branco). **SFX continuam com o
@@ -42,7 +52,7 @@ Uma página tem tipicamente 0–3 falas sobre arte.
 4. Texto composto na caixa inscrita do polígono, recortado à caixa reconstruída, com contorno.
 5. Falha do modelo → região preservada (como sem inpainting).
 
-## Modos isolado/nativo: LaMa no pai, dois passes do filho (2026-11-15)
+## Protocolo por arquivos do ciclo anterior (2026-11-15)
 
 O render isolado roda num processo filho sem acesso nativo e com memória limitada (decisão de
 segurança): só ele decodifica a página. Por isso o LaMa (ONNX, nativo) **não** vai para o filho:

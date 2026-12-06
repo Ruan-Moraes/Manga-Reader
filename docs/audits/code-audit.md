@@ -1,4 +1,4 @@
-# Auditoria técnica das alterações correntes
+# Auditoria técnica das alterações de 01/08/2026
 
 Data: 1 de agosto de 2026  
 Escopo: índice e working tree comparados com `HEAD`  
@@ -8,7 +8,7 @@ Natureza: auditoria seguida de remediação dos achados
 
 Os 23 achados descritos abaixo foram tratados. Os textos das seções individuais foram
 preservados como registro do estado encontrado durante a auditoria; esta seção representa
-o estado atual após as correções.
+o estado observado após as correções de agosto de 2026.
 
 | Achados | Estado após remediação |
 | --- | --- |

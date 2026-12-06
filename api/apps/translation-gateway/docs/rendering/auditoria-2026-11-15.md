@@ -1,5 +1,8 @@
 # Auditoria — qualidade visual e pipeline do translation-gateway (2026-11-14 → 2026-11-15)
 
+> Roteiro datado do ciclo com armazenamento. As versões das migrations, do JDK e dos scripts descrevem aquela rodada.
+> Para a v2, veja o [porte da pipeline](../architecture/volatile-pipeline-port.md) e a [regressão atual](visual-regression.md).
+
 Roteiro para auditar tudo o que foi feito na branch `fix/gateway-local-profile` desde o pipeline local real
 (`ff247c2c`) até `3454ef26`, mais o que ainda não foi commitado. Cada item diz **o que mudou**, **onde**, **como foi
 verificado** e **o que conferir na auditoria**. Marque `[x]` ao auditar.

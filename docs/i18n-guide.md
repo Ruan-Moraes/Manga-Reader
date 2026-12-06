@@ -78,41 +78,20 @@ public Foo execute(Map<String, String> name, ...) {
 
 ### 5. Repository
 
-**Não use derived queries** sobre campos JSONB / subdoc. Spring Data não consegue gerar queries para `LocalizedString`.
+Para consultas sobre traduções, defina no adapter qual locale ou cadeia de
+fallback será pesquisado. Aplique filtros, contagem e paginação no banco.
+Veja a busca de obras no [guia de arquitetura](architecture.md#busca-global-do-catálogo)
+e o [checklist ORM](orm-persistence.md). O
+[adapter de tags](../api/apps/core/src/main/java/com/toonlira/infrastructure/persistence/postgres/adapter/TagRepositoryAdapter.java)
+ainda usa um caminho em memória. Trate esse trecho como comportamento existente
+do cadastro de tags, com análise de volume antes de qualquer reutilização.
 
-PostgreSQL — adapter faz **filtro/sort/pagination em memória**:
-```java
-public Page<Foo> searchByName(String query, Pageable pageable) {
-    var lower = query.toLowerCase();
-    var matches = repo.findAll().stream()
-        .filter(f -> f.getName().values().values().stream()
-            .anyMatch(v -> v.toLowerCase().contains(lower)))
-        .toList();
-    int from = (int) Math.min(pageable.getOffset(), matches.size());
-    int to = Math.min(from + pageable.getPageSize(), matches.size());
-    return new PageImpl<>(matches.subList(from, to), pageable, matches.size());
-}
-```
+### 6. Ordenação padrão da listagem
 
-MongoDB — `mongoTemplate` regex sobre subcampos:
-```java
-private static Query buildNameSearchQuery(String query) {
-    var regex = java.util.regex.Pattern.quote(query);
-    var crit = new Criteria().orOperator(
-        Criteria.where("name.pt-BR").regex(regex, "i"),
-        Criteria.where("name.en-US").regex(regex, "i"),
-        Criteria.where("name.es-ES").regex(regex, "i")
-    );
-    return new Query(crit);
-}
-```
-
-### 6. Sort default no controller
-
-JSONB / Mongo subdoc **não pode ser ORDER BY**. Default sort no controller deve ser `id` ou outra coluna escalar:
-```java
-@RequestParam(defaultValue = "id") String sort,
-```
+Use `@PageParams` com uma ordenação que o adapter suporta e um
+critério estável de desempate. Se o requisito for ordenar por texto
+localizado, escolha a projeção ou expressão da consulta e valide o índice.
+A [regra de paginação](architecture.md#key-patterns) descreve os parâmetros.
 
 ### 7. Frontend types
 

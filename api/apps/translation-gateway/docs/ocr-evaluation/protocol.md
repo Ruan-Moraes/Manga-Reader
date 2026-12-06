@@ -27,9 +27,9 @@ privada da resposta protobuf anterior ao mapper no executor. Somente validação
 offline neste incremento; não demonstra autenticação Java ou qualidade real.
 
 Os documentos versionados preparam a avaliação exploratória do adapter Vision.
-Imagens e rodadas do piloto ficam no diretório local ignorado, sem resultados reais
-neste incremento. Sua disponibilidade não demonstra
-precisão nem autoriza processamento remoto. A feature permanece `in-progress`.
+Imagens e rodadas do piloto ficam no diretório local ignorado pelo Git. O
+[registry mobile](../../../../../mobile/docs/specs/registry.md) acompanha a
+verificação da feature. O benchmark segue o catálogo independente abaixo.
 
 ## Artefatos e estados
 
@@ -148,7 +148,12 @@ remover as cópias restritas de forma controlada e registrar somente a ocorrênc
 - A página sem texto recebe zero regiões, confirmação humana independente explícita e origem
   selecionada `ja` apenas para exercitar o contrato, sem afirmar idioma da arte.
 
-## Execução futura, mediante autorização separada
+## Desenho de execução do benchmark no ciclo anterior
+
+Esse desenho previa o worker com armazenamento. A [arquitetura volátil](../../../../../docs/volatile-processing-architecture.md)
+substituiu o transporte de produção. O benchmark mantém seus critérios de
+amostragem e revisão, e sua execução na v2 exige validar a captura e o
+procedimento no transporte atual.
 
 Pré-requisitos: amostra em `referência-revisada`, aprovação explícita para custos
 e processamento, ambiente privado validado, ADC/IAM, endpoint regional `us`,

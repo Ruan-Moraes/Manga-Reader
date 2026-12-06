@@ -1,5 +1,9 @@
 # Toonlira — APK para teste Android em 10/11/2026
 
+> Evidência de uma rodada datada. Os hashes e a origem caracterizam os APKs
+> daquele teste. O [registry mobile](../../../../../mobile/docs/specs/registry.md)
+> acompanha as verificações atuais.
+
 O arquivo `artifacts/toonlira-android-055-test.apk` é uma versão de teste
 assinada com certificado de debug, não uma distribuição de produção. Seu
 SHA-256 é `84329c87c376c9e739a3f20c2dbcf4c5362087f07cbfb8b23753dbecdd558a3c`.

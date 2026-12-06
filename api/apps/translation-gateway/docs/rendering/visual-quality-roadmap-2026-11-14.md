@@ -1,5 +1,9 @@
 # Qualidade visual da tradução — estado e pendências (2026-11-14)
 
+> Registro da auditoria de novembro na pipeline com armazenamento. A v2 usa
+> o [contrato atual do renderer](rendering-contracts.md), com alterações
+> acompanhadas pela [regressão visual](visual-regression.md) e pela DT-78.
+
 Origem: auditoria visual das 12 páginas de *Ubunchu!* ep. 01 (pt-BR), que reprovou o lote
 (balões vazios, resíduos, remendos sobre a arte, fontes gigantes, SFX/UI traduzidos como fala,
 sem gate de qualidade). Registro no débito técnico: DT-78 em [`docs/tech-debt.md`](../../../../../docs/tech-debt.md).

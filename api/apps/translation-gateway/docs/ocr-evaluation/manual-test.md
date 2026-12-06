@@ -1,5 +1,8 @@
 # Teste manual reproduzível do worker
 
+Este guia usa um harness de testes do worker com armazenamento. Para testar as
+rotas e os provedores da v2, consulte a [execução do gateway](../../README.md#configuração-e-execução).
+
 O executor usa uma imagem do [pacote local](local-samples.md), PostgreSQL 17
 temporário e o controller real do perfil `worker` por MockMvc, com filtros de
 segurança ativos. Não abre servidor HTTP, não depende da Core e não usa o banco
@@ -7,7 +10,7 @@ configurado no ambiente. Nenhum novo endpoint, migration ou modo de produção.
 
 ## Primeira rodada — sem Google Cloud
 
-Requisitos: Node 22, Java 23, Maven Wrapper com dependências disponíveis e Docker
+Requisitos: Node 22, Java 25, Maven Wrapper com dependências disponíveis e Docker
 local funcionando. Em modo offline o executor usa Maven `-o`: dependências precisam
 estar disponíveis, sem instalação implícita. Testcontainers ainda precisa da imagem
 PostgreSQL 17 disponível localmente e pode tentar obter imagens técnicas ausentes;

@@ -1,6 +1,10 @@
 # Plano de dados para obras e capítulos locais — 2026-11-04
 
-Estado: proposta para MOB-FEAT-055 em draft; não é autorização de migration.
+> Proposta histórica, escrita durante o draft da MOB-FEAT-055. Para requisitos
+> e status, consulte a [Target Spec](../../mobile/docs/specs/features/MOB-FEAT-055-works-chapters-batch-reader/spec.md)
+> e o [registry](../../mobile/docs/specs/registry.md). O refinamento no fim
+> deste registro descreve o vínculo aditivo; a migration vigente está no
+> [repositório SQLite de obras](../../mobile/src/entities/local-work/api/localWorkRepository.ts).
 
 ## Levantamento
 

@@ -51,3 +51,45 @@ permanente em README.
   propriedades, classes e comandos permanecem como definidos no código.
 - Marcar explicitamente planos, mocks, protótipos e fotografias históricas para
   que não sejam confundidos com comportamento implementado.
+
+## Ciclo de vida dos documentos
+
+- Crie uma página quando houver responsabilidade, decisão ou orientação
+  reutilizável sem fonte oficial. Escolha um nome em minúsculas com hífens
+  e preserve convenções contratuais como README, AGENTS, IDs SDD e ADRs.
+- Atualize o documento dono da regra junto com o comportamento. Use
+  referências nos resumos e indique a fonte que pode ser conferida, como
+  um teste, migration, manifesto ou configuração.
+- Ao consolidar, confira as diferenças e leve requisitos, exceções e decisões
+  ao destino antes de ajustar links. Ao mover, confira referências recebidas
+  e emitidas, âncoras e consumidores em configurações, scripts e skills.
+- Arquive evidências datadas cuja proveniência ainda tenha valor. Identifique
+  a revisão, o que o ambiente provou e o documento vigente. Propostas
+  precisam indicar estado e referência atual quando houver sucessora.
+- Antes de excluir, demonstre que o conhecimento relevante foi preservado
+  e confira consumidores contratuais. Para mobile, aplique as regras de
+  [governança SDD](../mobile/AGENTS.md) e a
+  [decisão de arquivamento](../mobile/docs/decisions/MOB-DEC-006-mobile-documentation-taxonomy.md).
+- As duas árvores de skills na raiz são pontos de entrada dos agentes.
+  Aplique as alterações normativas correspondentes nas duas cópias.
+
+## Verificação
+
+O [workflow de documentação](../.github/workflows/documentation.yml) verifica
+destinos locais e âncoras de links Markdown inline em pull requests, inclusive
+links de arquivos que não mudaram no PR. O workflow roda os testes do verificador.
+O mobile mantém seu gate SDD adicional.
+
+Na raiz do repositório, com Node.js 24:
+
+    node --test scripts/docs/check-links.test.mjs
+    node scripts/docs/check-links.mjs
+
+Em revisões de lote, examine também cópias exatas ou aproximadas, referências
+em prosa e documentos sem caminho de chegada conhecido. Compare instruções
+operacionais com o comando real, manifests e configurações. Trate exemplos,
+caminhos externos à cópia e evidências datadas conforme seu contexto.
+
+Links externos exigem verificação pontual. Registre data, resposta e fontes.
+Resposta que exige credencial, limite do servidor e erro temporário ficam
+inconclusivos. Preserve o destino histórico quando ele identificar a evidência.

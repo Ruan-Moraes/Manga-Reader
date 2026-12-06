@@ -1,5 +1,8 @@
 # Execução local Boot 4 — 2026-10-10
 
+> Evidência da migração isolada de outubro. O [README da API](../../../../README.md)
+> registra o JDK e os parents do reactor usados hoje.
+
 Parcela em andamento do [plano autorizado](boot4-migration-plan.md), somente no
 gateway. Sem ADC, providers reais, imagens de usuário, deploy ou alterações cloud.
 O usuário autorizou executar o plano e seus downloads/testes locais; instalações

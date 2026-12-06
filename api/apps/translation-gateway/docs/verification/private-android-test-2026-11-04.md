@@ -1,5 +1,9 @@
 # Teste Android com gateway temporário — 2026-11-04
 
+> Registro da implantação e dos testes de novembro de 2026. O prazo de
+> retirada abaixo é o agendamento registrado naquela rodada. A ausência
+> dos recursos precisa ser confirmada no inventário após a execução.
+
 Este ambiente serve ao teste manual de tradução do aplicativo **Toonlira**.
 O projeto de infraestrutura é o GCP `toonlira-rm`; os sites Firebase
 `toonlira-rm.web.app` e `toonlira-rm-landing.web.app` são independentes e não

@@ -5,19 +5,19 @@
 > **antes** de escrever entidade/migration/repository. Modelagem é decisão de design, não
 > ajuste tardio. As regras abaixo são o contrato; a skill é o protocolo de aplicação.
 
-### Escolha do banco (dual-DB)
+## Escolha do banco (dual-DB)
 
 | Vai para | Quando |
 |----------|--------|
-| **PostgreSQL** (JPA + Flyway) | dados relacionais com integridade transacional: users, groups, events, forum, library, stores, subscriptions, payments, tags, domain_labels |
-| **MongoDB** (Spring Data + Mongock) | catálogo e UGC de alto volume / schema flexível: titles, chapters, comments, ratings, news |
+| **PostgreSQL** (JPA + Flyway) | dados relacionais com integridade transacional: users, groups, events, library, stores, subscriptions, payments, tags, domain_labels |
+| **MongoDB** (Spring Data + Mongock) | catálogo e UGC de alto volume / schema flexível: titles, chapters, comments, reviews, forum, news |
 
 - **Referência cross-DB**: do Postgres para o Mongo usa-se `title_id varchar` (ObjectId string).
   **Não existe FK Postgres↔Mongo.** Atributos da obra copiados no Postgres (`name`, `cover`) são
   **read-snapshots deliberados** — evitam join cross-DB; aceitar o trade-off de consistência
   eventual (reconciliar por job, nunca criar tabela `titles` no Postgres).
 
-### Normalização — BCNF é o alvo
+## Normalização — BCNF é o alvo
 
 - Modelar em **BCNF por padrão**: todo determinante de uma dependência funcional deve ser chave
   candidata. Se `X → Y` e `X` não é chave candidata da tabela, **extrair `X` para tabela própria + FK**.
@@ -27,11 +27,11 @@
   desejada (ex.: organizador de evento). É **contra** quando cada referência é um snapshot
   independente (ex.: item de biblioteca do usuário).
 
-### jsonb vs tabela — regra de decisão
+## jsonb vs tabela — regra de decisão
 
 - **jsonb aceitável**: dado **opaco/de exibição**, nunca usado em `WHERE`/`JOIN`/`GROUP BY` no
   Postgres. Ex.: i18n `name`/`description` (`LocalizedString`), `content_locales`, arrays de
-  exibição (`events.gallery`, `groups.focus_tags`, `forum_topics.tags`).
+  exibição (`events.gallery`, `groups.focus_tags`).
 - **Normalizar para tabela** assim que o campo precisar ser **filtrado, agregado ou ter FK** no
   Postgres. (Filtro de gênero hoje é no Mongo via `$all`, por isso as arrays de gênero do Postgres
   seguem jsonb — reabrir se surgir filtro relacional.)
@@ -41,10 +41,10 @@
 > livres. Sem FK cross-DB: a integridade é garantida na **escrita** (`GenreValidator` valida
 > os slugs contra o vocabulário `tags`) e o label é **resolvido por locale na leitura**
 > (`GenreVocabulary` → `TitleMapper`). Nota/contagem/ranking do título vivem só no agregado
-> `title_rating_aggregate` (serviço `rating-aggregator`) — o `Title` não tem mais
+> `reviews_aggregate` (serviço `rating-aggregator`) — o `Title` não tem mais
 > `ratingAverage`/`ratingCount`/`rankingScore`.
 
-### Tipos e constraints (não negociável)
+## Tipos e constraints (não negociável)
 
 - **Dinheiro**: inteiro de centavos (`bigint`/`long priceInCents`) + `currency` ISO 4217. **Nunca**
   `varchar` nem ponto flutuante. Formatação localizada fica no frontend.
@@ -56,7 +56,7 @@
   - `SET NULL` → referência opcional (ex.: `redeemed_by_user_id`, `organizer_ref`).
 - **`NOT NULL` + default** sempre que o domínio exigir; booleano nunca como string.
 
-### Índices — decididos na migration
+## Índices — decididos na migration
 
 - Indexar **toda coluna de FK** (Postgres não cria índice de FK automaticamente) e toda coluna usada
   em `WHERE`/`JOIN`/`ORDER BY` frequente. Índice parcial para flags de baixa cardinalidade
@@ -64,15 +64,16 @@
 - **Não criar índice redundante**: um índice em coluna que é **prefixo mais à esquerda** de um índice
   composto/UNIQUE existente é desperdício. Não duplicar índices com nomes diferentes.
 
-### Contadores desnormalizados
+## Contadores desnormalizados
 
-- Permitidos como cache **quando há tabela-fonte** para reconciliar (`reply_count`←`forum_replies`,
-  `total_titles`←`group_works`, `participants`←`event_participants`).
-- Mantidos por incremento no use case **e** corrigidos por `CounterReconciliationJob` (`@Scheduled`,
-  bulk update idempotente `SET = (SELECT COUNT…)`). **Não usar trigger** (risco de double-count com o
+- Permitidos como cache **quando há fonte reconstruível** para reconciliar
+  (`total_titles` a partir de `group_works`, `participants` a partir de
+  `event_participants` e contagem de respostas a partir dos comentários do MongoDB).
+- Mantidos pelos casos de uso e reconciliados pelo
+  [orphan-cleaner](../api/apps/jobs/orphan-cleaner/README.md) a partir dos dados canônicos. **Não usar trigger** (risco de double-count com o
   incremento da app). Contadores **sem** tabela-fonte (likes/views/popularity) ficam só por incremento.
 
-### Migrations (Flyway)
+## Migrations (Flyway)
 
 - Toda mudança de schema = migration `V<n>__descricao.sql` versionada, **forward-only**, com comentário
   explicando a intenção e a query/regra que a justifica.

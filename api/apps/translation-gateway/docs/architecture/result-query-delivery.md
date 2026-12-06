@@ -1,5 +1,8 @@
 # Entrega privada nas consultas — plano anterior ao código
 
+> Registro histórico do ciclo anterior ao processamento volátil. Preserva o contrato de entrega por URLs assinadas planejado para a v1.
+> O [contrato vigente](../../../../../docs/volatile-processing-architecture.md) descreve a v2.
+
 Parcela da 020/TASK-006/AC-005. Não abre a 021, não baixa arquivos no mobile,
 não usa credenciais e não modifica defaults, task interna ou manifesto OCR.
 

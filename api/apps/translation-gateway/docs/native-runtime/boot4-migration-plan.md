@@ -1,5 +1,9 @@
 # Plano de migração isolada do gateway para Boot 4
 
+> Plano histórico. A [execução de outubro](boot4-execution-2026-10-10.md)
+> preserva as validações daquele ciclo. Para os pré-requisitos atuais, veja o
+> [README da API](../../../../README.md).
+
 **Execução autorizada pelo usuário em 2026-10-10.** Preparada nessa data a
 partir do código atual e da [triagem](../security/security-triage-2026-10-10.md).
 A autorização abrange a migração isolada e seus downloads/testes locais.

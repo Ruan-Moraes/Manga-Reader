@@ -24,11 +24,15 @@ Nas páginas reais a "tinta que sobra" inclui bordas de balão e arte dentro da 
 valores são uma **linha de base** ("não piorar"): fonte ≥ 85% da gravada, tinta ≤ gravada × 1,1 + 20 px, pixels
 fora ≤ gravado + 50.
 
-### Capturar uma página nova
+### Captura histórica de páginas avulsas
+
+As duas ferramentas em `.local/bench/` pertencem à bancada original e não são
+distribuídas no repositório. A captura versionada é a do corpus, abaixo.
+
 1. Processar a página no gateway local (`.local/bench/submit_pages.py`) para obter o manifesto de render.
 2. `java -cp <classes>:<deps> .local/bench/CaptureFixture.java <detector.onnx> <amostras> <imagem relativa> <manifest.json> src/test/resources/visual-regression/<nome>.json`
    (balões e classes vêm do detector, com a mesma regra do `LayoutInterpreter`).
-3. Gravar as expectativas: `UPDATE_VISUAL_FIXTURES=1 ./mvnw -pl apps/translation-gateway -am test -Dtest=RealPageRegressionTest`.
+3. Gravar as expectativas a partir de `api/`: `UPDATE_VISUAL_FIXTURES=1 ./mvnw -pl apps/translation-gateway test -Dtest=RealPageRegressionTest`.
 
 ### Mudança intencional de comportamento
 Rodar com `UPDATE_VISUAL_FIXTURES=1`, **revisar o diff dos JSON** (quais falas mudaram de fonte/overflow/tinta) e
@@ -36,8 +40,9 @@ commitar junto com a mudança — o diff é o registro do que a regra nova alter
 
 ## Portão de regressão do corpus
 
-O corpus de validação (`web/apps/gateway-tester/corpus/`, versionado: 8 capítulos em en/ja/ko/zh/es, livres de
-direitos) é a base de "nenhuma regressão" para mudanças em OCR, agrupamento e render:
+O [corpus de validação](../../../../../web/apps/gateway-tester/corpus/README.md)
+é a base de regressão para mudanças em OCR, agrupamento e render. O manifesto
+do corpus registra a procedência e as condições de cada obra.
 
 - `src/test/resources/corpus-replay/<capítulo>/<página>.vision.pb` — resposta do Cloud Vision, capturada **uma vez**;
 - `<página>.detections.json` — saída do detector de balões (ou `{"failed": ...}` quando o detector falhou, como o

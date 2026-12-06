@@ -2,6 +2,10 @@
 
 | Arquivo | Função |
 | --- | --- |
-| `gateway-runtime.test.mjs` | Verifica no `pom.xml` as versões de Java/Spring Boot do gateway e que o restante do reactor (core, jobs, testing-support) permanece em Java 23. |
+| `gateway-runtime.test.mjs` | Verifica Java 25 no gateway, no Core, nos jobs e no `testing-support`, além dos parents Spring Boot do reactor e do gateway. |
 
-> Falha no baseline: o teste espera Java 25 no gateway e o `pom.xml` declara 23.
+Execute no módulo `api/apps/translation-gateway`:
+
+```bash
+node --test scripts/runtime/gateway-runtime.test.mjs
+```

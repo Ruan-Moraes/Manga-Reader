@@ -15,7 +15,8 @@ histórica e não comprova os critérios do novo transporte.
 
 - Serviço Spring Boot independente da Core; identidade anônima e bearer curto,
   sem credenciais de providers no cliente.
-- Somente a primeira página ordenada do projeto neste slice.
+- Uma página por requisição. A seleção e a fila de páginas pertencem ao cliente
+  e têm seu próprio estado no registry mobile.
 - Entrada binária limitada, OCR Vision online regional US com bytes inline,
   tradução contextual síncrona global e renderização WebP lossless/exact.
 - Original, raster, OCR, tradução, manifesto e saída permanecem em memória
@@ -44,5 +45,5 @@ exigem inventário e encerramento próprios; alterar código não comprova exclu
 retroativa de dados existentes.
 
 A cobrança comercial depende do [sistema de cotas e precificação das
-assinaturas](../../../../docs/translation-subscription-quotas.md), com franquia aplicada pelo
+assinaturas](../../../../../docs/translation-subscription-quotas.md), com franquia aplicada pelo
 gateway e exibida nas ofertas da web e dos apps.

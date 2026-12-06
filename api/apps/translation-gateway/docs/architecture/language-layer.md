@@ -1,5 +1,23 @@
 # Camada de linguagem opcional (Gemini no Vertex AI)
 
+## Estado da v2
+
+`VolatilePagePipeline` consulta `TranslationRefinerPort`, mas o
+[`TranslationConfiguration`](../../src/main/java/com/toonlira/translationgateway/infrastructure/translation/TranslationConfiguration.java)
+fornece `NONE` fora do perfil `worker`. O [launcher v2](../../scripts/local/dev-volatile.sh)
+usa o perfil `volatile`. O tradutor exige um número de projeto, enquanto o
+refino valida um identificador textual na mesma propriedade
+`gateway.translation.project-id`. A ativação conjunta continua sem configuração
+compatível no fluxo atual. A política de capabilities valida a versão de
+disclosure `volatile-2026-11-21.v1` quando o refino é configurado. A validação
+da política não confirma que o bean do Gemini esteja ativo.
+
+O [registro do porte](volatile-pipeline-port.md) descreve o fluxo em memória.
+As seções a seguir preservam as decisões, mudanças de comportamento e medições
+da implementação anterior, inclusive o disclosure e o Terraform daquele ciclo.
+
+## Desenho anterior ao porte
+
 Revisão de uma página já traduzida, com a página inteira como contexto. **Desligada por padrão.**
 Decisões do usuário (2026-11-15): Gemini no Vertex AI, no mesmo projeto GCP do gateway, região `us`;
 v1 = (a) corrigir leitura de OCR claramente errada pelo contexto e (b) revisar a tradução do Google

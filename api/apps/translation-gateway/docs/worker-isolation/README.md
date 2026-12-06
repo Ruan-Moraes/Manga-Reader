@@ -1,6 +1,10 @@
 # Prova de isolamento do worker (Cloud Run / VM)
 
-Evidências de isolamento do worker, quase todas de out/2026. São registros históricos: não editar o conteúdo; ordem alfabética por fase (`n1`, `n2`, `prepull`, `import`, `spot`, `vm`, ...).
+Registros de outubro de 2026 sobre as provas de isolamento do worker separado.
+As autorizações, medições e configurações pertencem às rodadas indicadas. Use
+o [diagnóstico local](worker-isolation-probe.md) para consultar os controles
+Linux em um ambiente específico e o [índice de verificação da v2](../verification/README.md)
+para as provas do gateway volátil.
 
 Índice do gateway: [`docs/README.md`](../README.md).
 

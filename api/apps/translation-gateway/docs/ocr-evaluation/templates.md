@@ -1,6 +1,6 @@
 # Modelos privados — avaliação OCR
 
-Modelos vazios do [protocolo 1.2](protocol.md). Copiar e preencher **fora do
+Modelos vazios do [protocolo de avaliação OCR](protocol.md). Copiar e preencher **fora do
 repositório**, em diretório privado. Campos vazios significam pendência, não
 aprovação; linhas de tabela são placeholders, não regiões ou resultados.
 

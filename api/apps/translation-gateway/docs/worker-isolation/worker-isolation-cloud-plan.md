@@ -1,5 +1,10 @@
 # Plano de prova de isolamento no Cloud Run
 
+> Plano histórico de outubro de 2026. Para execução local e contratos atuais,
+> consulte o [README do gateway](../../README.md) e a
+> [arquitetura volátil](../../../../../docs/volatile-processing-architecture.md).
+> As aprovações descritas valem para as parcelas registradas.
+
 Data: 2026-10-10. Estado: **pré-flight e habilitação solicitada da API Cloud Run realizados após aprovações específicas; criação/execução não autorizadas por este arquivo**.
 O pedido «vamos indo» autoriza esta preparação documental, não publicação,
 credenciais, recursos, cobrança ou execução. Guards e defaults permanecem intactos.

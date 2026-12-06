@@ -3,7 +3,7 @@
 ## Uso rápido
 
 Resultados observados e lacunas do piloto estão na
-[auditoria corrente](../../../../../mobile/docs/specs/features/MOB-FEAT-018-multilingual-ocr-regions/evidence/ocr-consolidation.md);
+[consolidação das rodadas do piloto](../../../../../mobile/docs/specs/features/MOB-FEAT-018-multilingual-ocr-regions/evidence/ocr-consolidation.md);
 a [consolidação inicial](pilot-review-2026-09-27.md) é histórica. Aprovação exploratória
 não substitui referências humanas independentes nem autoriza novas chamadas.
 

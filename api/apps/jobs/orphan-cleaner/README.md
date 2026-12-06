@@ -1,7 +1,7 @@
 # Orphan Cleaner — `api/apps/jobs/orphan-cleaner`
 
-Serviço dedicado às **redes de segurança entre Postgres e Mongo** da plataforma Manga
-Reader. Roda fora da API principal e cobre duas formas de divergência no *dual-DB*:
+Serviço dedicado às **redes de segurança entre Postgres e Mongo** do Toonlira.
+Roda fora da API principal e cobre duas formas de divergência no *dual-DB*:
 
 1. **Reconciliação de contadores desnormalizados** (de hora em hora) — recalcula cada
    contador a partir de sua fonte de verdade, corrigindo o *drift* acumulado pelos
@@ -148,8 +148,8 @@ opcional no diretório de execução também é carregado como properties.
 
 ## Execução
 
-Pré-requisitos: Java 25, Maven 3.9.x, PostgreSQL e MongoDB. Para subir a
-infraestrutura pelo core, execute em outro terminal:
+Use Java 25, o Maven Wrapper em `api/`, PostgreSQL e MongoDB. Para subir a
+infraestrutura pelo Core, execute em outro terminal:
 
 ```bash
 cd api

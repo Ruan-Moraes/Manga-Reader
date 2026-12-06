@@ -55,9 +55,8 @@ Documentação por área:
 | ----------------------- | ------------------------------------------------ |
 | Java 25 LTS             | Todos os serviços backend e o worker de tradução |
 | Docker e Docker Compose | Bancos, mensageria, cache e testes de integração |
-| Node.js 20 ou superior  | Aplicações web                                   |
-| pnpm 9 ou superior      | Workspace web e aplicativo mobile                |
-| Maven 3.9.x             | Jobs auxiliares; o core possui Maven Wrapper     |
+| Node.js e pnpm           | Versões no [workspace web](web/README.md#requisitos) e no [mobile](mobile/README.md) |
+| Maven Wrapper           | Reactor backend em [api/](api/)                  |
 
 ## Configuração inicial
 

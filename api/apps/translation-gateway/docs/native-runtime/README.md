@@ -1,6 +1,8 @@
 # Runtime nativo (Java 25, JRE único, base de imagem)
 
-Migração Java 25/Boot 4, imagem nativa, single-JRE, auditoria de rootfs e fontes Ubuntu. Registros datados de out/2026; o `pom.xml` atual declara Java 23.
+Registros de outubro de 2026 sobre a migração Java 25/Boot 4, a imagem nativa,
+o empacotamento single-JRE, a auditoria de rootfs e as fontes Ubuntu. O
+[POM atual](../../pom.xml) declara Java 25.
 
 Índice do gateway: [`docs/README.md`](../README.md).
 

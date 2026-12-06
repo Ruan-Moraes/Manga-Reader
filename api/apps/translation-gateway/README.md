@@ -181,10 +181,10 @@ recusam novas gravações, preservando acesso de retirada quando necessário.
 
 ## Testes
 
-Na raiz `api/`, usar o reactor, pois `testing-support` é dependência de teste:
+A partir de `api/`, execute a suíte do gateway ou o reactor completo:
 
 ```bash
-./mvnw -pl apps/translation-gateway -am test
+./mvnw -pl apps/translation-gateway test
 ./mvnw test
 ```
 
@@ -212,9 +212,14 @@ A [candidata 5](docs/verification/volatile-runtime-candidate-5-verification-2026
 fecha a janela de início de etapa após abandono e revalida a entrega máxima,
 os limites de processo e as amostras visuais no artefato atualizado.
 
-A [verificação corrente da candidata 6](docs/verification/volatile-runtime-candidate-6-verification-2026-11-03.md)
+A [verificação da candidata 6](docs/verification/volatile-runtime-candidate-6-verification-2026-11-03.md)
 preserva a falha posterior de timeout da candidata 5 e comprova a correção local
 do pipe nativo, com falhas controladas, restart real e entrega sem arquivos de
 conteúdo no servidor. A [proposta privada AMD64](docs/verification/volatile-private-verification-proposal-2026-11-03.md)
 está preparada para revisão, sem autorização de execução. Provas no aplicativo
 e admissão no ambiente alvo continuam abertas.
+
+O [índice de verificação](docs/verification/README.md) inclui a candidata 7 em
+AMD64 e os registros de testes privados e Android. Consulte o
+[registry mobile](../../../mobile/docs/specs/registry.md) para o estado de cada
+feature de tradução.

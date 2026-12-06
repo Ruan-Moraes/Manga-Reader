@@ -1,11 +1,12 @@
 # Diagnóstico estrutural offline
 
-Parcela diagnóstica de TASK-004 / MOB-FEAT-018. Não corrige reconhecimento,
-reorganiza colunas ou aprova qualidade vertical. A feature permanece `in-progress`.
+Parcela diagnóstica de TASK-004 / MOB-FEAT-018 para investigar reconhecimento,
+geometria e ordem de símbolos. O [registry mobile](../../../../../mobile/docs/specs/registry.md)
+registra o estado de verificação da feature.
 
 ## Preparar e executar
 
-Requer Java 23, Node e as dependências Maven já instaladas. Preparação explícita
+Requer Java 25, Node e as dependências Maven já instaladas. Preparação explícita
 na pasta `api/`, sem download, Spring, Docker ou serviços Google:
 
 ```bash

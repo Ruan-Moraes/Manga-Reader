@@ -24,15 +24,18 @@ que a pilha tinha construído sobre o v1 armazenado passa a rodar nele. O v1 con
 | Divulgação da revisão por modelo de linguagem | `/v1/capabilities` | `/v2/capabilities` (`languageModelLocation`) |
 
 O disclosure volátil que nomeia a revisão e a memória do capítulo é `volatile-2026-11-21.v1`
-(`VolatileGatewayPolicy.LANGUAGE_MODEL_DISCLOSURE_VERSIONS`): com o Gemini ligado, outro disclosure torna as
-capabilities indisponíveis.
+(`VolatileGatewayPolicy.LANGUAGE_MODEL_DISCLOSURE_VERSIONS`). A política valida a versão quando o modo Gemini é
+configurado; a [configuração do refino](language-layer.md#estado-da-v2) tem uma lacuna de integração no launcher atual.
 
 ## Decisões e limites
 
 - **Layout no processo HTTP.** A política volátil exigia `layout = disabled`. O porte permite o layout, que roda
   na página já decodificada em memória e não grava nada (`VolatileRuntimePolicy`). O detector ONNX é código nativo
   no processo HTTP; o LaMa já rodava no processo pai no v1. Revisar se a isolação deve ir além disso antes da
-  produção.
+  produção. A [`LayoutConfiguration`](../../src/main/java/com/toonlira/translationgateway/infrastructure/layout/LayoutConfiguration.java)
+  exige o perfil `worker` quando o layout está habilitado. O [launcher v2](../../scripts/local/dev-volatile.sh)
+  ativa `grouping` quando encontra o detector e inicia somente o perfil `volatile`. Essa combinação é recusada
+  na inicialização.
 - **WebP fora da análise.** O processo HTTP só decodifica PNG e JPEG (JDK). WebP não confiável continua sendo
   decodificado só pela filha do render, então uma página WebP é traduzida sem agrupamento por balão e sem releitura.
 - **Uma página por vez.** A volátil renderiza uma página por instância e responde `503 capabilities-unavailable`

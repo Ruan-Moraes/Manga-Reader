@@ -2,7 +2,9 @@
 
 Estado: plano elaborado antes do código e implementado localmente; não autoriza
 ativação de provider nem comprova um teto financeiro. O projeto mantém o contrato de capabilities
-e os limites atuais de 20 tentativas por instalação e 100 globais por dia.
+e, nesta fotografia, os limites de 20 tentativas por instalação e 100 globais por dia.
+O [README do serviço](../../README.md#recibos-e-idempotência) descreve as cotas
+efetivas e o modo sem cotas para a janela privada.
 
 ## Banco e modelo
 

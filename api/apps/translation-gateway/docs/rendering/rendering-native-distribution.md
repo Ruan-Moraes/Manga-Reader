@@ -1,5 +1,8 @@
 # Distribuição local fixada do codec — 2026-10-05
 
+> O empacotamento do codec continua em uso. A seleção do worker e as medições deste registro são do ciclo anterior.
+> Para a execução volátil em Java 25/Linux, siga a [configuração vigente do gateway](../../README.md#configuração-e-execução).
+
 Parcela de TASK-002/007/008 da 020, sob a decisão de manter libwebp com
 [orçamento total medido](rendering-memory-policy.md). Não é admissão operacional:
 cloud continua com 1 GiB e defaults disabled; 020 in-progress/open, 021 blocked.

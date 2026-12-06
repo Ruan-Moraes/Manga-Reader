@@ -10,10 +10,14 @@
 
 ```bash
 ./mvnw test                                         # Todos os módulos (JUnit 5 + Mockito + H2 + TestContainers)
-./mvnw -pl apps/core -am test -Dtest=UserTest        # Classe específica
+./mvnw -pl apps/core -am test                        # Core e testing-support
+./mvnw -pl apps/core -am test -Dtest=UserTest -Dsurefire.failIfNoSpecifiedTests=false # Classe específica
 ./mvnw -pl apps/core -am package -DskipTests         # Build do core
-./mvnw -pl apps/core spring-boot:run                 # Iniciar core (Docker Compose sobe automaticamente)
+./mvnw -pl apps/core -am test-compile spring-boot:run                 # Iniciar core (Docker Compose sobe automaticamente)
 ```
+
+`libs/testing-support` é um JAR interno de escopo `test`, compilado pelo reactor;
+não executar testes de consumidores diretamente de `api/apps`.
 
 ### Frontend (`/web/apps/toonlira/`)
 
@@ -28,16 +32,13 @@ npx tsc -b                              # Type-check gate (rodar dentro do app; 
 npx vitest run --pool=forks             # Suíte completa (--pool=forks obrigatório neste sandbox)
 ```
 
-> `npm run lint` (eslint+prettier) é **vermelho no baseline** repo-wide — não usar
-> `format`/`--fix` para "corrigir" arquivos (colapsa o JSX expandido do projeto).
-> Combinar o estilo dos vizinhos. `lint:fsd` (steiger) e `tsc -b` são os gates.
+> O ESLint da web verifica o código sem reformatar JSX. Preserve o estilo dos
+> arquivos vizinhos. Use `pnpm lint`, `lint:fsd` (Steiger) e `tsc -b` para
+> validação. Evite formatar o repositório inteiro para corrigir um arquivo.
 
 ### Infra
 
-Docker Compose em `/api/apps/core/docker-compose.yml`: PostgreSQL 17, MongoDB 8.0,
-RabbitMQ 4, Redis 7 e Neo4j 5. Gerenciado automaticamente via
-`spring-boot-docker-compose`. Prod: `/api/docker-compose.prod.yml` (API principal
-e três jobs auxiliares).
+Docker Compose em `/api/apps/core/docker-compose.yml`: PostgreSQL 17, MongoDB 8.0, RabbitMQ 4, Redis 7 e Neo4j 5. Gerenciado automaticamente via `spring-boot-docker-compose`. Prod: `/api/docker-compose.prod.yml` (API principal e três jobs auxiliares).
 
 ### Serviços auxiliares (`/api/`)
 
@@ -64,7 +65,7 @@ inline para manter este arquivo curto — **ler o doc relevante antes de mexer n
 - **Arquitetura & padrões** → [`docs/architecture.md`](docs/architecture.md) — antes
   de criar controller/use case/mapper, mexer em domínio, persistência poliglota,
   jobs, i18n ou contrato de resposta da API. Clean Architecture (4 camadas),
-  19 domínios, PostgreSQL+MongoDB+Neo4j, Redis, key patterns e i18n.
+  domínios da Core, PostgreSQL+MongoDB+Neo4j, Redis, key patterns e i18n.
 - **ORM & Persistência** → [`docs/orm-persistence.md`](docs/orm-persistence.md) —
   qualquer mudança que toque repository/JPA/Mongo: `@Transactional`, N+1, projeções,
   paginação, índices, batch, cascade, pool, observabilidade + checklist de merge.
@@ -84,12 +85,10 @@ inline para manter este arquivo curto — **ler o doc relevante antes de mexer n
 - **Memória entre agentes (ai-memory)** → [`docs/ai-memory.md`](docs/ai-memory.md)
   — ao retomar trabalho de outro agente, antes de propor arquitetura e antes de
   salvar qualquer coisa na memória; usar junto da skill `ai-memory-toonlira`.
-
-- **Sem correção estática na tradução** → [`api/apps/translation-gateway/docs/principios-de-correcao.md`](api/apps/translation-gateway/docs/principios-de-correcao.md)
-  — **obrigatório antes de corrigir qualquer defeito de OCR/tradução/render.** Nunca trocar um texto
-  específico no código (`if`, tabela, `replace`, lista tirada da obra, exemplo do caso no prompt): cada
-  obra é diferente. Corrigir a **classe** do erro com o melhor custo-benefício e validar em muitos casos;
-  um caso errado é aceitável, resposta mocada no código não é.
+- **Correções de tradução** → [princípios de correção](api/apps/translation-gateway/docs/principios-de-correcao.md)
+  — **obrigatório antes** de corrigir OCR, tradução ou render. Corrigir classes
+  de defeitos com validação em casos variados. Nunca embutir correções para
+  um texto ou uma obra específicos no código ou no prompt.
 
 Aplicação concreta de i18n (receitas de nova entidade traduzível) →
 [`docs/i18n-guide.md`](docs/i18n-guide.md).
@@ -126,13 +125,15 @@ React Native + Expo. Segue a mesma arquitetura FSD do web.
 
 Regras principais: fundação (tema, i18n, estado global) antes de qualquer tela; componentes em `shared/ui`; boundaries FSD; nenhum texto ou cor hardcoded.
 
+No mobile, `src/application` representa a app layer e `src/app/` é reservado pelo Expo Router. O workflow SDD também admite `verification-pending` para código executado com verificação real aberta; esse status não significa conclusão.
+
 ---
 
 ## Verification Checklist
 
 Antes de considerar qualquer tarefa concluída:
 
-1. `mvn test` passa com **0 failures, 0 errors**
+1. `./mvnw test` passa com **0 failures, 0 errors**
 2. `cd web/apps/toonlira && npx tsc -b` compila com **0 errors**
 3. Todo requisito novo/alterado tem teste correspondente
 4. Nenhum teste existente foi quebrado ou deletado sem justificativa
@@ -140,4 +141,4 @@ Antes de considerar qualquer tarefa concluída:
 6. Branch names significativos
 7. **[Nova tela]** i18n implementado — sem textos hardcoded, todas as chaves presentes em todos os idiomas suportados
 8. **[Mudança em persistência]** Checklist de ORM aplicado (ver [`docs/orm-persistence.md`](docs/orm-persistence.md))
-9. **[Correção no gateway de tradução]** Nenhuma correção estática (ver [`principios-de-correcao.md`](api/apps/translation-gateway/docs/principios-de-correcao.md))
+9. **[Correção de tradução]** Aplicar os [princípios de correção](api/apps/translation-gateway/docs/principios-de-correcao.md).

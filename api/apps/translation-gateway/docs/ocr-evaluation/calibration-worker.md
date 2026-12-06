@@ -8,7 +8,7 @@ Não há Python, novo schema, API pública, task ou mudança de defaults.
 
 ## Executar localmente
 
-Requisitos: Node 22+, Java 23, Docker local e dependências/imagens técnicas já
+Requisitos: Node 22+, Java 25, Docker local e dependências/imagens técnicas já
 disponíveis. Maven é sempre offline (`-o`), sem reinstalação implícita. A imagem
 de PostgreSQL deve estar disponível antes de executar. Não há download de mídia.
 

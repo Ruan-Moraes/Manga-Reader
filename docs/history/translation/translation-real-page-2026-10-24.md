@@ -1,5 +1,8 @@
 # Primeira página com providers reais — 2026-10-24
 
+> Evidência histórica da primeira rodada com provedores reais e do fechamento da 021 sob o contrato anterior.
+> Para o contrato e o status vigentes, consulte a [arquitetura volátil](../../volatile-processing-architecture.md) e o [registry mobile](../../../mobile/docs/specs/registry.md).
+
 ## Alcance e autorização
 
 Ruan autorizou uma página sintética própria de inglês para português, Cloud

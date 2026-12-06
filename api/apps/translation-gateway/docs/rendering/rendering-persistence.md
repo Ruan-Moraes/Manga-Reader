@@ -1,5 +1,8 @@
 # Persistência do renderer — plano anterior ao código
 
+> Plano histórico da V6 para persistir referências de conteúdo na pipeline anterior.
+> A [v2](../../../../../docs/volatile-processing-architecture.md) mantém somente recibos operacionais no banco.
+
 Parcela da TASK-005/006 da MOB-FEAT-020. A spec permanece `in-progress/open`;
 este incremento não habilita runtime, uploads ou provider. A 021 continua
 bloqueada. O adapter de arquivos já entregue será integrado sobre esta fronteira.

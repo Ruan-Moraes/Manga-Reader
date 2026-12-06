@@ -1,6 +1,7 @@
 # Agrupamento experimental em colunas — avaliação local
 
-Parcela exploratória de TASK-004 / MOB-FEAT-018, que permanece `in-progress`.
+Parcela exploratória de TASK-004 / MOB-FEAT-018. O
+[registry mobile](../../../../../mobile/docs/specs/registry.md) reúne o estado da feature.
 Não integra o worker, layout de produção ou manifesto OCR `1.0`. Não recupera
 caracteres, traduz ou aprova qualidade. Usa somente um
 [diagnóstico existente](offline-diagnostic.md), com cadeia de hashes íntegra.

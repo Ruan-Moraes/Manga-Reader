@@ -117,7 +117,7 @@ avalie incluí-lo também em `ignore_paths`.
 - Sessão cortada sem handoff (cota, crash): `memory_briefing` mostra a sessão
   com `ended: false`; leia-a com `memory_read_session_observations`.
 - Tarefas longas: mantenha também um arquivo de meta no repo
-  (ex.: [`MOB-FEAT-055-META.md`](../MOB-FEAT-055-META.md)) — handoff é para
+  (exemplo histórico no [índice dos registros de trabalho](history/README.md#validações-e-registros-de-trabalho)) — handoff é para
   continuidade, a meta é o contrato da tarefa.
 
 ## Uso diário (humano)

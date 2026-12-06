@@ -1,5 +1,8 @@
 # MOB-FEAT-020 — estado atual e continuidade
 
+> Handoff histórico de 03/11/2026. Estados, próximos passos e evidências descrevem aquela sessão.
+> Para o contrato e o status vigentes, consulte a [arquitetura volátil](../../volatile-processing-architecture.md) e o [registry mobile](../../../mobile/docs/specs/registry.md).
+
 Data: 2026-11-03, America/Sao_Paulo.
 Workspace: `/Users/ruanmoraes/Documents/Projetos/Manga-Reader`.
 Natureza: handoff operacional; não é aprovação de execução cloud ou aceite da feature.

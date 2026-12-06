@@ -1,5 +1,8 @@
 # Caixa limpa — plano geométrico
 
+> Registro do plano inicial e de ajustes de qualidade medidos em novembro.
+> O [contrato do renderer](rendering-contracts.md) reúne as regras atuais de fonte, geometria e fallback.
+
 Parcela de MOB-FEAT-020/TASK-003, 2026-10-03. Não altera manifesto OCR,
 traduções, banco, defaults ou worker. Não usa imagem privada ou provider.
 

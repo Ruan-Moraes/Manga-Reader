@@ -1,5 +1,8 @@
 # MOB-FEAT-020 — plano de continuidade e handoff
 
+> Handoff histórico de 30/10/2026, anterior à arquitetura volátil. Os comandos, prazos e decisões de operação registram aquela sessão.
+> Para o contrato e o status vigentes, consulte a [arquitetura volátil](../../volatile-processing-architecture.md) e o [registry mobile](../../../mobile/docs/specs/registry.md).
+
 Data: 2026-10-30, America/Sao_Paulo.
 Natureza: **plano para outro agente; não é evidência de implementação nem aceite**.
 Workspace: `/Users/ruanmoraes/Documents/Projetos/Manga-Reader`.

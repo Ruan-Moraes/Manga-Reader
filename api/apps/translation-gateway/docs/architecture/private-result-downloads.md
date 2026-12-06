@@ -1,5 +1,8 @@
 # Disponibilização privada — plano incremental da TASK-006
 
+> Registro histórico do ciclo anterior ao processamento volátil. Preserva o plano de assinatura de URLs privadas e suas restrições de acesso.
+> O [contrato vigente](../../../../../docs/volatile-processing-architecture.md) descreve a v2.
+
 ## Escopo e sequência
 
 Preparar primeiro contratos internos e adapter de assinatura; integrar depois

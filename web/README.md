@@ -18,11 +18,10 @@ web/
 
 ## Requisitos
 
-- Node.js 20 ou superior;
-- pnpm 9 ou superior.
-
-As versões mínimas estão declaradas em `engines` no `package.json` da raiz do
-workspace.
+- Node.js 20.19+ na linha 20, 22.13+ na linha 22, ou 24+, conforme os intervalos
+  declarados por dependências travadas de teste como `jsdom`.
+- pnpm 9 ou superior, conforme `engines` no [manifesto do workspace](package.json).
+  Use uma versão capaz de ler o [lockfile](pnpm-lock.yaml) com `--frozen-lockfile`.
 
 ## Instalação e execução
 
@@ -60,6 +59,9 @@ pnpm i18n:clean         # relatório dry-run das duas aplicações
 pnpm i18n:clean:app:write
 pnpm i18n:clean:landing:write
 ```
+
+A auditoria de i18n executa TypeScript diretamente pelo Node. Use Node 22.18+
+na linha 22 ou Node 24+ para os comandos `i18n:clean*`.
 
 Os comandos `*:write` removem chaves consideradas órfãs e criam backup. Revise o
 relatório e o diff antes de utilizá-los.

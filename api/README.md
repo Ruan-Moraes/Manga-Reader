@@ -60,8 +60,7 @@ demonstração. Mais detalhes em [`apps/core/README.md`](apps/core/README.md).
 
 ### Jobs
 
-Os jobs não possuem Maven Wrapper próprio. Com Maven 3.9.x instalado, execute o
-comando na pasta do serviço:
+Execute os jobs com o Maven Wrapper do reactor em `api/`:
 
 ```bash
 cd api
@@ -133,10 +132,10 @@ Variáveis exigidas ou aceitas pelo Compose:
   `RECONCILER_ADMIN_TOKEN`, `TRENDING_ADMIN_TOKEN`;
 - tendências: `TRENDING_RETENTION_DAYS`.
 
-O `.env.example` em `core/` cobre apenas parte da configuração do core e não é
-um template completo da stack. O Compose de produção é uma base: antes de
-exposição real, devem ser tratados secrets, TLS, restrição de portas,
-autenticação dos bancos, replica set do MongoDB, backups e observabilidade.
+O [`.env.example` do Core](apps/core/.env.example) cobre apenas a configuração
+desse módulo. O Compose já inicia o MongoDB como replica set `rs0`. Antes de
+expor a stack, revise secrets, TLS, portas, autenticação dos bancos, backups e
+observabilidade.
 
 Plano de implantação: [`../docs/deployment-plan.md`](../docs/deployment-plan.md).
 
