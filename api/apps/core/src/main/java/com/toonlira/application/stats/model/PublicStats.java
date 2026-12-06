@@ -1,9 +1,9 @@
-package com.toonlira.presentation.stats.dto;
+package com.toonlira.application.stats.model;
 
 /**
  * Resposta pública com métricas gerais da plataforma.
  */
-public record PublicStatsResponse(
+public record PublicStats(
         long totalTitles,
         long totalChapters
 ) {}

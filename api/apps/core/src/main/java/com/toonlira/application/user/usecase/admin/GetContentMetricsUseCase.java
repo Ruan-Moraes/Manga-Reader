@@ -16,8 +16,8 @@ import com.toonlira.application.manga.port.TitleRepositoryPort;
 import com.toonlira.domain.event.valueobject.EventStatus;
 import com.toonlira.domain.manga.entity.Title;
 import com.toonlira.domain.manga.valueobject.PublicationStatus;
-import com.toonlira.presentation.admin.dto.ContentMetricsResponse;
-import com.toonlira.presentation.admin.dto.ContentMetricsResponse.TopTitleResponse;
+import com.toonlira.application.user.model.admin.ContentMetrics;
+import com.toonlira.application.user.model.admin.ContentMetrics.TopTitle;
 import com.toonlira.shared.application.i18n.LocaleResolutionService;
 
 import lombok.RequiredArgsConstructor;
@@ -40,7 +40,7 @@ public class GetContentMetricsUseCase {
     private final EventRepositoryPort eventRepository;
     private final LocaleResolutionService localeResolutionService;
 
-    public ContentMetricsResponse execute() {
+    public ContentMetrics execute() {
         Map<String, Long> titlesByStatus = new LinkedHashMap<>();
 
         for (PublicationStatus status : PublicationStatus.values()) {
@@ -54,12 +54,12 @@ public class GetContentMetricsUseCase {
             eventsByStatus.put(status.name(), eventRepository.countByStatus(status));
         }
 
-        List<TopTitleResponse> topTitles = topTitlesByRating();
+        List<TopTitle> topTitles = topTitlesByRating();
 
-        return new ContentMetricsResponse(titlesByStatus, eventsByStatus, topTitles);
+        return new ContentMetrics(titlesByStatus, eventsByStatus, topTitles);
     }
 
-    private List<TopTitleResponse> topTitlesByRating() {
+    private List<TopTitle> topTitlesByRating() {
         List<TitleRatingAggregateView> top = ratingAggregateReadPort.findTop(TOP_TITLES_LIMIT);
 
         if (top.isEmpty()) {
@@ -74,14 +74,14 @@ public class GetContentMetricsUseCase {
         return top.stream()
                 .map(view -> {
                     Title title = titlesById.get(view.titleId());
-                    return title == null ? null : toTopTitleResponse(title, view);
+                    return title == null ? null : toTopTitle(title, view);
                 })
                 .filter(java.util.Objects::nonNull)
                 .toList();
     }
 
-    private TopTitleResponse toTopTitleResponse(Title title, TitleRatingAggregateView rating) {
-        return new TopTitleResponse(
+    private TopTitle toTopTitle(Title title, TitleRatingAggregateView rating) {
+        return new TopTitle(
                 title.getId(),
                 localeResolutionService.resolve(title.getName()),
                 title.getCover(),

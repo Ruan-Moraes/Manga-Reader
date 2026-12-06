@@ -1,11 +1,11 @@
-package com.toonlira.presentation.admin.dto;
+package com.toonlira.application.user.model.admin;
 
 import java.util.Map;
 
 /**
  * Métricas agregadas para o dashboard admin.
  */
-public record DashboardMetricsResponse(
+public record DashboardMetrics(
         long totalUsers,
         long totalTitles,
         long totalGroups,

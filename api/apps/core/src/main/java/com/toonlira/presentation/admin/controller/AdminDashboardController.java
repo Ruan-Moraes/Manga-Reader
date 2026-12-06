@@ -7,8 +7,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.toonlira.application.user.usecase.admin.GetContentMetricsUseCase;
 import com.toonlira.application.user.usecase.admin.GetDashboardMetricsUseCase;
-import com.toonlira.presentation.admin.dto.ContentMetricsResponse;
-import com.toonlira.presentation.admin.dto.DashboardMetricsResponse;
+import com.toonlira.application.user.model.admin.ContentMetrics;
+import com.toonlira.application.user.model.admin.DashboardMetrics;
 import com.toonlira.shared.dto.ApiResponse;
 
 import lombok.RequiredArgsConstructor;
@@ -24,14 +24,14 @@ public class AdminDashboardController {
     private final GetContentMetricsUseCase getContentMetricsUseCase;
 
     @GetMapping("/metrics")
-    public ResponseEntity<ApiResponse<DashboardMetricsResponse>> getMetrics() {
+    public ResponseEntity<ApiResponse<DashboardMetrics>> getMetrics() {
         var metrics = getDashboardMetricsUseCase.execute();
 
         return ResponseEntity.ok(ApiResponse.success(metrics));
     }
 
     @GetMapping("/content-metrics")
-    public ResponseEntity<ApiResponse<ContentMetricsResponse>> getContentMetrics() {
+    public ResponseEntity<ApiResponse<ContentMetrics>> getContentMetrics() {
         var metrics = getContentMetricsUseCase.execute();
 
         return ResponseEntity.ok(ApiResponse.success(metrics));

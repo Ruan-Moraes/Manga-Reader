@@ -5,7 +5,7 @@ import org.springframework.stereotype.Service;
 
 import com.toonlira.application.manga.port.ChapterRepositoryPort;
 import com.toonlira.application.manga.port.TitleRepositoryPort;
-import com.toonlira.presentation.stats.dto.PublicStatsResponse;
+import com.toonlira.application.stats.model.PublicStats;
 import com.toonlira.shared.constant.CacheNames;
 
 import lombok.RequiredArgsConstructor;
@@ -23,10 +23,10 @@ public class GetPublicStatsUseCase {
     private final ChapterRepositoryPort chapterRepository;
 
     @Cacheable(CacheNames.PUBLIC_STATS)
-    public PublicStatsResponse execute() {
+    public PublicStats execute() {
         long totalTitles = titleRepository.count();
         long totalChapters = chapterRepository.count();
 
-        return new PublicStatsResponse(totalTitles, totalChapters);
+        return new PublicStats(totalTitles, totalChapters);
     }
 }

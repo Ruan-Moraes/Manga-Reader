@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service;
 
 import com.toonlira.application.label.port.DomainLabelRepositoryPort;
 import com.toonlira.domain.label.entity.DomainLabel;
-import com.toonlira.presentation.shared.mapper.LocalizedMappingHelper;
+import com.toonlira.shared.application.i18n.LocaleResolutionService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -21,7 +21,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class DomainLabelService {
     private final DomainLabelRepositoryPort repository;
-    private final LocalizedMappingHelper i18n;
+    private final LocaleResolutionService i18n;
 
     public List<DomainLabel> findAllByType(String type) {
         return repository.findAllByType(type);
@@ -33,7 +33,7 @@ public class DomainLabelService {
      */
     public String resolveLabel(String type, String value, String fallback) {
         return repository.findByTypeAndValue(type, value)
-                .map(label -> i18n.resolveOrSlug(label.getLabelI18n(), fallback))
+                .map(label -> i18n.resolveOrFallback(label.getLabelI18n(), fallback))
                 .orElse(fallback);
     }
 

@@ -16,7 +16,7 @@ import com.toonlira.application.manga.port.TitleRepositoryPort;
 import com.toonlira.application.news.port.NewsRepositoryPort;
 import com.toonlira.application.user.port.UserRepositoryPort;
 import com.toonlira.domain.user.valueobject.UserRole;
-import com.toonlira.presentation.admin.dto.DashboardMetricsResponse;
+import com.toonlira.application.user.model.admin.DashboardMetrics;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("GetDashboardMetricsUseCase")
@@ -53,7 +53,7 @@ class GetDashboardMetricsUseCaseTest {
         when(userRepository.countByRole(UserRole.MEMBER)).thenReturn(140L);
         when(userRepository.countByBannedTrue()).thenReturn(5L);
 
-        DashboardMetricsResponse result = getDashboardMetricsUseCase.execute();
+        DashboardMetrics result = getDashboardMetricsUseCase.execute();
 
         assertThat(result.totalUsers()).isEqualTo(150L);
         assertThat(result.totalTitles()).isEqualTo(500L);
@@ -79,7 +79,7 @@ class GetDashboardMetricsUseCaseTest {
         when(userRepository.countByRole(UserRole.MEMBER)).thenReturn(0L);
         when(userRepository.countByBannedTrue()).thenReturn(0L);
 
-        DashboardMetricsResponse result = getDashboardMetricsUseCase.execute();
+        DashboardMetrics result = getDashboardMetricsUseCase.execute();
 
         assertThat(result.totalUsers()).isZero();
         assertThat(result.totalTitles()).isZero();

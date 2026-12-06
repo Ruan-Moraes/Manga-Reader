@@ -12,7 +12,7 @@ import com.toonlira.application.manga.port.TitleRepositoryPort;
 import com.toonlira.application.news.port.NewsRepositoryPort;
 import com.toonlira.application.user.port.UserRepositoryPort;
 import com.toonlira.domain.user.valueobject.UserRole;
-import com.toonlira.presentation.admin.dto.DashboardMetricsResponse;
+import com.toonlira.application.user.model.admin.DashboardMetrics;
 
 import lombok.RequiredArgsConstructor;
 
@@ -29,14 +29,14 @@ public class GetDashboardMetricsUseCase {
     private final NewsRepositoryPort newsRepository;
     private final EventRepositoryPort eventRepository;
 
-    public DashboardMetricsResponse execute() {
+    public DashboardMetrics execute() {
         Map<String, Long> usersByRole = new LinkedHashMap<>();
 
         for (UserRole role : UserRole.values()) {
             usersByRole.put(role.name(), userRepository.countByRole(role));
         }
 
-        return new DashboardMetricsResponse(
+        return new DashboardMetrics(
                 userRepository.count(),
                 titleRepository.count(),
                 groupRepository.count(),

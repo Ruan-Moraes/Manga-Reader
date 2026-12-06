@@ -15,7 +15,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.toonlira.application.auth.port.TokenPort;
 import com.toonlira.application.stats.usecase.GetPublicStatsUseCase;
-import com.toonlira.presentation.stats.dto.PublicStatsResponse;
+import com.toonlira.application.stats.model.PublicStats;
 
 @WebMvcTest(PublicStatsController.class)
 @AutoConfigureMockMvc(addFilters = false)
@@ -34,7 +34,7 @@ class PublicStatsControllerTest {
     @Test
     @DisplayName("GET /api/public/stats deve retornar 200 com totalTitles e totalChapters")
     void deveRetornar200ComEstatisticas() throws Exception {
-        when(getPublicStatsUseCase.execute()).thenReturn(new PublicStatsResponse(250L, 4820L));
+        when(getPublicStatsUseCase.execute()).thenReturn(new PublicStats(250L, 4820L));
 
         mockMvc.perform(get("/api/public/stats"))
                 .andExpect(status().isOk())

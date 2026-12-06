@@ -98,6 +98,10 @@ public class LocaleResolutionService {
         return Optional.empty();
     }
 
+    public String resolveOrFallback(LocalizedString field, String fallback) {
+        return field == null || field.isEmpty() ? fallback : resolve(field);
+    }
+
     public String resolve(LocalizedString field) {
         if (field == null) {
             return "";

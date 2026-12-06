@@ -44,10 +44,7 @@ public class LocalizedMappingHelper {
      * campos canônicos; entidades pós-Fase B não devem ter "legacy String".
      */
     public String resolveOrSlug(LocalizedString i18n, String slug) {
-        if (i18n != null && !i18n.isEmpty()) {
-            return resolver.resolve(i18n);
-        }
-        return slug;
+        return resolver.resolveOrFallback(i18n, slug);
     }
 
     /** Expõe todas as traduções — usado em DTOs admin. */

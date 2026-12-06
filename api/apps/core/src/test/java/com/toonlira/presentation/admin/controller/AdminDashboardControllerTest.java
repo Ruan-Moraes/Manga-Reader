@@ -19,9 +19,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.toonlira.application.auth.port.TokenPort;
 import com.toonlira.application.user.usecase.admin.GetContentMetricsUseCase;
 import com.toonlira.application.user.usecase.admin.GetDashboardMetricsUseCase;
-import com.toonlira.presentation.admin.dto.ContentMetricsResponse;
-import com.toonlira.presentation.admin.dto.ContentMetricsResponse.TopTitleResponse;
-import com.toonlira.presentation.admin.dto.DashboardMetricsResponse;
+import com.toonlira.application.user.model.admin.ContentMetrics;
+import com.toonlira.application.user.model.admin.ContentMetrics.TopTitle;
+import com.toonlira.application.user.model.admin.DashboardMetrics;
 
 @WebMvcTest(AdminDashboardController.class)
 @AutoConfigureMockMvc(addFilters = false)
@@ -43,7 +43,7 @@ class AdminDashboardControllerTest {
     @Test
     @DisplayName("Deve retornar 200 com métricas do dashboard")
     void deveRetornar200ComMetricas() throws Exception {
-        var metrics = new DashboardMetricsResponse(
+        var metrics = new DashboardMetrics(
                 100L, 500L, 20L, 50L, 10L,
                 Map.of("ADMIN", 2L, "MODERATOR", 8L, "MEMBER", 90L),
                 3L
@@ -65,10 +65,10 @@ class AdminDashboardControllerTest {
     @Test
     @DisplayName("Deve retornar 200 com métricas de conteúdo")
     void deveRetornar200ComMetricasDeConteudo() throws Exception {
-        var topTitle = new TopTitleResponse(
+        var topTitle = new TopTitle(
                 "t1", "Top Title", "cover.jpg", "MANGA", 4.8, 100L
         );
-        var metrics = new ContentMetricsResponse(
+        var metrics = new ContentMetrics(
                 Map.of("ONGOING", 50L, "COMPLETED", 30L),
                 Map.of("HAPPENING_NOW", 2L, "COMING_SOON", 5L),
                 List.of(topTitle)
