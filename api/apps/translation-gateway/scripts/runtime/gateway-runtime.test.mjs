@@ -31,3 +31,15 @@ test("all services use Java 25 while the gateway keeps its independent Boot stac
   assert.match(reactor, /<version>3\.5\.16<\/version>/);
   assert.match(reactor, /<module>apps\/translation-gateway<\/module>/);
 });
+
+test("the gateway Compose image builds and runs with the Java release declared in Maven", async () => {
+  const pom = await readFile(new URL("../../pom.xml", import.meta.url), "utf8");
+  const dockerfile = await readFile(
+    new URL("../../Dockerfile", import.meta.url),
+    "utf8",
+  );
+  const version = pom.match(/<java.version>(\d+)<\/java.version>/)?.[1];
+  assert.ok(version);
+  assert.match(dockerfile, new RegExp(`^FROM maven:[^ ]*-eclipse-temurin-${version}-`, "m"));
+  assert.match(dockerfile, new RegExp(`^FROM eclipse-temurin:${version}-jre-`, "m"));
+});

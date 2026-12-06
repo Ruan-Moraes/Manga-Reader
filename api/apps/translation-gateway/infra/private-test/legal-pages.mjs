@@ -29,7 +29,7 @@ export function renderLegalPage(kind, translations) {
 }
 
 export function generateLegalPages(repoRoot, outputRoot) {
-    const translations = Object.fromEntries(locales.map(locale => [locale, JSON.parse(readFileSync(resolve(repoRoot, 'web/toonlira/src/i18n/locales', locale, 'legal.json'), 'utf8'))]));
+    const translations = Object.fromEntries(locales.map(locale => [locale, JSON.parse(readFileSync(resolve(repoRoot, 'web/apps/toonlira/src/i18n/locales', locale, 'legal.json'), 'utf8'))]));
     for (const kind of ['terms', 'privacy']) {
         const dir = resolve(outputRoot, 'legal', kind);
         mkdirSync(dir, { recursive: true });

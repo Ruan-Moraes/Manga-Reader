@@ -4,3 +4,4 @@
 **/.env.*
 **/target
 **/*.log
+**/docs/

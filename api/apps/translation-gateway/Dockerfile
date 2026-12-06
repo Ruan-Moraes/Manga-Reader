@@ -1,11 +1,11 @@
 # ==============================================================================
 # Translation Gateway — imagem de produção
 # Contexto de build: api/  (docker build -f apps/translation-gateway/Dockerfile .)
-# Imagens alinhadas com core e jobs (Java 23, Alpine).
+# Imagens alinhadas com core e jobs (Java 25, Alpine).
 # ==============================================================================
 
 # ---- Build -------------------------------------------------------------------
-FROM maven:3.9-eclipse-temurin-23-alpine AS build
+FROM maven:3.9-eclipse-temurin-25-alpine AS build
 
 WORKDIR /workspace
 
@@ -36,7 +36,7 @@ RUN apk add --no-cache curl \
     && echo "${LAYOUT_MODEL_SHA256}  /detector.onnx" | sha256sum -c -
 
 # ---- Runtime -----------------------------------------------------------------
-FROM eclipse-temurin:23-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 
 WORKDIR /app
 

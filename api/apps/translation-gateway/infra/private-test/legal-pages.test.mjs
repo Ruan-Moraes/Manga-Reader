@@ -7,7 +7,7 @@ import { renderLegalPage } from './legal-pages.mjs';
 test('publica todas as seções dos três idiomas e escapa conteúdo de origem', () => {
     const root = resolve(import.meta.dirname, '../../../../..');
     const locales = ['pt-BR', 'en-US', 'es-ES'];
-    const translations = Object.fromEntries(locales.map(locale => [locale, JSON.parse(readFileSync(resolve(root, 'web/toonlira/src/i18n/locales', locale, 'legal.json'), 'utf8'))]));
+    const translations = Object.fromEntries(locales.map(locale => [locale, JSON.parse(readFileSync(resolve(root, 'web/apps/toonlira/src/i18n/locales', locale, 'legal.json'), 'utf8'))]));
     for (const kind of ['terms', 'privacy']) {
         const page = renderLegalPage(kind, translations);
         for (const locale of locales) {
