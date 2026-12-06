@@ -29,12 +29,24 @@ export function BatchRetrySheet({ visible, onClose, closeLabel, title, descripti
     return (
         <>
             {visible ? (
-                <ChapterBatchPanel projectId={projectId} onActivityChange={setBusy} onOpenReader={onOpenReader}
+                <ChapterBatchPanel
+                    projectId={projectId}
+                    onActivityChange={setBusy}
+                    onOpenReader={onOpenReader}
                     renderLayout={(content, footer) => (
-                        <BottomSheet scroll={false} visible={visible} onClose={requestClose} closeLabel={closeLabel} title={title} description={description} footer={footer}>
+                        <BottomSheet
+                            scroll={false}
+                            visible={visible}
+                            onClose={requestClose}
+                            closeLabel={closeLabel}
+                            title={title}
+                            description={description}
+                            footer={footer}
+                        >
                             {content}
                         </BottomSheet>
-                    )} />
+                    )}
+                />
             ) : null}
             <ConfirmDialog
                 visible={confirmClose}

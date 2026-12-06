@@ -422,12 +422,7 @@ export function createSqliteRemoteProcessingAttemptRepository(
                     [pageId, projectId],
                 );
 
-                if (
-                    !page ||
-                    !['DRAFT', 'FAILED'].includes(page.page_status) ||
-                    page.project_status === 'CANCELLED' ||
-                    page.language_review_required !== 0
-                ) {
+                if (!page || !['DRAFT', 'FAILED'].includes(page.page_status) || page.project_status === 'CANCELLED' || page.language_review_required !== 0) {
                     throw new Error('remoteProcessing.staleProject');
                 }
 

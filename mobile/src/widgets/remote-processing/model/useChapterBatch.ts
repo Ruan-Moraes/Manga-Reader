@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { AppState, Platform } from 'react-native';
 
-import { hasProvenPageFailure, isAmbiguousRemoteAttempt, type RemoteProcessingAttemptRepository, remoteProcessingAttemptRepository } from '@/entities/remote-processing-attempt';
+import {
+    hasProvenPageFailure,
+    isAmbiguousRemoteAttempt,
+    type RemoteProcessingAttemptRepository,
+    remoteProcessingAttemptRepository,
+} from '@/entities/remote-processing-attempt';
 import type { RemoteProcessingCapabilities } from '@/entities/remote-processing-capability';
 import { type TranslationProject, type TranslationProjectRepository, translationProjectRepository } from '@/entities/translation-project';
 import { acquireRemoteTranslationResultController } from '@/features/acquire-remote-translation-result';
@@ -32,10 +37,16 @@ let foregroundRunActive = false;
 const notificationText = () => {
     const tr = (key: string, options?: Record<string, unknown>) => i18n.t(`remoteProcessing:batch.${key}`, options);
     return {
-        channel: tr('notificationChannel'), title: tr('notificationTitle'), starting: tr('notificationStarting'), stop: tr('notificationStop'), stopping: tr('notificationStopping'),
+        channel: tr('notificationChannel'),
+        title: tr('notificationTitle'),
+        starting: tr('notificationStarting'),
+        stop: tr('notificationStop'),
+        stopping: tr('notificationStopping'),
         progress: (done: number, total: number) => tr('notificationProgress', { done, total }),
-        completedTitle: tr('notificationCompletedTitle'), interruptedTitle: tr('notificationInterruptedTitle'),
-        completed: tr('notificationCompleted'), interrupted: tr('notificationInterrupted'),
+        completedTitle: tr('notificationCompletedTitle'),
+        interruptedTitle: tr('notificationInterruptedTitle'),
+        completed: tr('notificationCompleted'),
+        interrupted: tr('notificationInterrupted'),
     };
 };
 
@@ -91,7 +102,13 @@ export function useChapterBatch({
             if (signal?.aborted || !mounted.current) return;
             const ids = current ? selectBatchPages(current.pages, id => latest.get(id)?.status ?? null) : [];
             setProject(current);
-            setAttemptStatuses(new Map([...latest].flatMap(([id, attempt]) => (attempt && (hasProvenPageFailure(attempt) || attempt.status === 'CANCELLED') ? [[id, attempt.status]] : []))));
+            setAttemptStatuses(
+                new Map(
+                    [...latest].flatMap(([id, attempt]) =>
+                        attempt && (hasProvenPageFailure(attempt) || attempt.status === 'CANCELLED') ? [[id, attempt.status]] : [],
+                    ),
+                ),
+            );
             setEligible(ids);
             setUncertain(
                 new Set(
@@ -187,7 +204,10 @@ export function useChapterBatch({
                     return;
                 }
             }
-            if (foregroundRunActive) { runningRef.current = false; return; }
+            if (foregroundRunActive) {
+                runningRef.current = false;
+                return;
+            }
             foregroundRunActive = true;
             const owner = new AbortController();
             const graceful = new AbortController();

@@ -1,7 +1,8 @@
 # Review — MOB-FEAT-021, aquisição volátil no aparelho
 
 - Spec revisada: `spec.md`, direção humana de 2026-11-01.
-- Implementação/revisão: working-tree sha256:751f485409b07f18d689b9d6ab37b2b133be8503c09c2e2ca570a8c5ac7bf1d3
+- Implementação/revisão: commit 1b07b7c708390f52ad8ddd8920fc820f4e009883 ([revalidação automatizada da integração](../../../active/mobile-automation-2026-12-06.md)).
+- Referência histórica da revisão original: working-tree sha256:751f485409b07f18d689b9d6ab37b2b133be8503c09c2e2ca570a8c5ac7bf1d3
 - Gate corrente: `open`; dependências019/026/027/051 `verification-pending` antes do plano.
 - Verdict: `verification-pending`.
 - Revisão independente: /root/volatile_specs, 2026-11-02.
@@ -40,8 +41,8 @@ e [review independente](evidence/volatile-spec-and-plan-review-2026-11-02.md).
 
 TASK-001..006 estão executadas; TASK-007 é verificação real aberta, sem código
 placeholder. Esta conclusão não é `implemented`, aceite físico ou de operação
-pública. Provider pago/mídia real/deploy não foram utilizados. Rebase de headers
-e specs:check são executados após o fechamento documental.
+pública. Provider pago/mídia real/deploy não foram utilizados. A rodada de 2026-11-02 previa conferir os checksums em `pnpm specs:check`
+após o fechamento documental.
 
 ## Revalidação em 2026-11-03
 

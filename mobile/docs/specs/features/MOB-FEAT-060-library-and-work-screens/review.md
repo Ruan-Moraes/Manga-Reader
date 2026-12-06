@@ -1,7 +1,8 @@
 # Review — MOB-FEAT-060
 
 - Spec revisada: `spec.md`
-- Implementação/revisão: working-tree sha256:2339ec4bb7f8d942ab563185f86146c197170107c2e6b8ca6bc119986274ac87 (sem commit: árvore de trabalho da branch `feat/auth-refresh-rotation`)
+- Implementação/revisão: commit 1b07b7c708390f52ad8ddd8920fc820f4e009883 ([revalidação automatizada da integração](../../../active/mobile-automation-2026-12-06.md)).
+- Referência histórica da revisão original: working-tree sha256:2339ec4bb7f8d942ab563185f86146c197170107c2e6b8ca6bc119986274ac87 (sem commit: árvore de trabalho da branch `feat/auth-refresh-rotation`)
 - Gate na entrada do planejamento: `open`
 - Dependências verificadas: MOB-FEAT-055 e MOB-FEAT-057 (`verification-pending`)
 - Verdict: `verification-pending`
@@ -89,3 +90,12 @@ Nota: a review da 055 usa checksum de working tree e diverge assim que a árvore
 
 Os 13 critérios estão implementados com evidência automatizada. Verdict `verification-pending` porque TASK-010
 (verificação visual no iOS Simulator e Android físico) continua aberta.
+
+## Revisão de estados e posição de leitura em 2026-11-11
+
+A [MOB-FEAT-055/AC-011](../MOB-FEAT-055-works-chapters-batch-reader/spec.md#ac-011--estados-de-tradução-por-página-e-capítulo)
+define os estados por página e capítulo. A biblioteca considera as evidências de
+tentativas para distinguir falha de capítulo incompleto. O
+[teste do modelo](../../../../src/widgets/local-translation-library/model/__tests__/libraryOverview.test.ts)
+cobre capítulo incompleto e descarte de posição de leitura inválida. A TASK-012
+continua aberta para validação física.

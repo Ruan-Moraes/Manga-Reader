@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react-native';
 
 import AuthLayout from '@/app/(auth)/_layout';
-import PlatformTabsLayout from '@/app/platform/(tabs)/_layout';
 import PlatformLayout from '@/app/platform/_layout';
-import ReaderPreviewLayout from '@/app/reader-preview/_layout';
+import PlatformTabsLayout from '@/app/platform/(tabs)/_layout';
 import ReaderLayout from '@/app/reader/_layout';
+import ReaderPreviewLayout from '@/app/reader-preview/_layout';
 import SettingsLayout from '@/app/settings/_layout';
 import { useTheme } from '@/shared/theme';
 

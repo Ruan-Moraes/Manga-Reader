@@ -5,7 +5,7 @@ Este diretório é o contrato comportamental do Toonlira Mobile. O README do mó
 ## Artefatos
 
 - `baseline/`: fotografia verificável do comportamento existente, identificada por `OBS-*`.
-- `features/`: Target Specs futuras, identificadas por `AC-*`.
+- `features/`: Target Specs com requisitos identificados por `AC-*`, desde a proposta até a implementação ou substituição.
 - [`../decisions/`](../decisions/): decisões duráveis de produto, arquitetura ou processo.
 - `_templates/`: formatos obrigatórios de spec, tasks, review e decisão.
 - `registry.md`: índice de todos os artefatos normativos.
@@ -65,7 +65,7 @@ Ao substituir um contrato, preencher `supersedes`/`superseded_by` nos dois artef
 
 Target Specs usam critérios `AC-001`, `AC-002`, etc. Cada critério precisa de exatamente uma linha em `tasks.md`, uma linha em `review.md` e ao menos uma entrada `evidence` no manifesto. Evidência manual só existe após execução real; nunca é inferida ou fabricada. Baselines usam `OBS-*`; seus testes preservam uma fotografia substituível, não uma promessa futura. Não existe meta percentual arbitrária de cobertura.
 
-`implemented` exige checklist integralmente concluído, verdict `approved`, drift persistido e referência imutável. `verification-pending` exige ao menos uma task aberta, verdict homônimo e descrição explícita do que falta. Reviews apontam para commit completo ou checksum SHA-256 reproduzível da implementação em `docs/`, `scripts/` e `src/`.
+`implemented` exige checklist integralmente concluído, verdict `approved`, drift persistido e referência imutável. `verification-pending` exige ao menos uma task aberta, verdict homônimo e descrição explícita do que falta. Para uma revisão integrada, registre o commit completo conferido e vincule a evidência correspondente. Antes da integração, o review pode usar o checksum SHA-256 reproduzível calculado pelo [validador de integridade](../../scripts/lib/sdd-integrity.mjs). O checksum cobre código, recursos, scripts, configuração e artefatos SDD conforme [MOB-DEC-003](../decisions/MOB-DEC-003-verification-and-evidence-integrity.md).
 
 Mappings exatos em `coverage.json` prevalecem sobre patterns. Isso permite que testes, índices e capturas dentro de diretórios de governança sejam classificados como `evidence` sem perder o pattern geral de suporte.
 

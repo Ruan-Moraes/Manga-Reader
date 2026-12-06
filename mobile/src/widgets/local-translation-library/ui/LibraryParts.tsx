@@ -1,6 +1,6 @@
+import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
 import { Image } from 'expo-image';
-import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useTheme } from '@/shared/theme';

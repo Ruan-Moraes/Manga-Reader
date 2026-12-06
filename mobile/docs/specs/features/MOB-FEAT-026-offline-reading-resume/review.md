@@ -1,7 +1,8 @@
 # Review — MOB-FEAT-026
 
 - Spec revisada: `spec.md`
-- Implementação/revisão: working-tree sha256:751f485409b07f18d689b9d6ab37b2b133be8503c09c2e2ca570a8c5ac7bf1d3
+- Implementação/revisão: commit 1b07b7c708390f52ad8ddd8920fc820f4e009883 ([revalidação automatizada da integração](../../../active/mobile-automation-2026-12-06.md)).
+- Referência histórica da revisão original: working-tree sha256:751f485409b07f18d689b9d6ab37b2b133be8503c09c2e2ca570a8c5ac7bf1d3
 - Gate na entrada do planejamento: `open`
 - Dependências verificadas: `MOB-FEAT-025` em verificação
 - Verdict: `verification-pending`
@@ -48,4 +49,4 @@ Checksum global atualizado após o refinamento aprovado de gestos do leitor.
 A evidência histórica acima não é renovada por este vínculo; suas pendências
 continuam abertas. Ver [review do refinamento](../MOB-FEAT-052-reader-gestures/review.md).
 
-Rebase C06 (2026-09-12): referência global recalculada para a árvore local com recuperação compartilhada. Escopo (arquivo externo: `perfomance_app/mobile/docs/active/performance-evidence/recovery-2026-09-12/review.md`). Não altera verdict nem valida implementações locais de outras tarefas ou medições físicas.
+Registros históricos de revalidação global aplicáveis a esta revisão: [Correção C06](../../../legacy/README.md#correção-c06).

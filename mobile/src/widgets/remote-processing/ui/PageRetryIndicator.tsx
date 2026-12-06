@@ -79,7 +79,11 @@ export function PageRetryIndicator({ pageId, onTranslated, ...options }: Props) 
                     {processing ? (
                         <ActivityIndicator size="small" color={tokens.accentText} />
                     ) : (
-                        <Icon name={failed ? 'alert-circle-outline' : uncertain ? 'time-outline' : 'document-outline'} size={metrics.icon.md} color={failed ? tokens.danger : tokens.muted} />
+                        <Icon
+                            name={failed ? 'alert-circle-outline' : uncertain ? 'time-outline' : 'document-outline'}
+                            size={metrics.icon.md}
+                            color={failed ? tokens.danger : tokens.muted}
+                        />
                     )}
                 </View>
                 <View style={{ flexShrink: 1, gap: 2 }}>

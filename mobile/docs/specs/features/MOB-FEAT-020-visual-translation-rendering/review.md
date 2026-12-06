@@ -1,7 +1,8 @@
 # Review — MOB-FEAT-020, candidata6 e limites correntes
 
 - Spec revisada: spec.md, direção humana de 2026-11-01.
-- Implementação/revisão: working-tree sha256:751f485409b07f18d689b9d6ab37b2b133be8503c09c2e2ca570a8c5ac7bf1d3
+- Implementação/revisão: commit 1b07b7c708390f52ad8ddd8920fc820f4e009883 ([revalidação automatizada da integração](../../../active/mobile-automation-2026-12-06.md)).
+- Referência histórica da revisão original: working-tree sha256:751f485409b07f18d689b9d6ab37b2b133be8503c09c2e2ca570a8c5ac7bf1d3
 - Referência consolidada com coverage e validação documental; somente os headers de checksum das demais reviews foram reconciliados, com recibo local.
 - Gate corrente: open; dependência019 verification-pending antes do plano.
 - Data da atualização: 2026-11-03.
@@ -47,6 +48,9 @@ A rodada privada c6 executou em AMD64/COS125, com pipeline e oito cenários
 nativos aprovados e recursos removidos; ver [audit atualizado](evidence/volatile-candidate-6-completion-audit-2026-11-03.md).
 AC-006 tem evidência nova para memória, falhas, timeout, recuperação e restart;
 cancelamento explícito nesse alvo não foi exercitado e permanece aberto.
+A [prova privada posterior da candidata 7](../../../../../api/apps/translation-gateway/docs/verification/volatile-candidate-7-amd64-2026-11-03.md)
+exercitou cancelamento do processo filho nativo. Desconexão HTTP, cancelamento
+pelo Android e a verificação física continuam em aberto.
 A prova iOS/offline e a matriz física da 021 também permanecem abertas.
 As afirmações anteriores sobre autorização e ausência de execução são histórico
 anterior à nova autorização; não alteram o verdict nem concluem a feature.
@@ -64,5 +68,5 @@ Não altera o verdict nem conclui a feature.
 A pilha `feat/glossary-names-and-reader-fade` (commit `f0a6eb01`) registrou nestes arquivos a validação do renderer
 no pipeline armazenado (v1): lotes pagos do corpus de 50 páginas, fontes Noto, WebP, manifesto com `quality`. Esse
 registro continua no histórico do git (`git show f0a6eb01:mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/<arquivo>`).
-Na integração com a branch do PR, o renderer passou a rodar na pipeline volátil (v2); ver
-`api/apps/translation-gateway/docs/architecture/volatile-pipeline-port.md`.
+Na integração com a branch do PR, o renderer passou a rodar na pipeline volátil (v2).
+Consulte o [registro da integração](../../../../../api/apps/translation-gateway/docs/architecture/volatile-pipeline-port.md).

@@ -1,7 +1,8 @@
 # Review — MOB-FEAT-063
 
 - Spec revisada: `spec.md`
-- Implementação/revisão: working-tree sha256:2339ec4bb7f8d942ab563185f86146c197170107c2e6b8ca6bc119986274ac87 (sem commit: árvore de trabalho da branch `feat/auth-refresh-rotation`)
+- Implementação/revisão: commit 1b07b7c708390f52ad8ddd8920fc820f4e009883 ([revalidação automatizada da integração](../../../active/mobile-automation-2026-12-06.md)).
+- Referência histórica da revisão original: working-tree sha256:2339ec4bb7f8d942ab563185f86146c197170107c2e6b8ca6bc119986274ac87 (sem commit: árvore de trabalho da branch `feat/auth-refresh-rotation`)
 - Gate na entrada do planejamento: `open`
 - Dependências verificadas: MOB-FEAT-055, MOB-FEAT-057 e MOB-FEAT-062 (`verification-pending`)
 - Verdict: `verification-pending`
@@ -84,7 +85,7 @@ Desvios mantidos: botão de expandir o painel (052), "Original" no ajuste (D18),
 | `pnpm lint:fsd`     | pass                                                      |
 | `pnpm test:ci`      | pass — 165 suítes, 1249 testes (2026-11-10)               |
 | `pnpm format:check` | fail — só arquivos com mudanças anteriores a esta feature |
-| `pnpm specs:check`  | fail — só os 13 checksums anteriores (017–054)            |
+| `pnpm specs:check`  | fail — 13 checksums na revisão de novembro (017–054)      |
 | `pnpm check`        | fail — interrompido pelo `specs:check`                    |
 
 ## Ajustes pedidos em 2026-11-10
@@ -114,5 +115,7 @@ Desvios mantidos: botão de expandir o painel (052), "Original" no ajuste (D18),
 
 ## Conclusão
 
-Os 9 critérios estão implementados com evidência automatizada. Verdict `verification-pending` porque TASK-010
-(verificação visual) continua aberta.
+A tabela registra evidência automatizada para os critérios da revisão. O verdict
+`verification-pending` preserva a verificação visual da TASK-010 e a prova em
+Android físico do AC-010, prevista na TASK-012. O checksum no início desta
+review referencia a árvore observada em novembro.

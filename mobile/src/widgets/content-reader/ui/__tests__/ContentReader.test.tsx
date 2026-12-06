@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AccessibilityInfo, Animated, FlatList, StatusBar, Text } from 'react-native';
-import { act, fireEvent, render } from '@testing-library/react-native';
 import { Image } from 'expo-image';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { DEFAULT_TEXT_READER_PREFERENCES, DEFAULT_USER_SETTINGS } from '@/entities/user-setting';

@@ -6,7 +6,14 @@ import { backgroundBatchManager } from '../backgroundBatchManager';
 import { runDurableChapterBatch } from '../durableChapterBatch';
 
 jest.mock('@/entities/remote-processing-attempt', () => ({
-    chapterBatchQueueRepository: { create: jest.fn(), getOpen: jest.fn(), setRun: jest.fn(), setItem: jest.fn(), pauseInterrupted: jest.fn(async () => undefined), stopRequested: jest.fn(async () => false) },
+    chapterBatchQueueRepository: {
+        create: jest.fn(),
+        getOpen: jest.fn(),
+        setRun: jest.fn(),
+        setItem: jest.fn(),
+        pauseInterrupted: jest.fn(async () => undefined),
+        stopRequested: jest.fn(async () => false),
+    },
 }));
 jest.mock('../androidBatchService', () => ({
     startAndroidBatchService: jest.fn(),
@@ -48,10 +55,18 @@ it('never submits when notifications are unavailable and closes the unused queue
 
 it('keeps the job in the service while no screen subscribes and publishes its completion', async () => {
     let work!: () => Promise<void>;
-    (chapterBatchQueueRepository.getOpen as jest.Mock).mockResolvedValueOnce({
-        id: 'run2', projectId: 'p', state: 'active', items: [{ pageId: 'a', position: 0, state: 'pending' }],
-    }).mockResolvedValueOnce(null);
-    (startAndroidBatchService as jest.Mock).mockImplementationOnce(async (_run, _project, _text, fn) => { work = fn; return true; });
+    (chapterBatchQueueRepository.getOpen as jest.Mock)
+        .mockResolvedValueOnce({
+            id: 'run2',
+            projectId: 'p',
+            state: 'active',
+            items: [{ pageId: 'a', position: 0, state: 'pending' }],
+        })
+        .mockResolvedValueOnce(null);
+    (startAndroidBatchService as jest.Mock).mockImplementationOnce(async (_run, _project, _text, fn) => {
+        work = fn;
+        return true;
+    });
     (androidBatchServiceState as jest.Mock).mockResolvedValue({ running: true, stopRequested: false });
     (runDurableChapterBatch as jest.Mock).mockImplementationOnce(async (_run, _input, deps) => {
         await deps.onProgress({ statuses: { a: 'saved' }, completed: 1, total: 1 });
@@ -65,9 +80,15 @@ it('keeps the job in the service while no screen subscribes and publishes its co
 });
 
 it('offers interrupted work only after recovery and does not submit on denied resume', async () => {
-    const paused = { id: 'run3', projectId: 'p', state: 'paused', items: [
-        { pageId: 'a', position: 0, state: 'unknown' }, { pageId: 'b', position: 1, state: 'pending' },
-    ] };
+    const paused = {
+        id: 'run3',
+        projectId: 'p',
+        state: 'paused',
+        items: [
+            { pageId: 'a', position: 0, state: 'unknown' },
+            { pageId: 'b', position: 1, state: 'pending' },
+        ],
+    };
     (chapterBatchQueueRepository.getOpen as jest.Mock).mockResolvedValueOnce(paused).mockResolvedValueOnce({ ...paused, state: 'active' });
     (startAndroidBatchService as jest.Mock).mockResolvedValueOnce(false);
     await backgroundBatchManager.recover();

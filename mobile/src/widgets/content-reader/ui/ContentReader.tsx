@@ -11,35 +11,24 @@ import {
     type TextReaderPreferences,
 } from '@/entities/user-setting';
 import { MOTION_EASING, ThemePaletteProvider, useTheme } from '@/shared/theme';
-import { AppText, BackButton, BottomSheet, Button, Icon, IconButton, Input, PressableBox as Pressable, ProgressFill, SegmentedControl } from '@/shared/ui';
+import { AppText, BackButton, Button, Icon, IconButton, PressableBox as Pressable, ProgressFill } from '@/shared/ui';
 
 import { effectiveImageMode, type ReaderDocument, type ReaderLocation, restoreLocationById } from '../model/contentReader';
 import { textReaderPalette } from '../model/textReader';
 import { useReaderInteraction } from '../model/useReaderInteraction';
 import { ImageViewport } from './ImageViewport';
+import { type ReaderChapterNavigation, ReaderChapterSheet } from './ReaderChapterSheet';
 import { type ReaderControlSection, ReaderPanel } from './ReaderPanel';
 import { ReaderRevealGesture } from './ReaderRevealGesture';
 import { TextViewport } from './TextViewport';
 import { ZoomableSurface } from './ZoomableSurface';
 
-const CHAPTER_SORT_OPTIONS = ['numeric', 'alphabetic'] as const;
-type ChapterSort = (typeof CHAPTER_SORT_OPTIONS)[number];
-
-function normalizeChapterSearch(value: string, language: string) {
-    return value.toLocaleLowerCase(language).normalize('NFD').replace(/\p{M}/gu, '').trim();
-}
+export type { ReaderChapterNavigation } from './ReaderChapterSheet';
 
 /** Kit reader bars (063): fixed side columns keep the chapter title centred. */
 const KIT_SIDE_WIDTH = 96;
 
 const ignoreLocation = () => undefined;
-
-/** Chapters of the work being read (063); only the local work reader provides them. */
-export interface ReaderChapterNavigation {
-    items: readonly { id: string; title: string }[];
-    currentId: string;
-    onSelect(id: string): void;
-}
 
 /** End of chapter in the vertical flow (063). `work` returns to the work screen; `back` just leaves the reader. */
 export interface ReaderEndOfChapter {
@@ -115,7 +104,7 @@ function ReaderSession({
     blockingState,
     settingsSheet,
 }: ContentReaderProps) {
-    const { t, i18n } = useTranslation('reader');
+    const { t } = useTranslation('reader');
 
     const { colorScheme, metrics, motion, radii, spacing, tokens, minimumTouchTarget, decorativeMotionEnabled } = useTheme();
 
@@ -128,22 +117,6 @@ function ReaderSession({
     const [showOverflow, setShowOverflow] = useState(false);
     const [screenReader, setScreenReader] = useState(false);
     const [chapterListOpen, setChapterListOpen] = useState(false);
-    const [chapterQuery, setChapterQuery] = useState('');
-    const [chapterSort, setChapterSort] = useState<ChapterSort>('numeric');
-    const language = i18n.resolvedLanguage ?? i18n.language;
-    const visibleChapters = useMemo(() => {
-        if (!chapters) return [];
-        const query = normalizeChapterSearch(chapterQuery, language);
-        const collator = new Intl.Collator(language, { numeric: chapterSort === 'numeric', sensitivity: 'base' });
-        return chapters.items
-            .filter(item => normalizeChapterSearch(item.title, language).includes(query))
-            .sort((left, right) => collator.compare(left.title, right.title));
-    }, [chapterQuery, chapterSort, chapters, language]);
-
-    const closeChapterList = () => {
-        setChapterListOpen(false);
-        setChapterQuery('');
-    };
 
     const imageDocument = document.kind === 'IMAGE_SEQUENCE' ? document : null;
 
@@ -674,65 +647,7 @@ function ReaderSession({
                 {settingsSheet ? settingsSheet.content : null}
                 {comparisonControls}
             </ReaderPanel>
-            {chapters ? (
-                <BottomSheet visible={chapterListOpen} onClose={closeChapterList} closeLabel={t('kit.close')} title={t('kit.chapterListTitle')}>
-                    <View>
-                        <Input
-                            accessibilityLabel={t('kit.chapterSearch')}
-                            placeholder={t('kit.chapterSearch')}
-                            value={chapterQuery}
-                            onChange={setChapterQuery}
-                            autoCapitalize="none"
-                            returnKeyType="search"
-                            leading={<Icon name="search-outline" size={metrics.icon.md} decorative />}
-                        />
-                        <SegmentedControl
-                            label={t('kit.chapterSort')}
-                            value={chapterSort}
-                            options={CHAPTER_SORT_OPTIONS}
-                            optionLabel={option => t(`kit.chapterSortOptions.${option}`)}
-                            onChange={setChapterSort}
-                        />
-                    </View>
-                    <View style={{ gap: spacing.xs }}>
-                        {visibleChapters.length === 0 ? (
-                            <AppText variant="caption" tone="muted" accessibilityLiveRegion="polite">
-                                {t('kit.chapterSearchEmpty')}
-                            </AppText>
-                        ) : null}
-                        {visibleChapters.map(item => {
-                            const selected = item.id === chapters.currentId;
-                            return (
-                                <Pressable
-                                    key={item.id}
-                                    accessibilityRole="radio"
-                                    accessibilityState={{ selected, checked: selected }}
-                                    accessibilityLabel={item.title}
-                                    accessibilityHint={selected ? t('kit.currentChapter') : undefined}
-                                    onPress={() => {
-                                        closeChapterList();
-                                        if (!selected) chapters.onSelect(item.id);
-                                    }}
-                                    style={({ pressed }) => ({
-                                        alignItems: 'center',
-                                        backgroundColor: pressed ? tokens.surfacePressed : selected ? tokens.surfaceSelected : 'transparent',
-                                        borderRadius: radii.control,
-                                        flexDirection: 'row',
-                                        gap: spacing.md,
-                                        minHeight: Math.max(minimumTouchTarget, metrics.row.single),
-                                        paddingHorizontal: spacing.sm,
-                                    })}
-                                >
-                                    <AppText variant="label" tone={selected ? 'accent' : 'default'} style={{ flex: 1 }} numberOfLines={2}>
-                                        {item.title}
-                                    </AppText>
-                                    {selected ? <Icon name="checkmark" size={metrics.icon.md} /> : null}
-                                </Pressable>
-                            );
-                        })}
-                    </View>
-                </BottomSheet>
-            ) : null}
+            {chapters ? <ReaderChapterSheet chapters={chapters} visible={chapterListOpen} onClose={() => setChapterListOpen(false)} /> : null}
         </View>
     );
 }

@@ -1,7 +1,8 @@
 # Review — MOB-FEAT-052
 
 - Spec revisada: spec.md, plano humano aprovado em 2026-09-09.
-- Implementação/revisão: working-tree sha256:751f485409b07f18d689b9d6ab37b2b133be8503c09c2e2ca570a8c5ac7bf1d3
+- Implementação/revisão: commit 1b07b7c708390f52ad8ddd8920fc820f4e009883 ([revalidação automatizada da integração](../../../active/mobile-automation-2026-12-06.md)).
+- Referência histórica da revisão original: working-tree sha256:751f485409b07f18d689b9d6ab37b2b133be8503c09c2e2ca570a8c5ac7bf1d3
 - Gate na entrada: open; MOB-FEAT-051 em verification-pending (dependência executada).
 - Verdict: `verification-pending`
 
@@ -22,6 +23,8 @@ Nenhuma divergência funcional conhecida nos testes; validação nativa incomple
 
 ## Gates
 
+Resultados da execução de 2026-09-09:
+
 - TypeScript, ESLint, FSD e Jest: pass (103 suítes, 638 testes).
 - pnpm check: specs, tipos, ESLint e FSD passaram; parou em format:check.
   Os 36 arquivos apontados também falham usando seu conteúdo do index anterior.
@@ -37,7 +40,7 @@ Nenhuma divergência funcional conhecida nos testes; validação nativa incomple
 falha de injeção de toque/scroll via CUA, ausência de Android e de métricas antes/depois.
 TASK-006 permanece aberta; não marcar implemented sem essa verificação.
 
-Rebase C06 (2026-09-12): referência global recalculada para a árvore local com recuperação compartilhada. Escopo (arquivo externo: `perfomance_app/mobile/docs/active/performance-evidence/recovery-2026-09-12/review.md`). Não altera verdict nem valida implementações locais de outras tarefas ou medições físicas.
+Registros históricos de revalidação global aplicáveis a esta revisão: [Correção C06](../../../legacy/README.md#correção-c06).
 
 ## Regressão de 2026-11-11
 

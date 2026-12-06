@@ -59,12 +59,21 @@ export async function startAndroidBatchService(
     try {
         if (Number(Platform.Version) >= 33) {
             const granted = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
-            if (granted !== PermissionsAndroid.RESULTS.GRANTED) { activeRunId = undefined; return false; }
+            if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+                activeRunId = undefined;
+                return false;
+            }
         }
-        if (!(await native.notificationsAllowed())) { activeRunId = undefined; return false; }
+        if (!(await native.notificationsAllowed())) {
+            activeRunId = undefined;
+            return false;
+        }
         pendingWork = work;
         const accepted = new Promise<boolean>(resolve => {
-            acknowledge = () => { if (timer) clearTimeout(timer); resolve(true); };
+            acknowledge = () => {
+                if (timer) clearTimeout(timer);
+                resolve(true);
+            };
             timer = setTimeout(() => resolve(false), 10000);
         });
         await native.start(runId, projectId, text.title, text.starting, text.stop, text.stopping, text.channel);
@@ -99,5 +108,7 @@ export async function finishAndroidBatchService(text: TranslationNotificationTex
         await native.finish(runId, completed ? text.completedTitle : text.interruptedTitle, completed ? text.completed : text.interrupted);
         // Let Android remove the foreground service before the headless task returns.
         for (let attempt = 0; attempt < 20 && (await native.state(runId)).running; attempt += 1) await new Promise(resolve => setTimeout(resolve, 100));
-    } finally { activeRunId = undefined; }
+    } finally {
+        activeRunId = undefined;
+    }
 }

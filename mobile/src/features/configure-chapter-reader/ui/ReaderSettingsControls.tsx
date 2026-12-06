@@ -6,7 +6,6 @@ import type { ReaderBackground, ReaderSettings, ReadingDirection, ReadingFit, Re
 import { darkTokens, lightTokens, useTheme } from '@/shared/theme';
 import { ChoiceCards, FormSection, type IconName, RangeSlider, SectionStack, SegmentedControl, SwatchPicker, SwitchRow } from '@/shared/ui';
 
-
 const MODES: readonly ReadingMode[] = ['VERTICAL', 'PAGED', 'DOUBLE'];
 const DIRECTIONS: readonly ReadingDirection[] = ['LTR', 'RTL', 'WEBTOON'];
 const FITS: readonly ReadingFit[] = ['WIDTH', 'HEIGHT', 'ORIGINAL'];

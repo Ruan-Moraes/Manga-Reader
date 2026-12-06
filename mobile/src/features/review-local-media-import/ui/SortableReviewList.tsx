@@ -62,7 +62,11 @@ function ReviewListLayout({ availableWidth, ...props }: Props & { availableWidth
                 const slot = grid ? resolveReviewSlot(index, columnCount, itemWidth, spacing.sm, rowPitch) : undefined;
 
                 return (
-                    <Reanimated.View style={[style, slot && { position: 'absolute', left: slot.x, top: slot.y, width: itemWidth }, rowStyle]} onLayout={onLayout} {...{ onFocusCapture }}>
+                    <Reanimated.View
+                        style={[style, slot && { position: 'absolute', left: slot.x, top: slot.y, width: itemWidth }, rowStyle]}
+                        onLayout={onLayout}
+                        {...{ onFocusCapture }}
+                    >
                         {children}
                     </Reanimated.View>
                 );
@@ -96,9 +100,7 @@ function ReviewListLayout({ availableWidth, ...props }: Props & { availableWidth
                                 renderItem={renderItem}
                             />
                         )}
-                        getItemLayout={
-                            grid ? (_data, index) => ({ index, length: rowPitch, offset: Math.floor(index / columnCount) * rowPitch }) : undefined
-                        }
+                        getItemLayout={grid ? (_data, index) => ({ index, length: rowPitch, offset: Math.floor(index / columnCount) * rowPitch }) : undefined}
                         initialNumToRender={grid ? 8 : 6}
                         maxToRenderPerBatch={8}
                         windowSize={5}

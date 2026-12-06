@@ -1,7 +1,8 @@
 # Review — MOB-FEAT-019, tradução contextual volátil
 
 - Spec revisada: `spec.md`, direção humana de 2026-11-01.
-- Implementação/revisão: working-tree sha256:751f485409b07f18d689b9d6ab37b2b133be8503c09c2e2ca570a8c5ac7bf1d3
+- Implementação/revisão: commit 1b07b7c708390f52ad8ddd8920fc820f4e009883 ([revalidação automatizada da integração](../../../active/mobile-automation-2026-12-06.md)).
+- Referência histórica da revisão original: working-tree sha256:751f485409b07f18d689b9d6ab37b2b133be8503c09c2e2ca570a8c5ac7bf1d3
 - Gate corrente: `open`; 018 estava `verification-pending` antes do plano.
 - Verdict: `verification-pending`.
 - Revisão independente: /root/volatile_specs, 2026-11-02.
@@ -33,10 +34,12 @@ técnica foi identificada na conferência independente dos seis ACs.
 - Candidata5: HTTP privado8OCR/7Translate, matriz8/22, visual9/9; sem conteúdo
   em arquivos/SQL/logs, sem OOM e pids.events=max0. Não herda aceite da c4.
 - Mobile runtime não foi alterado nesta etapa; gate completo anterior987testes.
-- Após fechamento documental: rebase de headers e `pnpm specs:check`.
+- A rodada de 2026-11-02 previa conferir o checksum em `pnpm specs:check`
+  após o fechamento documental.
 - [Evidência atual](evidence/volatile-contextual-verification-2026-11-02.md).
 
-Código técnico executado; TASK-006/007 são verificações reais abertas, incluindo
-qualidade humana e operação/políticas. Não é `implemented` nem aprovação pública.
-A aquisição 021 continua ausente na revisão corrente; a abertura sequencial só
-pode ocorrer após validar este fechamento documental, conforme DEC-008.
+A revisão de 2026-11-02 confirmou o escopo técnico da 019. TASK-006/007
+continuam abertas para qualidade humana, políticas e admissão operacional.
+A aquisição ficou fora da rodada. A [021](../MOB-FEAT-021-local-translation-result-reader/spec.md)
+registra sua abertura sequencial conforme DEC-008, a implementação posterior
+e a verificação física pendente.

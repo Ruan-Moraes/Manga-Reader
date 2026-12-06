@@ -26,7 +26,8 @@ interface Props {
 }
 
 const VIEW_MODES = ['grid', 'list'] as const;
-const normalizePositions = (items: LocalMediaImportItem[]): LocalMediaImportItem[] => items.map((item, position) => (item.position === position ? item : { ...item, position }));
+const normalizePositions = (items: LocalMediaImportItem[]): LocalMediaImportItem[] =>
+    items.map((item, position) => (item.position === position ? item : { ...item, position }));
 
 export function LocalMediaReviewPanel({ draft, onDraftChange, controller, afterReview, renderItemMeta, onContinue, onRestart }: Props) {
     const { t } = useTranslation('launcher');
@@ -119,11 +120,7 @@ export function LocalMediaReviewPanel({ draft, onDraftChange, controller, afterR
         <>
             <View style={{ flex: 1, gap: spacing.sm, minHeight: 0 }}>
                 {draft.confirmedAt ? (
-                    <StatusMessage
-                        tone="success"
-                        title={t('offline.review.confirmedTitle')}
-                        description={t('offline.review.confirmedDescription')}
-                    />
+                    <StatusMessage tone="success" title={t('offline.review.confirmedTitle')} description={t('offline.review.confirmedDescription')} />
                 ) : null}
                 <View testID="local-media-review-header" style={{ alignItems: 'center', flexDirection: 'row', gap: spacing.sm }}>
                     <AppText variant="label" style={{ flex: 1, minWidth: 0 }}>

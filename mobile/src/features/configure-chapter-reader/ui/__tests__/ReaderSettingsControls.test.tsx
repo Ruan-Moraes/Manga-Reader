@@ -10,12 +10,7 @@ import { ReaderSettingsControls } from '../ReaderSettingsControls';
 function ControlledReaderSettingsControls() {
     const [value, setValue] = useState(DEFAULT_USER_SETTINGS.reader);
 
-    return (
-        <ReaderSettingsControls
-            onChange={patch => setValue(current => ({ ...current, ...patch }))}
-            value={value}
-        />
-    );
+    return <ReaderSettingsControls onChange={patch => setValue(current => ({ ...current, ...patch }))} value={value} />;
 }
 
 describe('MOB-FEAT-031 reader settings controls', () => {
@@ -117,12 +112,7 @@ it('separa categorias compactas e mantém ajuda e alteração de preferências',
     const onChange = jest.fn();
     const node = (category: 'reading' | 'appearance') => (
         <ThemeProvider waitForPlatform={false}>
-            <ReaderSettingsControls
-                compact
-                category={category}
-                onChange={onChange}
-                value={DEFAULT_USER_SETTINGS.reader}
-            />
+            <ReaderSettingsControls compact category={category} onChange={onChange} value={DEFAULT_USER_SETTINGS.reader} />
         </ThemeProvider>
     );
     const screen = render(node('reading'));

@@ -1,7 +1,8 @@
 # Review — MOB-FEAT-055
 
 - Spec revisada: `spec.md`
-- Implementação/revisão: working-tree sha256:2339ec4bb7f8d942ab563185f86146c197170107c2e6b8ca6bc119986274ac87 (sem commit: a implementação está na árvore de trabalho da branch `feat/auth-refresh-rotation`)
+- Implementação/revisão: commit 1b07b7c708390f52ad8ddd8920fc820f4e009883 ([revalidação automatizada da integração](../../../active/mobile-automation-2026-12-06.md)).
+- Referência histórica da revisão original: working-tree sha256:2339ec4bb7f8d942ab563185f86146c197170107c2e6b8ca6bc119986274ac87 (sem commit: a implementação está na árvore de trabalho da branch `feat/auth-refresh-rotation`)
 - Gate na entrada do planejamento: `open`
 - Dependências verificadas: MOB-FEAT-017, MOB-FEAT-021, MOB-FEAT-025 e MOB-FEAT-051 (`verification-pending`)
 - Verdict: `verification-pending`

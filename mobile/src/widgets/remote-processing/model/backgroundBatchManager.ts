@@ -53,7 +53,9 @@ export const backgroundBatchManager = {
             const pausedRun = await chapterBatchQueueRepository.getOpen();
             publish({ pausedRun });
             recovered = true;
-        })().finally(() => { recovering = undefined; });
+        })().finally(() => {
+            recovering = undefined;
+        });
         await recovering;
     },
     async discardPaused() {
@@ -96,48 +98,45 @@ export const backgroundBatchManager = {
             const stopSignal = stop.signal;
             const signal = abort.signal;
             publish({ projectId, running: true, stopping: false, progress: null, stoppedBy: null, pausedRun: null });
-            const started = await service.startAndroidBatchService(
-                current.id,
-                projectId,
-                text,
-                async () => {
-                    let completed = false;
-                    try {
-                        const controller = createChapterBatchController({
-                            start: startRemoteProcessingController,
-                            acquire: acquireRemoteTranslationResultController,
-                            sleep: ms => new Promise(resolve => setTimeout(resolve, ms)),
-                            maxPolls: 5,
-                        });
-                        const result = await runDurableChapterBatch(
-                            current,
-                            { capabilities, locale: getCurrentLanguage(), signal, stopSignal },
-                            {
-                                controller,
-                                queue,
-                                now: Date.now,
-                                async onProgress(progress) {
-                                    publish({ progress });
-                                    const nativeState = await service.androidBatchServiceState(current.id);
-                                    if (!nativeState.running || nativeState.stopRequested || (await queue.stopRequested(current.id))) stop?.abort();
-                                    const alreadySaved = current.items.filter(item => item.state === 'saved').length;
-                                    await service.updateAndroidBatchNotification(text, alreadySaved + progress.completed, current.items.length).catch(() => undefined);
-                                },
+            const started = await service.startAndroidBatchService(current.id, projectId, text, async () => {
+                let completed = false;
+                try {
+                    const controller = createChapterBatchController({
+                        start: startRemoteProcessingController,
+                        acquire: acquireRemoteTranslationResultController,
+                        sleep: ms => new Promise(resolve => setTimeout(resolve, ms)),
+                        maxPolls: 5,
+                    });
+                    const result = await runDurableChapterBatch(
+                        current,
+                        { capabilities, locale: getCurrentLanguage(), signal, stopSignal },
+                        {
+                            controller,
+                            queue,
+                            now: Date.now,
+                            async onProgress(progress) {
+                                publish({ progress });
+                                const nativeState = await service.androidBatchServiceState(current.id);
+                                if (!nativeState.running || nativeState.stopRequested || (await queue.stopRequested(current.id))) stop?.abort();
+                                const alreadySaved = current.items.filter(item => item.state === 'saved').length;
+                                await service
+                                    .updateAndroidBatchNotification(text, alreadySaved + progress.completed, current.items.length)
+                                    .catch(() => undefined);
                             },
-                        );
-                        publish({ stoppedBy: result.stoppedBy });
-                        completed = current.items.every(item => item.state === 'saved' || result.statuses[item.pageId] === 'saved');
-                    } catch {
-                        publish({ stoppedBy: 'storage-unavailable' });
-                    } finally {
-                        stop = undefined;
-                        abort = undefined;
-                        await service.finishAndroidBatchService(text, completed).catch(() => undefined);
-                        const pausedRun = await queue.getOpen().catch(() => null);
-                        publish({ running: false, notificationActive: false, stopping: false, pausedRun });
-                    }
-                },
-            );
+                        },
+                    );
+                    publish({ stoppedBy: result.stoppedBy });
+                    completed = current.items.every(item => item.state === 'saved' || result.statuses[item.pageId] === 'saved');
+                } catch {
+                    publish({ stoppedBy: 'storage-unavailable' });
+                } finally {
+                    stop = undefined;
+                    abort = undefined;
+                    await service.finishAndroidBatchService(text, completed).catch(() => undefined);
+                    const pausedRun = await queue.getOpen().catch(() => null);
+                    publish({ running: false, notificationActive: false, stopping: false, pausedRun });
+                }
+            });
             if (!started) {
                 await queue.setRun(current.id, resumeRun ? 'paused' : 'cancelled', Date.now());
                 stop = undefined;

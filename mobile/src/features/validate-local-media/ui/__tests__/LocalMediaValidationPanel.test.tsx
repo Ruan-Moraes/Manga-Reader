@@ -1,6 +1,6 @@
 import { FlatList, StyleSheet } from 'react-native';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { Image } from 'expo-image';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 
 import { type LocalMediaImportDraft, PENDING_MEDIA_VALIDATION } from '@/entities/local-media-import';
 import i18n from '@/shared/i18n';
@@ -63,11 +63,7 @@ describe('MOB-FEAT-045 validation gallery', () => {
     beforeEach(async () => i18n.changeLanguage('pt-BR'));
 
     it('summarizes a mixed batch, defaults to issues and opens a human-readable local detail', async () => {
-        const current = draft([
-            valid('item-1', 0),
-            invalid('item-2', 1),
-            { ...invalid('item-3', 2), mediaValidationError: 'EMPTY_FILE' },
-        ]);
+        const current = draft([valid('item-1', 0), invalid('item-2', 1), { ...invalid('item-3', 2), mediaValidationError: 'EMPTY_FILE' }]);
         render(<LocalMediaValidationPanel draft={current} onDraftChange={jest.fn()} controller={controller()} />);
 
         const summary = within(await screen.findByTestId('validation-issue-summary'));
@@ -175,6 +171,8 @@ describe('MOB-FEAT-045 validation gallery', () => {
         expect(StyleSheet.flatten(screen.getByTestId('validation-page-badge-item-1', { includeHiddenElements: true }).props.style).backgroundColor).toBe(
             (scheme === 'dark' ? darkTokens : lightTokens).surfaceElevated,
         );
-        expect(StyleSheet.flatten(screen.getByText('Pág. 1', { includeHiddenElements: true }).props.style).color).toBe((scheme === 'dark' ? darkTokens : lightTokens).text);
+        expect(StyleSheet.flatten(screen.getByText('Pág. 1', { includeHiddenElements: true }).props.style).color).toBe(
+            (scheme === 'dark' ? darkTokens : lightTokens).text,
+        );
     });
 });

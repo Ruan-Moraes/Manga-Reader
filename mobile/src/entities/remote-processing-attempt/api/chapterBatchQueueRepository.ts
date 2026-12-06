@@ -107,7 +107,10 @@ export function createChapterBatchQueueRepository(
                 if (state === 'paused' || state === 'cancelled') {
                     await tx.runAsync("UPDATE chapter_batch_items SET state='unknown' WHERE run_id=? AND state='processing'", [runId]);
                 }
-                const result = await tx.runAsync("UPDATE chapter_batch_runs SET state=?,updated_at=?,stop_requested=CASE WHEN ?='active' THEN 0 ELSE stop_requested END WHERE id=? AND state IN ('active','paused') AND (? <> 'completed' OR NOT EXISTS (SELECT 1 FROM chapter_batch_items WHERE run_id=? AND state <> 'saved'))", [state, now, state, runId, state, runId]) as { changes: number };
+                const result = (await tx.runAsync(
+                    "UPDATE chapter_batch_runs SET state=?,updated_at=?,stop_requested=CASE WHEN ?='active' THEN 0 ELSE stop_requested END WHERE id=? AND state IN ('active','paused') AND (? <> 'completed' OR NOT EXISTS (SELECT 1 FROM chapter_batch_items WHERE run_id=? AND state <> 'saved'))",
+                    [state, now, state, runId, state, runId],
+                )) as { changes: number };
                 if (result.changes !== 1) throw new Error('Invalid batch run transition');
             });
         },

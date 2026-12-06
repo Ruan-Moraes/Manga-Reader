@@ -101,13 +101,7 @@ export function ToastHost() {
                 ? tokens.successSoft
                 : tokens.accentSoft;
     const icon: IconName =
-        toast.tone === 'danger'
-            ? 'alert-circle'
-            : toast.tone === 'warning'
-              ? 'warning'
-              : toast.tone === 'success'
-                ? 'checkmark-circle'
-                : 'information-circle';
+        toast.tone === 'danger' ? 'alert-circle' : toast.tone === 'warning' ? 'warning' : toast.tone === 'success' ? 'checkmark-circle' : 'information-circle';
 
     return (
         <View

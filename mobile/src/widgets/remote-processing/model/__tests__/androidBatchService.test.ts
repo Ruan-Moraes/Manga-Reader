@@ -1,8 +1,11 @@
 let mockTask: ((data: { runId: string }) => Promise<void>) | undefined;
 const mockNative = {
     notificationsAllowed: jest.fn(async () => true),
-    start: jest.fn(async (runId: string) => { void mockTask?.({ runId }); }),
-    update: jest.fn(async () => undefined), finish: jest.fn(async () => undefined),
+    start: jest.fn(async (runId: string) => {
+        void mockTask?.({ runId });
+    }),
+    update: jest.fn(async () => undefined),
+    finish: jest.fn(async () => undefined),
     state: jest.fn(async () => ({ running: false, stopRequested: false })),
 };
 jest.mock('expo', () => ({ requireOptionalNativeModule: () => mockNative }));
@@ -10,14 +13,34 @@ jest.mock('react-native', () => {
     const actual = jest.requireActual('react-native');
     return Object.create(actual, {
         Platform: { value: { OS: 'android', Version: 34 } },
-        AppRegistry: { value: { registerHeadlessTask: (_name: string, provider: () => typeof mockTask) => { mockTask = provider(); } } },
-        PermissionsAndroid: { value: { PERMISSIONS: { POST_NOTIFICATIONS: 'notification' }, RESULTS: { GRANTED: 'granted' }, request: jest.fn(async () => 'granted') } },
+        AppRegistry: {
+            value: {
+                registerHeadlessTask: (_name: string, provider: () => typeof mockTask) => {
+                    mockTask = provider();
+                },
+            },
+        },
+        PermissionsAndroid: {
+            value: { PERMISSIONS: { POST_NOTIFICATIONS: 'notification' }, RESULTS: { GRANTED: 'granted' }, request: jest.fn(async () => 'granted') },
+        },
     });
 });
 jest.mock('@/entities/remote-processing-attempt', () => ({ chapterBatchQueueRepository: { pauseInterrupted: jest.fn(async () => undefined) } }));
-const { androidBatchServiceState, finishAndroidBatchService, startAndroidBatchService, updateAndroidBatchNotification } = require('../androidBatchService') as typeof import('../androidBatchService');
+const { androidBatchServiceState, finishAndroidBatchService, startAndroidBatchService, updateAndroidBatchNotification } =
+    require('../androidBatchService') as typeof import('../androidBatchService');
 
-const text = { channel: 'Translation', title: 'Translation', starting: 'Starting', stop: 'Stop', stopping: 'Stopping...', progress: (done: number, total: number) => `${done}/${total}`, completedTitle: 'Complete', interruptedTitle: 'Interrupted', completed: 'Done', interrupted: 'Stopped' };
+const text = {
+    channel: 'Translation',
+    title: 'Translation',
+    starting: 'Starting',
+    stop: 'Stop',
+    stopping: 'Stopping...',
+    progress: (done: number, total: number) => `${done}/${total}`,
+    completedTitle: 'Complete',
+    interruptedTitle: 'Interrupted',
+    completed: 'Done',
+    interrupted: 'Stopped',
+};
 
 it('starts one headless task and updates and finishes the native notification', async () => {
     const work = jest.fn(async () => undefined);

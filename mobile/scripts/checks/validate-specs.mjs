@@ -18,6 +18,7 @@ const decisionsRoot = resolve(docsRoot, 'decisions');
 const registryPath = resolve(specsRoot, 'registry.md');
 const coveragePath = resolve(specsRoot, 'coverage.json');
 const reconciliationPath = resolve(docsRoot, 'active', 'sdd-baseline-reconciliation.md');
+const runtimeChecksum = implementationChecksum(mobileRoot);
 
 const commitExists = sha => {
     try {
@@ -368,7 +369,7 @@ for (const artifact of artifacts) {
         reviewContent: existsSync(reviewPath) ? readFileSync(reviewPath, 'utf8') : null,
         driftContent: existsSync(driftPath) ? readFileSync(driftPath, 'utf8') : null,
         evidenceReferences,
-        expectedChecksum: implementationChecksum(mobileRoot),
+        expectedChecksum: runtimeChecksum,
         commitExists,
         errors,
     });

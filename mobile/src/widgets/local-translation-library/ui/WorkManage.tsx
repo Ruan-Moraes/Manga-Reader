@@ -11,8 +11,8 @@ import { AppText, ListRow, ListSkeleton, StateView } from '@/shared/ui';
 import { useLibraryOperation } from '../model/useLibraryOperation';
 import { useLibraryOverview } from '../model/useLibraryOverview';
 import { WorkCover } from './LibraryParts';
-import type { WorkScaffoldSlots } from './WorkDetail';
 import { useLanguageNames } from './useLanguageNames';
+import type { WorkScaffoldSlots } from './WorkDetail';
 import { type WorkSheet, WorkSheets } from './WorkSheets';
 
 interface Props {

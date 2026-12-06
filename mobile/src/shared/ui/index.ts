@@ -32,6 +32,7 @@ export { MediaPreviewSheet } from './MediaPreviewSheet';
 export { NavigationHeader } from './NavigationHeader';
 export { PageContainer } from './PageContainer';
 export { PageNumberBadge } from './PageNumberBadge';
+export { PanelHeader } from './PanelHeader';
 export { PressableBox, type PressableBoxProps } from './PressableBox';
 export { ProgressFill } from './ProgressFill';
 export type { ProgressStep } from './ProgressSteps';
@@ -62,5 +63,3 @@ export { TextAction } from './TextAction';
 export type { ToastMessage, ToastTone } from './toast';
 export { showToast, ToastHost, useToastStore } from './toast';
 export { useImageFade } from './useImageFade';
-
-export { PanelHeader } from './PanelHeader';

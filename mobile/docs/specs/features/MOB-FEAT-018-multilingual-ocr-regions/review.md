@@ -1,7 +1,8 @@
 # Review — MOB-FEAT-018, OCR inline volátil
 
 - Spec revisada: `spec.md`, direção humana de 2026-11-01.
-- Implementação/revisão: working-tree sha256:751f485409b07f18d689b9d6ab37b2b133be8503c09c2e2ca570a8c5ac7bf1d3
+- Implementação/revisão: commit 1b07b7c708390f52ad8ddd8920fc820f4e009883 ([revalidação automatizada da integração](../../../active/mobile-automation-2026-12-06.md)).
+- Referência histórica da revisão original: working-tree sha256:751f485409b07f18d689b9d6ab37b2b133be8503c09c2e2ca570a8c5ac7bf1d3
 - Gate corrente: `open`; dependência 017 `verification-pending` antes do plano/código mobile.
 - Verdict: `verification-pending`.
 - Revisão independente read-only: /root/volatile_specs, 2026-11-02.
@@ -35,12 +36,15 @@ teste e não no JAR. Nenhuma aprovação de provider real ou produção decorre 
   pids.events=max0, pico1929252864; matriz8/22 semOOM; visual9/9 no cliente.
 - [Evidência atual](evidence/volatile-inline-verification-2026-11-02.md) vincula
   imagem/JAR/recibos. Artefatos anteriores só orientam algoritmo e fixtures.
-- Após este fechamento documental: rebase de headers e `pnpm specs:check`.
+- O fechamento de 2026-11-02 previa conferir os checksums em `pnpm specs:check`.
+  O hash acima identifica a revisão registrada naquela data.
 
 ## Conclusão limitada
 
 Código/testes técnicos estão executados. TASK-005/006 são verificações reais
 abertas; `verification-pending` é a prontidão indicada pela revisão independente
 após o gate técnico atual. Não é `implemented`, aprovação operacional, benchmark
-com referência humana ou implementação 021. A abertura sequencial da 019 deve
-ocorrer somente após validar esta governança, conforme a autorização DEC-008.
+com referência humana. A aprovação sequencial da 019 foi condicionada à
+validação documental conforme DEC-008. As specs [019](../MOB-FEAT-019-contextual-language-pair-translation/spec.md)
+e [021](../MOB-FEAT-021-local-translation-result-reader/spec.md) registram seus
+próprios gates e verificações abertas.

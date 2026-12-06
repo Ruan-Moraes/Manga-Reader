@@ -1,11 +1,16 @@
 # Review — MOB-FEAT-017, revisão volátil
 
 - Spec revisada: `spec.md`, intenção humana de 2026-11-01; status técnico de 2026-11-02.
-- Implementação/revisão: working-tree sha256:751f485409b07f18d689b9d6ab37b2b133be8503c09c2e2ca570a8c5ac7bf1d3
+- Implementação/revisão: commit 1b07b7c708390f52ad8ddd8920fc820f4e009883 ([revalidação automatizada da integração](../../../active/mobile-automation-2026-12-06.md)).
+- Referência histórica da revisão original: working-tree sha256:751f485409b07f18d689b9d6ab37b2b133be8503c09c2e2ca570a8c5ac7bf1d3
 - Gate corrente: `open`; dependência 016 preservada.
 - Verdict: `verification-pending`.
 - Revisão independente: agente `/root/volatile_specs`, conferência final read-only em 2026-11-02.
 - Registro integrado após revisão; não é aprovação de produção, provider real ou aparelho.
+
+A matriz abaixo registra a revisão original de 2026-11-02. A 021 passou a
+consumir a resposta v2 e a 022 estendeu a seleção de páginas. Consulte o
+[registry](../../registry.md#processamento-volátil) para o estado atual e os gates.
 
 ## Findings resolvidos e limites
 
@@ -18,7 +23,7 @@ independente confirmou 8 suites/80 testes, sem mutação do runtime.
 [Revisão inicial independente](evidence/volatile-mobile-017-review-2026-11-02.md)
 conserva os findings, e o [registro de correções](evidence/volatile-fixes-and-local-validation-2026-11-02.md)
 explica implementação e provas. A referência inicial não foi reescrita como se
-as falhas nunca tivessem existido. Checksum corrente cobre a árvore final.
+as falhas nunca tivessem existido. O checksum acima registrou a árvore daquela revisão; a revalidação continua necessária para a árvore atual.
 
 ## Critérios e evidências
 
@@ -43,8 +48,9 @@ as falhas nunca tivessem existido. Checksum corrente cobre a árvore final.
   atualizações de governança `d37bcafd84f84ea9ef52c71695492275da328510d1c891a5896abcb48a9c2f82`.
 - Revisão independente: `/private/tmp/toonlira-volatile-mobile-017-independent-final-20261102.log`.
 - Recibo local: `.local/mob020-volatile-20261101/mobile-review-fixes-20261102-1/` na raiz do checkout.
-- Após este registro, executar `pnpm specs:check` e renovar somente os headers
-  de checksum; nenhum aceite antigo é promovido por rebase mecânico.
+- A tarefa ao fechar esta rodada era verificar o gate e atualizar as referências
+  de checksum à sua árvore. A revisão atual exige evidência correspondente antes
+  de alterar essas referências.
 
 ## Próximo passo autorizado
 

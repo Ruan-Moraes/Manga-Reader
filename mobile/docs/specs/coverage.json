@@ -11,7 +11,8 @@
         "android/**",
         "modules/translation-background/android/build/**",
         "docs/ui-captures/**",
-        ".env.local"
+        ".env.local",
+        "expo-env.d.ts"
     ],
     "patterns": [
         {
@@ -1085,13 +1086,6 @@
             "observations": []
         },
         {
-            "path": "expo-env.d.ts",
-            "category": "infrastructure",
-            "specs": ["MOB-BASE-001"],
-            "rationale": "Declarações geradas para typed routes.",
-            "observations": []
-        },
-        {
             "path": "global.css",
             "category": "infrastructure",
             "specs": ["MOB-BASE-001"],
@@ -1596,6 +1590,12 @@
                 "MOB-FEAT-027/AC-002",
                 "MOB-FEAT-027/AC-003"
             ]
+        },
+        {
+            "path": "src/entities/local-media-import/api/localMediaImportSchema.ts",
+            "category": "behavior",
+            "specs": ["MOB-FEAT-027"],
+            "observations": ["MOB-FEAT-027/AC-002", "MOB-FEAT-027/AC-003"]
         },
         {
             "path": "src/entities/local-media-import/index.ts",
@@ -7064,6 +7064,12 @@
                 "MOB-FEAT-054/AC-004",
                 "MOB-FEAT-063/AC-006"
             ]
+        },
+        {
+            "path": "src/widgets/content-reader/ui/ReaderChapterSheet.tsx",
+            "category": "behavior",
+            "specs": ["MOB-FEAT-063"],
+            "observations": ["MOB-FEAT-063/AC-002"]
         },
         {
             "path": "src/widgets/content-reader/ui/ContentReader.tsx",

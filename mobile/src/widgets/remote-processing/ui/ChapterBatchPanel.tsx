@@ -138,7 +138,6 @@ export function ChapterBatchPanel({ onActivityChange, onOpenReader, renderLayout
         }
     };
 
-
     const selectedCount = batch.eligible.filter(id => batch.selected.has(id)).length;
 
     const errorItems = pages.flatMap(page => {
@@ -191,7 +190,7 @@ export function ChapterBatchPanel({ onActivityChange, onOpenReader, renderLayout
     // Nothing left to translate: the start button would only ever read "Traduzir 0 páginas".
     const allTranslated = pages.length > 0 && savedCount === pages.length;
 
-    const translatedPercent =pages.length ? Math.floor((savedCount * 100) / pages.length) : 0;
+    const translatedPercent = pages.length ? Math.floor((savedCount * 100) / pages.length) : 0;
 
     const canStart = capabilities?.enabled === true && selectedCount > 0 && !batch.running && !batch.otherBatchRunning && !batch.pausedRun;
 

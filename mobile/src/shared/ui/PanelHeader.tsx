@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
 import { View } from 'react-native';
+import type { ReactNode } from 'react';
 
 import { useTheme } from '@/shared/theme';
 

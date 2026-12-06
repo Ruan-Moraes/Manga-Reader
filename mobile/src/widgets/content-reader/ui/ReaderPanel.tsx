@@ -79,13 +79,15 @@ export function ReaderPanel({ visible, title, onClose, sections, children, descr
                         descriptionTestID="reader-panel-description"
                         closeLabel={t('settings.closeSelection')}
                         onClose={onClose}
-                        actions={!forcedExpanded ? (
-                            <IconButton
-                                icon={expanded ? 'chevron-down' : 'chevron-up'}
-                                accessibilityLabel={t(expanded ? 'panel.collapse' : 'panel.expand')}
-                                onPress={() => setExpanded(value => !value)}
-                            />
-                        ) : undefined}
+                        actions={
+                            !forcedExpanded ? (
+                                <IconButton
+                                    icon={expanded ? 'chevron-down' : 'chevron-up'}
+                                    accessibilityLabel={t(expanded ? 'panel.collapse' : 'panel.expand')}
+                                    onPress={() => setExpanded(value => !value)}
+                                />
+                            ) : undefined
+                        }
                     />
                     {sections?.length ? (
                         <View

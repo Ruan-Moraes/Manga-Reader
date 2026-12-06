@@ -9,7 +9,13 @@ import { BatchRetrySheet } from '../BatchRetrySheet';
 let mockBusy = false;
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('../ChapterBatchPanel', () => ({
-    ChapterBatchPanel: ({ onActivityChange, renderLayout }: { onActivityChange?: (active: boolean) => void; renderLayout: (content: React.ReactNode, footer: React.ReactNode) => React.ReactNode }) => {
+    ChapterBatchPanel: ({
+        onActivityChange,
+        renderLayout,
+    }: {
+        onActivityChange?: (active: boolean) => void;
+        renderLayout: (content: React.ReactNode, footer: React.ReactNode) => React.ReactNode;
+    }) => {
         const React = jest.requireActual<typeof import('react')>('react');
         const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
         React.useEffect(() => onActivityChange?.(mockBusy), [onActivityChange]);

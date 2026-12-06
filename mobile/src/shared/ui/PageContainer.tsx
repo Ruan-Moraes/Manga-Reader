@@ -49,11 +49,7 @@ export function PageContainer({ children, scroll = false, padded = true, stickyF
                     >
                         {inner}
                     </ScrollView>
-                    {stickyFooter ? (
-                        <View testID="page-container-sticky-footer">
-                            {stickyFooter}
-                        </View>
-                    ) : null}
+                    {stickyFooter ? <View testID="page-container-sticky-footer">{stickyFooter}</View> : null}
                 </KeyboardAvoidingView>
             </View>
         );
@@ -63,9 +59,7 @@ export function PageContainer({ children, scroll = false, padded = true, stickyF
         return (
             <View testID="page-container-fixed-frame" style={{ flex: 1, backgroundColor: tokens.bg }}>
                 {inner}
-                <View testID="page-container-sticky-footer">
-                    {stickyFooter}
-                </View>
+                <View testID="page-container-sticky-footer">{stickyFooter}</View>
             </View>
         );
     }

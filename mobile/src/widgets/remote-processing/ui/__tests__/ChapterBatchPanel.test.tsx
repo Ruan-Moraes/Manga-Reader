@@ -199,7 +199,11 @@ describe('MOB-FEAT-055 chapter batch panel', () => {
         const onOpenReader = jest.fn();
         render(
             <ChapterBatchPanel
-                startController={{ initialize: jest.fn(async () => ({ project: done, capabilities, attempt: null, error: null })) } as unknown as StartRemoteProcessingController}
+                startController={
+                    {
+                        initialize: jest.fn(async () => ({ project: done, capabilities, attempt: null, error: null })),
+                    } as unknown as StartRemoteProcessingController
+                }
                 batchController={{ run: jest.fn() }}
                 projects={{ ...repositories.projects, getById: jest.fn(async () => done), getLatest: jest.fn(async () => done) }}
                 attempts={repositories.attempts}

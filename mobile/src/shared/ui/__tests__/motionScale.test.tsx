@@ -1,7 +1,7 @@
 import { Animated, Text } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { getAnimatedStyle } from 'react-native-reanimated';
 import type { ReactElement } from 'react';
+import { getAnimatedStyle } from 'react-native-reanimated';
 
 import { MOTION_DURATIONS, MOTION_EASING, ThemeProvider } from '@/shared/theme';
 

@@ -138,7 +138,7 @@ export function TranslationLanguageSelectionPanel({ draft, onDraftChange, contro
             )}
 
             {/* Depois de confirmados, a ação principal passa para a validação (056); o estado fica visível aqui. */}
-            {confirmed ? (hideConfirmedState ? null : confirmButton) : <PrimaryAction>{confirmButton}</PrimaryAction>}
+            {confirmed ? hideConfirmedState ? null : confirmButton : <PrimaryAction>{confirmButton}</PrimaryAction>}
         </View>
     );
 }

@@ -12,7 +12,6 @@ export {
     type SettingsAuthReturnRoute,
     type SettingsRoute,
 } from './routes';
-export { useLeaveGuard } from './useLeaveGuard';
 export {
     screenTransition,
     type ScreenTransitionContext,
@@ -22,4 +21,5 @@ export {
     type TabTransitionOptions,
     useScreenTransitions,
 } from './transitions';
+export { useLeaveGuard } from './useLeaveGuard';
 export { useScreenRefocus } from './useScreenFocus';

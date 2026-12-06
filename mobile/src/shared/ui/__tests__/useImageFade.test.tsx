@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
 import { renderHook } from '@testing-library/react-native';
+import type { ReactNode } from 'react';
 
 import { ThemeProvider } from '@/shared/theme';
 

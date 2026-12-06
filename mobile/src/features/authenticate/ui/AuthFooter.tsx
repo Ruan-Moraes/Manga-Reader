@@ -37,8 +37,7 @@ export function AuthFooter({ prompt, action, onAction }: Props) {
             })}
         >
             <AppText tone="muted" style={{ textAlign: 'center' }}>
-                {prompt}{' '}
-                <Text style={{ color: tokens.accentText, fontFamily: FONTS.bold }}>{action}</Text>
+                {prompt} <Text style={{ color: tokens.accentText, fontFamily: FONTS.bold }}>{action}</Text>
             </AppText>
         </PressableBox>
     );
