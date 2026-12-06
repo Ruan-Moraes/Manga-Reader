@@ -14,6 +14,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.IntSupplier;
 
 import org.junit.jupiter.api.Test;
 
@@ -83,7 +84,7 @@ class RecalculateTrendingUseCaseTest {
     private static RecalculateTrendingUseCase useCase(TrendSignalPort signals, TrendSnapshotPort snapshots) {
         return new RecalculateTrendingUseCase(signals, snapshots,
                 new TrendScoreCalculator(.45, .25, .15, .10, .05),
-                Clock.fixed(NOW, ZoneOffset.UTC));
+                Clock.fixed(NOW, ZoneOffset.UTC), IntSupplier::getAsInt);
     }
 
     private record Range(LocalDateTime from, LocalDateTime to) {}
