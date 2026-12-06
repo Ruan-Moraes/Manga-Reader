@@ -1,0 +1,60 @@
+name: Verificação do monorepo
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: ./mvnw -fae clean test
+        working-directory: api
+      - run: node --test scripts/runtime/gateway-runtime.test.mjs infra/private-test/*.test.mjs
+        working-directory: api/apps/translation-gateway
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@11.10.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter toonlira lint:fsd
+      - run: pnpm lint
+      - run: pnpm build
+      - run: pnpm test
+
+  mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --global pnpm@11.10.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
