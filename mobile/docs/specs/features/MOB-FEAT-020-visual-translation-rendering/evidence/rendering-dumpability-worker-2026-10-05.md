@@ -70,7 +70,7 @@ Reinício do engine solicitado à pessoa: pode interromper cargas desconhecidas.
 Suíte leve e foco de contratos/launcher/configuração exit 0; Node 91 pass/um
 opt-in não selecionado/zero falhas; web typecheck exit 0. Maven global/harness
 completo pendentes, verde anterior não valida esse código. Gates mobile/SDD/
-links/formato/diff correntes registrados na [review](../review.md) após execução.
+links/formato/diff correntes registrados na [revisão histórica](pre-volatile-review-2026-11-01.md) após execução.
 
 333 fontes/testes/configurações, **incluindo harness ainda não executado**:
 SHA-256 `f04346735eef71029732e89ec75302130425b3a661422cd2695fbaca3ea7d174`.

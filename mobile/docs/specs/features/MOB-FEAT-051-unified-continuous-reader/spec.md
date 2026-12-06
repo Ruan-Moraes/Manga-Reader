@@ -22,6 +22,10 @@ viewport imersiva, virtualizada e orientada ao conteúdo.
 
 - Refina `MOB-FEAT-005`, `MOB-FEAT-026` e `MOB-FEAT-050` sem apagar seu
   histórico.
+- A [MOB-FEAT-052](../MOB-FEAT-052-reader-gestures/spec.md) detalha gestos e
+  visibilidade das barras. O acesso atual ao preview textual exige build de
+  desenvolvimento e modo desenvolvedor ativo, conforme a
+  [MOB-FEAT-065](../MOB-FEAT-065-developer-diagnostics/spec.md).
 - Não implementa nem desbloqueia o pipeline real de `MOB-FEAT-018..021`.
 - Não altera API, MongoDB, PostgreSQL ou schema SQLite.
 
@@ -86,8 +90,6 @@ Specs, TypeScript, ESLint, FSD, Jest e diff-check passam; iOS Simulator, Android
 físico e cenários 10/67/200 registram evidência sem inferir performance nativa de
 testes unitários.
 
-## Estratégia de evidência
-
 ## Refinamento aprovado em 2026-09-09
 
 Aprovação humana: solicitação explícita de Ruan para implementar o plano
@@ -103,6 +105,8 @@ Aprovação humana: solicitação explícita de Ruan para implementar o plano
   antes/depois sem equiparar testes Jest a performance nativa.
 
 Não adiciona API, schema, modo ou navegação para capítulos adjacentes.
+
+## Estratégia de evidência
 
 ### Matriz de evidência
 

@@ -1,5 +1,8 @@
 # Falhas de recursos da sessão — 2026-11-01
 
+> Evidência do fluxo com armazenamento remoto e download, anterior à
+> [revisão volátil da MOB-FEAT-020](../spec.md).
+
 Continuação da MOB-FEAT-020, AC-005/AC-006. A feature permanece `in-progress/open`,
 com TASK-006/008 abertas e review `changes-requested`. A 021 permanece implementada.
 Este registro não altera requisitos, admite operação ou habilita uploads/providers.

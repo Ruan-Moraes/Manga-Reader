@@ -31,6 +31,9 @@ relaxar as garantias de validação, consentimento e persistência.
 
 ## Diagnóstico do fluxo atual
 
+Este diagnóstico registra a interface anterior ao redesenho. Os requisitos a
+seguir descrevem as três etapas visíveis.
+
 1. Cinco etapas lineares (Importar, Organizar, Idiomas, Validar, Revisar) mais
    uma sexta tela (projeto preparado + lote). A ação principal só aparece depois
    de seis telas.
@@ -253,7 +256,7 @@ Resultados roteirizados (4ª página falha, 6ª incerta), data fixa "08/11/2026"
 - Aprovador: Ruan Moraes
 - Data: 2026-11-08
 - Evidência: resposta “Aprovo as duas” à apresentação da revisão D3 (com MOB-FEAT-063), escolhendo a opção A nas
-  quatro linhas. O gate de implementação segue `blocked`.
+  quatro linhas. O gate ainda estava bloqueado quando essa revisão foi aprovada.
 - **D4 — momento da validação (2026-11-09, durante a execução):** a AC-003 pedia validação depois da ordem, mas a
   MOB-FEAT-015 só valida com idiomas confirmados. Ruan Moraes escolheu ajustar a spec (resposta “Ajustar a spec”): a
   validação roda na etapa Idiomas, logo depois da confirmação dos idiomas; a 015 não muda.

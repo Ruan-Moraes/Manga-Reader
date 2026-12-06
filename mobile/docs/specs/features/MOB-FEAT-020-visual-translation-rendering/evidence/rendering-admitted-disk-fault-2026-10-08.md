@@ -73,7 +73,7 @@ estabilização: o hash SDD inclui documentos/evidências, exceto review/drift.
 Nenhum validador foi alterado. Suíte leve do módulo/reactor com
 `-Dtest.excludedGroups=testcontainers` terminou exit 0. Check final mobile,
 SDD/links/formatação/diff serão registrados na
-[review corrente](../review.md) após estabilizar a árvore e rebasear headers,
+[revisão histórica](pre-volatile-review-2026-11-01.md) após estabilizar a árvore e rebasear headers,
 sem inserir o hash SDD na própria evidência ou criar autorreferência.
 Sem containers `toonlira-render-*` vivos ao fim dos testes locais.
 

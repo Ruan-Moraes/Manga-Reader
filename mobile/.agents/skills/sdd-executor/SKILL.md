@@ -8,7 +8,7 @@ description: Implementa Target Specs aprovadas do Toonlira Mobile seguindo tasks
 ## Pré-condições
 
 1. Confirmar status `approved` na spec e no registry.
-2. Confirmar `implementation_gate: open` e todas as dependências em `blocked_by` como `implemented`.
+2. Confirmar `implementation_gate: open` e todas as dependências em `blocked_by` como `implemented` ou `verification-pending`, conforme o [gate de implementação](../../../docs/specs/README.md#gate-de-implementação).
 3. Confirmar `tasks.md`, critérios `AC-*`, decisões e baselines afetados.
 4. Parar se houver contradição, requisito ausente, gate bloqueado ou decisão de produto não resolvida.
 

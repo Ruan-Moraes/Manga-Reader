@@ -31,7 +31,7 @@ Não existe registry global. `entities/chapter` e `entities/reading-progress` ex
 
 ### OBS-004 — Credenciais demo
 
-`DEMO_CREDS` pertence à configuração interna de `features/authenticate` e é consumido apenas pela apresentação demo condicionada a `__DEV__`.
+`DEMO_CREDS` pertence à configuração interna de `features/authenticate`. A apresentação demo no Login exige build de desenvolvimento e modo desenvolvedor ativo (MOB-FEAT-065).
 
 ### OBS-005 — Envelope e paginação
 

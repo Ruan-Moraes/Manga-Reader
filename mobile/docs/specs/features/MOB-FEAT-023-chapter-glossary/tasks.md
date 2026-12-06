@@ -1,5 +1,7 @@
 # Tasks — MOB-FEAT-023
 
+> Registro histórico do transporte v1. A execução com URLs assinadas e as demais referências ao v1 descrevem a revisão original. A verificação física do [contrato v2](spec.md#integração-com-a-pipeline-volátil--2026-11-21) segue em aberto.
+
 - Spec: `spec.md`
 - Status da spec no planejamento: `approved` (2026-11-20)
 - Gate no planejamento: `open`

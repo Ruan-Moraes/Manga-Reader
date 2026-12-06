@@ -11,18 +11,18 @@ Auditoria executada em 2026-08-09 no simulador iPhone 17 com iOS 26.5. As captur
 
 ## Matriz final
 
-| Superfície/variante                                     | Captura                                        |
-| ------------------------------------------------------- | ---------------------------------------------- |
-| Launcher escuro                                         | `after-launcher-dark.jpeg`                     |
-| Login escuro                                            | `after-login-dark.jpeg`                        |
-| Cadastro escuro                                         | `after-register-dark.jpeg`                     |
-| Recuperação escura                                      | `after-forgot-dark.jpeg`                       |
-| Estado conectado                                        | `after-connected-dark.jpeg`                    |
-| Índice de configurações                                 | `after-settings-dark.jpeg`                     |
-| Aparência escura                                        | `after-appearance-dark.jpeg`                   |
-| Aparência clara                                         | `after-appearance-light.jpeg`                  |
-| Fonte confortável + densidade compacta + alto contraste | `after-high-contrast-comfortable-compact.jpeg` |
-| Controles do leitor                                     | `after-reader-controls-dark.jpeg`              |
+| Superfície/variante                                     | Captura                                                                                      |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Launcher escuro                                         | [after-launcher-dark.jpeg](after-launcher-dark.jpeg)                                         |
+| Login escuro                                            | [after-login-dark.jpeg](after-login-dark.jpeg)                                               |
+| Cadastro escuro                                         | [after-register-dark.jpeg](after-register-dark.jpeg)                                         |
+| Recuperação escura                                      | [after-forgot-dark.jpeg](after-forgot-dark.jpeg)                                             |
+| Estado conectado                                        | [after-connected-dark.jpeg](after-connected-dark.jpeg)                                       |
+| Índice de configurações                                 | [after-settings-dark.jpeg](after-settings-dark.jpeg)                                         |
+| Aparência escura                                        | [after-appearance-dark.jpeg](after-appearance-dark.jpeg)                                     |
+| Aparência clara                                         | [after-appearance-light.jpeg](after-appearance-light.jpeg)                                   |
+| Fonte confortável + densidade compacta + alto contraste | [after-high-contrast-comfortable-compact.jpeg](after-high-contrast-comfortable-compact.jpeg) |
+| Controles do leitor                                     | [after-reader-controls-dark.jpeg](after-reader-controls-dark.jpeg)                           |
 
 ## Checklist manual
 

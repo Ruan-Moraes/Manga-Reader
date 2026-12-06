@@ -19,6 +19,10 @@ Dar à pessoa autenticada controle verificável sobre visibilidade, rastreamento
 
 ## Contexto e contratos relacionados
 
+A [MOB-FEAT-062](../MOB-FEAT-062-settings-design-kit/spec.md#privacidade-requer-login)
+descreve a apresentação atual das confirmações de privacidade. As regras de
+consentimento e os efeitos na Core permanecem nesta spec.
+
 - Depende da hidratação e sincronização de preferências definida em `MOB-FEAT-001`.
 - O contrato autenticado é `PATCH /users/me/privacy`, com atualização parcial de `commentVisibility`, `viewHistoryVisibility`, `libraryVisibility`, `adultContentPreference` e `behaviorAnalyticsEnabled`.
 - Comentários, histórico e biblioteca usam `PUBLIC | PRIVATE`; somente histórico também aceita `DO_NOT_TRACK`.

@@ -28,11 +28,7 @@ i18n, testes e boundaries FSD.
 Não houve ampliação para OCR, rede, provider, tradução, upload ou Core. Não há
 trabalho ou verificação aberta nesta feature.
 
-Revalidação global de 2026-08-30: checksum da working tree atualizado após a
-manutenção dos TODOs de auth/review local. A referência é global por definição
-do validador; não representa nova inspeção nativa desta feature.
-
-Rebase documental de performance (2026-09-05): checksum global atualizado pela inclusão da auditoria e da MOB-DEC-007; runtime preservado por comparação SHA-256. Não representa nova verificação física nem alteração de verdict.
+Registros históricos de revalidação global aplicáveis a esta revisão: [Revalidação de 2026-08-30](../../../legacy/README.md#revalidação-de-2026-08-30), [Auditoria de performance de 2026-09-05](../../../legacy/README.md#auditoria-de-performance-de-2026-09-05).
 
 ## Atualização C03 — 2026-09-06
 
@@ -42,16 +38,10 @@ preservados; apenas projeções de leitura, retorno interno do comando e snapsho
 do controller mudaram. Sem novos arquivos runtime, critérios ou divergências
 reportadas.
 
-Rebase C01/C03/C04 (2026-09-06): checksum global atualizado após correções de numeração do leitor, persistência da validação e limite de resposta. Escopo e validações em review de performance (arquivo externo: `perfomance_app/mobile/docs/active/performance-evidence/corrections-2026-09-06/review.md`). Não representa nova verificação física das demais features.
-
-Rebase C02/C05 (2026-09-06): checksum global atualizado após virtualização do leitor e download de exportação para arquivo. Escopo e validação (arquivo externo: `perfomance_app/mobile/docs/active/performance-evidence/corrections-c02-c05-2026-09-06/review.md`). Não representa nova verificação física das demais features.
-
-Consolidação documental (2026-09-06): checksum global atualizado após reconciliar o estado de performance; runtime e verdict preservados. Registro (arquivo externo: `perfomance_app/mobile/docs/active/performance-evidence/consolidation-2026-09-06/review.md`). Sem nova validação física.
-
-Preparação de commit (2026-09-06): rebase global após excluir scripts avulsos de ensaio, listagens Git e metadados do sistema dos arquivos versionados, conforme solicitação humana. Resultados históricos preservados; runtime e verdict inalterados.
+Registros históricos de revalidação global aplicáveis a esta revisão: [Correções C01, C03 e C04](../../../legacy/README.md#correções-c01-c03-e-c04), [Correções C02 e C05](../../../legacy/README.md#correções-c02-e-c05), [Consolidação de 2026-09-06](../../../legacy/README.md#consolidação-de-2026-09-06), [Preparação do commit de 2026-09-06](../../../legacy/README.md#preparação-do-commit-de-2026-09-06).
 
 Encerramento físico (2026-09-06): TASK-014/AC-008 concluída por ateste de Ruan
 Moraes, sem divergência reportada. Evidência em
 [`evidence/android-physical-revalidation-2026-09-06.md`](evidence/android-physical-revalidation-2026-09-06.md).
 
-Rebase C06 (2026-09-12): referência global recalculada para a árvore local com recuperação compartilhada. Escopo (arquivo externo: `perfomance_app/mobile/docs/active/performance-evidence/recovery-2026-09-12/review.md`). Não altera verdict nem valida implementações locais de outras tarefas ou medições físicas.
+Registros históricos de revalidação global aplicáveis a esta revisão: [Correção C06](../../../legacy/README.md#correção-c06).

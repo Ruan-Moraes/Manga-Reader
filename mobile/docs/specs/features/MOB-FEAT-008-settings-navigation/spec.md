@@ -19,6 +19,10 @@ Reunir capacidades de configuração implementadas em uma navegação nativa, ac
 
 ## Contexto e contratos relacionados
 
+A [MOB-FEAT-062](../MOB-FEAT-062-settings-design-kit/spec.md) refina a apresentação
+do índice e das folhas. Para os links oficiais exibidos em Sobre, consulte a
+[MOB-FEAT-064](../MOB-FEAT-064-public-legal-links/spec.md).
+
 - Depende das capacidades implementadas em `MOB-FEAT-002`, `MOB-FEAT-003`, `MOB-FEAT-004`, `MOB-FEAT-005`, `MOB-FEAT-006` e `MOB-FEAT-007`.
 - Usa os estados de hidratação, sincronização e retry de `MOB-FEAT-001`, sem criar um segundo store ou protocolo de persistência.
 - Substitui parcialmente o placeholder de perfil descrito em `MOB-BASE-008/OBS-002` e adiciona rotas futuras sem transformar as tabs atuais em requisito permanente.

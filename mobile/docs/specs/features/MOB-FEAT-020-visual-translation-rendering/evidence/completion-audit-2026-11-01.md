@@ -1,5 +1,9 @@
 # Auditoria de conclusão — MOB-FEAT-020 — 2026-11-01
 
+> Auditoria do transporte com armazenamento remoto. O
+> [contrato volátil posterior](../spec.md) substituiu as regras de retenção e
+> entrega de conteúdo aplicadas nesta execução.
+
 **Resultado: conclusão contradita; feature aberta.** Esta auditoria não modifica
 requisitos, não aprova operação e não equivale a `implemented`.
 Estado: 020 `in-progress/open`, TASK-006/008 abertas, 6/8, review

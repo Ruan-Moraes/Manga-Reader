@@ -123,7 +123,7 @@ testes não fazem aquisição. Rodar pelo reactor, offline, com Docker/cache loc
 
 Todas as linhas formam um comando; mesmas regras de Docker/DOCKER_HOST da
 prova anterior. Worker positivo fixa diagnóstico 4 GiB; OOM ARM64 original e
-experimento preventivo permanecem intactos. Gates finais na [review](../review.md).
+experimento preventivo permanecem intactos. Gates finais na [revisão histórica](pre-volatile-review-2026-11-01.md).
 
 340 fontes/testes/scripts/configurações, receita ordenada path+NUL+bytes+NUL:
 3b7d4cb36280abb1e7b7cc3e395c9f6bbe30b69fff48be4955d24fef402d19b1.

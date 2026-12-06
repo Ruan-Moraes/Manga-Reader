@@ -1,5 +1,10 @@
 # Clients oficiais no pipeline local — 2026-10-09 UTC
 
+> Evidência histórica anterior à resposta volátil. Resultados, estados e
+> requisitos de execução abaixo correspondem à rodada registrada. Para o
+> contrato atual, consulte a [spec da 020](../spec.md) e a
+> [arquitetura volátil](../../../../../../docs/volatile-processing-architecture.md).
+
 Parcela de TASK-007/008 e AC-004/005/006. Só testes Java e governança mudaram;
 runtime, migrations V1–V9, defaults e cloud não mudaram. 020 continua
 `in-progress/open`, verdict `changes-requested`; 021 `approved/blocked`.

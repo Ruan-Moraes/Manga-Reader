@@ -32,7 +32,7 @@ SHA-256 `05469d6044f979104a5cee166b4f104db7c86d8fc92de94ff6dbb8879acc8b32`.
 O JAR de runtime continua
 `ae90689a80d40ae10ec935d8f5ff92c954479f66111903a8da38832acc2257a7`;
 os seis workers Linux da parcela anterior pertencem àquele JAR, não são seis
-execuções novas desta auditoria. Checks globais terminais na [review](../review.md).
+execuções novas desta auditoria. Checks globais terminais na [revisão histórica](pre-volatile-review-2026-11-01.md).
 
 ## Finding de resultado READY: confirmado em diagnóstico sintético
 

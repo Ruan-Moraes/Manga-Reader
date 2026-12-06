@@ -1,5 +1,7 @@
 # Escrita local das regiões de tradução — 2026-10-03
 
+> Registro histórico de escrita de regiões vinculadas ao job READY do protocolo v1. O [contrato volátil vigente](../spec.md) tem evidência própria.
+
 ## Plano anterior ao código
 
 Continuidade autorizada por Ruan para implementar a 019 com qualidade e avançar

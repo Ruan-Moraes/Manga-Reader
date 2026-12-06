@@ -22,6 +22,10 @@ galeria.
 
 ## Contexto e contratos relacionados
 
+O contrato abaixo descreve a captura e a persistência do draft. A
+[MOB-FEAT-013](../MOB-FEAT-013-import-review-ordering/spec.md) revisa o AC-007
+para permitir a análise e a ordenação visual desse draft.
+
 - Depende do launcher público de `MOB-FEAT-010`, que está `implemented`.
 - Revisa parcialmente `MOB-FEAT-010/AC-003`: `/offline-translation` deixa de ser
   somente um shell indisponível e passa a oferecer importação local real. A
@@ -31,7 +35,7 @@ galeria.
 - Segue `MOB-DEC-002` para evidência baseada em risco e `MOB-DEC-004` para o
   mapeamento FSD da app layer.
 - O plano informativo relacionado está em
-  `docs/plans/product-implementation.md`; este arquivo é o contrato normativo
+  [plano inicial de implementação](../../../legacy/README.md#planejamento-inicial-do-produto); este arquivo é o contrato normativo
   somente para MOB-FEAT-012.
 
 ## Requisitos e regras

@@ -20,4 +20,6 @@
 
 TASK-004: capturas e expansão/recolhimento no iPhone 17/iOS 26.5 executados. Android sem aparelho conectado; matriz de temas, fontes, acessibilidade e medições de frames/memória/abertura com 10/67/200 imagens continuam abertas. Não inferir performance nativa de testes Jest.
 
-Gates: TypeScript, ESLint, FSD e Jest passam. pnpm check interrompe em oito checksums históricos divergentes, já presentes na entrada. format:check permanece vermelho; não executar formatadores globais para colapsar o JSX do projeto.
+Na execução de 2026-09-10, TypeScript, ESLint, FSD e Jest passaram. O `pnpm check`
+parou em oito checksums históricos divergentes, já presentes na entrada.
+O `format:check` também apontou falhas na execução histórica.

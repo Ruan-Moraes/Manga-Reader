@@ -5,6 +5,8 @@
 - Dependência: `MOB-FEAT-016` executada/em verificação.
 - Plano anterior preservado em [histórico](evidence/pre-volatile-tasks-2026-11-01.md).
 - Nenhuma task anterior de objetos/URLs/fila/remoção comprova o fluxo volátil.
+- A checklist técnica registra o slice da primeira página; a seleção de várias
+  páginas posterior pertence à [MOB-FEAT-022](../MOB-FEAT-022-multipage-remote-queue/spec.md).
 
 ## Rastreabilidade
 
@@ -69,5 +71,6 @@ acima não declaram validação física, publicação ou admissão operacional.
   verificação geral: `pnpm check`, 126 suites/987 testes, exit 0.
 - Backend: 2839 testes, zero falhas/erros, 114 skips; duas provas HTTP privadas
   e 8 cenários/22 renders nativos executados sem skip, conforme documento vinculado.
-- A auditoria/checksum corrente fica no review e drift-audit. Nenhuma etapa
-  seguinte pode tratar conteúdo perdido como recuperável ou prometer 021 pronta.
+- Review e drift guardam a referência daquela execução. A 021 possui sua própria
+  matriz de verificação da resposta direta. Nenhuma etapa pode tratar conteúdo
+  perdido como recuperável.

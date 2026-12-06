@@ -6,19 +6,19 @@
 
 ## Rastreabilidade
 
-| Critério | Tasks    | Evidência planejada                    |
-| -------- | -------- | -------------------------------------- |
-| AC-001   | TASK-001 | SQLite, migração, integridade e falhas |
-| AC-002   | TASK-002 | CRUD local, capa e exclusão            |
-| AC-003   | TASK-003 | capítulos, importação e ordenação      |
-| AC-004   | TASK-004 | lote sequencial e progresso            |
-| AC-005   | TASK-005 | falha isolada, ambiguidade e retry     |
-| AC-006   | TASK-006 | reader, fallback e erro localizado     |
-| AC-007   | TASK-007 | zoom, pan e gestos                     |
-| AC-008   | TASK-008 | navegação e consistência de header     |
-| AC-009   | TASK-009 | interrupção, restart e offline         |
-| AC-010   | TASK-010 | gates e matriz física                  |
-| AC-011 | TASK-011 | PageRetryIndicator.test.tsx e libraryOverview.test.ts; validação Android física. |
+| Critério | Tasks    | Evidência planejada                                                              |
+| -------- | -------- | -------------------------------------------------------------------------------- |
+| AC-001   | TASK-001 | SQLite, migração, integridade e falhas                                           |
+| AC-002   | TASK-002 | CRUD local, capa e exclusão                                                      |
+| AC-003   | TASK-003 | capítulos, importação e ordenação                                                |
+| AC-004   | TASK-004 | lote sequencial e progresso                                                      |
+| AC-005   | TASK-005 | falha isolada, ambiguidade e retry                                               |
+| AC-006   | TASK-006 | reader, fallback e erro localizado                                               |
+| AC-007   | TASK-007 | zoom, pan e gestos                                                               |
+| AC-008   | TASK-008 | navegação e consistência de header                                               |
+| AC-009   | TASK-009 | interrupção, restart e offline                                                   |
+| AC-010   | TASK-010 | gates e matriz física                                                            |
+| AC-011   | TASK-011 | PageRetryIndicator.test.tsx e libraryOverview.test.ts; validação Android física. |
 
 ## Checklist
 

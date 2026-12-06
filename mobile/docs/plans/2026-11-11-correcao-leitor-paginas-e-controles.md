@@ -1,5 +1,7 @@
 # Plano para o próximo chat — páginas não traduzidas e controles do leitor
 
+> Plano aprovado em novembro de 2026 com resultados da rodada na seção final. As instruções de execução e entrega preservam o contexto original. Use o [registry SDD](../specs/registry.md) para verificar pendências atuais.
+
 Data: 11 de novembro de 2026
 
 ## Pedido e resultado esperado
@@ -22,11 +24,11 @@ Este arquivo é um plano para implementação em outro chat. Nenhuma correção 
 1. Reproduzir com um capítulo parcialmente traduzido que contenha pelo menos uma página nunca enviada, uma página traduzida, uma falha real e uma tentativa de resultado incerto. Investigar a relação entre `translation_pages.status`, a última tentativa e o progresso do lote; não presumir que `FAILED` sozinho prove que aquela página foi enviada. Considerar também interrupções antes do envio e páginas pendentes quando outro lote termina.
 2. Examinar `mobile/src/widgets/remote-processing/ui/PageRetryIndicator.tsx`, `model/useChapterBatch.ts`, `model/chapterBatch.ts` e a montagem do leitor em `mobile/src/pages/offline-translation/ui/LocalTranslationReaderPage.tsx`. Hoje o indicador usa elementos visuais de perigo e texto de retry para páginas elegíveis; seu efeito também observa `batch.running` globalmente. Verificar se isso pode marcar como falha uma página que não participou da execução.
 3. Modelar a apresentação a partir de evidência efetiva por página:
-   - **Não iniciada:** mostrar “Página não traduzida” e ação “Traduzir esta página”; usar ícone e cores neutros, sem alusão a erro ou repetição.
-   - **Em andamento:** indicar processamento apenas da página pertinente.
-   - **Falha comprovada:** manter mensagem e tratamento de falha, com ação para tentar novamente, sujeita ao consentimento existente.
-   - **Resultado incerto:** conservar apresentação de incerteza e consulta ao recibo; não reenviar automaticamente.
-   - **Traduzida:** remover o indicador após validar e salvar o resultado privado.
+    - **Não iniciada:** mostrar “Página não traduzida” e ação “Traduzir esta página”; usar ícone e cores neutros, sem alusão a erro ou repetição.
+    - **Em andamento:** indicar processamento apenas da página pertinente.
+    - **Falha comprovada:** manter mensagem e tratamento de falha, com ação para tentar novamente, sujeita ao consentimento existente.
+    - **Resultado incerto:** conservar apresentação de incerteza e consulta ao recibo; não reenviar automaticamente.
+    - **Traduzida:** remover o indicador após validar e salvar o resultado privado.
 4. Alterar textos e rótulos acessíveis em `pt-BR`, `en-US` e `es-ES`. Manter a aparência coerente com os tokens de tema, tamanhos de toque e leitores de tela.
 5. Adicionar regressões em `PageRetryIndicator.test.tsx` e testes de modelo necessários: primeira tradução envia somente a página escolhida após consentimento; falha real continua distinta; página não enviada não vira falha ao encerrar outro lote; estado incerto não é reenviado; sucesso remove o indicador. Evitar usar mídia real ou chamadas pagas nos testes automatizados.
 

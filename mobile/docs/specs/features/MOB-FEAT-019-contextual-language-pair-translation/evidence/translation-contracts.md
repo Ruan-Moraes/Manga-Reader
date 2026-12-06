@@ -1,5 +1,7 @@
 # Evidência parcial — contratos de tradução — 2026-09-27
 
+> Registro histórico de contratos iniciais anteriores ao worker e aos manifestos voláteis. O [contrato volátil vigente](../spec.md) tem evidência própria.
+
 Somente TASK-001. Fixtures sintéticas, fake local e nenhuma tradução real,
 credencial, conexão Google ou aquisição de imagens. A 019 está `in-progress`,
 não em verificação final. TASK-002..007 permanecem abertas.

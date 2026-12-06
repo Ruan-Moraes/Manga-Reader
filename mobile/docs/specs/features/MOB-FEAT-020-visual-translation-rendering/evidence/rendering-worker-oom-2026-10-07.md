@@ -105,7 +105,7 @@ No gateway, selecionar no reactor:
 
 O cenário de fault fixa explicitamente 2.048 MiB mesmo se o diagnóstico positivo
 selecionar worker.memoryMiB=4096. @RepeatedTest(3) não flexibiliza as assertions.
-Gates locais correntes, não contagens históricas, ficam na [review](../review.md).
+Gates locais correntes, não contagens históricas, ficam na [revisão histórica](pre-volatile-review-2026-11-01.md).
 
 334 fontes/testes/scripts/configurações, SHA-256
 `cf21ba5274e708f88ec75775ee5b34d6c0fcec6f54d58b49a7441ce51b506dd4`.
@@ -219,7 +219,7 @@ Snapshot técnico de 336 arquivos:
 Boot JAR inalterado:
 `848b2b7641975f1a51cb7e5c2658b7f099305bbbdd02930a8fb71b06f9fbe82d`.
 Governança mobile separada; hashes históricos não foram substituídos.
-Gates globais desta parcela ficam na [review](../review.md), registrados somente
+Gates globais desta parcela ficam na [revisão histórica](pre-volatile-review-2026-11-01.md), registrados somente
 após terminarem, não presumidos pelo foco. 020 in-progress/open, verdict changes-requested, tasks abertas e
 021 blocked; próxima decisão técnica é atendimento máximo com proteção total
 compatível com o alvo, não promoção por fail-fast nem aumento de RAM cloud.

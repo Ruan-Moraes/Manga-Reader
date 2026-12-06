@@ -1,5 +1,7 @@
 # Evidência parcial — metadados locais da tradução — 2026-10-03
 
+> Registro histórico de migração inicial de metadados para SQLite v9. O [contrato volátil vigente](../spec.md) tem evidência própria.
+
 Parcela da TASK-005 da `MOB-FEAT-019`, que permanece `in-progress/open`.
 A implementação prepara a leitura e a persistência dos metadados em SQLite.
 A gravação de um resultado remoto, download, ACK e renderer continuam pendentes.

@@ -29,8 +29,8 @@ compatibilidade com chaves, banco SQLite ou arquivos locais da marca anterior.
 
 ## Requisitos e regras
 
-- `app.json` deve expor `name`, `slug` e `scheme` como `toonlira`, além dos
-  identificadores Android e iOS `com.toonlira.app`.
+- `app.json` deve expor o nome público `Toonlira` e os identificadores `slug` e
+  `scheme` como `toonlira`, além dos IDs Android e iOS `com.toonlira.app`.
 - Textos públicos, permissões e links configurados devem consumir a configuração
   de marca gerada a partir de `scripts/brand/config/brand.json`.
 - O banco local, arquivos privados e chaves locais devem usar identificadores

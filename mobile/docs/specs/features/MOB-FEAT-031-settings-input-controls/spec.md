@@ -13,6 +13,8 @@ superseded_by: []
 
 # MOB-FEAT-031 — Controles contextuais das configurações
 
+> A [MOB-FEAT-062](../MOB-FEAT-062-settings-design-kit/spec.md) atualiza os controles de idioma e região, os grupos do leitor e a forma de confirmar ações destrutivas. As regras abaixo preservam o escopo da primeira versão das configurações.
+
 ## Objetivo
 
 Substituir a aplicação indiscriminada de opções quadradas nas subtelas de

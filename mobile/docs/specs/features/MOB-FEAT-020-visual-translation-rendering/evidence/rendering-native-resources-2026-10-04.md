@@ -1,5 +1,10 @@
 # Recursos do fluxo FFM — evidência parcial, 2026-10-04
 
+> Evidência histórica anterior à resposta volátil. Resultados, estados e
+> requisitos de execução abaixo correspondem à rodada registrada. Para o
+> contrato atual, consulte a [spec da 020](../spec.md) e a
+> [arquitetura volátil](../../../../../../docs/volatile-processing-architecture.md).
+
 TASK-002/007/008, AC-001/004/005/006. 020 in-progress/open, verdict
 changes-requested; 021 approved/blocked. Testes locais autorizados por Ruan,
 sem mídia real, rede Google, ADC/credenciais, provider ou cloud. Java/source

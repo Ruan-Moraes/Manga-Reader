@@ -74,7 +74,7 @@ OOM observado. Hashes WebP coincidem com a prova anterior:
 817853e68137a245e57aa9cb75b0d2134b25ebf64c3462033e0da50d143ea018.
 JAR novo 6690a0db204d2c93fc9d3f210ce9c2b8235344f55da6e42bf67eb87f629146bf.
 Checksum mobile separado; resultados globais/independentes correntes na
-[review](../review.md). Não reutilizar verde global do JAR antigo.
+[revisão histórica](pre-volatile-review-2026-11-01.md). Não reutilizar verde global do JAR antigo.
 
 Continuam abertos: admissão operacional/launcher suportado do pai, orçamento
 agregado sob falhas de memória/disco/timeout/cancelamento, todos os extremos

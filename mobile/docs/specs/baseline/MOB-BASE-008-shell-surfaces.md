@@ -34,11 +34,11 @@ uso, ação ou entrada no app. `/modal` agora cai na página não encontrada (OB
 
 ### OBS-004 — Not found
 
-Not found define o título do Stack, mostra o mesmo título no conteúdo e oferece link traduzido para `/`.
+Not found define o título do Stack, mostra o mesmo título no conteúdo e oferece uma ação traduzida para voltar a `/`. Quando há histórico, a navegação oferece um controle de voltar no cabeçalho.
 
 ### OBS-005 — Cascas de rota e APIs públicas
 
-Arquivos de rota delegam renderização às pages correspondentes. As três rotas do launcher usam o slice coeso `pages/launcher`; as demais pages mantêm barrels públicos e os wrappers não possuem lógica de domínio.
+Arquivos de rota delegam renderização às pages correspondentes. O seletor `/` e o status `/platform/status` usam o slice `pages/launcher`; as demais pages mantêm barrels públicos e os wrappers não possuem lógica de domínio.
 
 ## Evidências
 

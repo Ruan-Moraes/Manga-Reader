@@ -1,7 +1,8 @@
 # Gates web e pnpm — 2026-09-26
 
-Registro de infraestrutura e testes; não altera contratos comportamentais ou
-aprova qualidade de OCR. A MOB-FEAT-018 permanece `in-progress`.
+Registro histórico da estabilização de infraestrutura e testes em 2026-09-26.
+Naquela data, a MOB-FEAT-018 estava em `in-progress`, com avaliação de OCR
+pendente. Consulte o [registry SDD](../../specs/registry.md) para o estado atual.
 
 ## Causa e correção
 
@@ -111,5 +112,5 @@ Verdict atualizado: **gates web e mobile deste incremento aprovados**. Os result
 web e Maven são os registrados na execução anterior; esta recuperação alterou
 somente a instalação local e este registro, sem mudanças em código ou dependências.
 Este review permanece excluído do checksum SDD para evitar autorreferência.
-A MOB-FEAT-018 continua `in-progress`, com avaliação OCR real e validação
-operacional pendentes; nenhum upload, provider ou recurso cloud foi habilitado.
+Na data do fechamento, a MOB-FEAT-018 continuava `in-progress`, com avaliação OCR
+real e validação operacional pendentes; nenhum upload, provider ou recurso cloud foi habilitado.

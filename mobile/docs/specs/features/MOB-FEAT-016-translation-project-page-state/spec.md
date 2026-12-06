@@ -22,9 +22,10 @@ pipeline sem iniciar rede, OCR, tradução ou renderização.
 
 ## Contexto e contratos relacionados
 
-- Depende de `MOB-FEAT-013`, `MOB-FEAT-014` e `MOB-FEAT-015`: ordem, originais
-  privados e validação segura estão implementados; `MOB-FEAT-014` voltou a
-  `verification-pending` apenas pelo delta aprovado das variantes chinesas.
+- Depende da ordem, dos originais privados, dos idiomas e da validação local
+  das MOB-FEAT-013, 014 e 015. O [registry](../../registry.md) acompanha o
+  status. A verificação da migração das variantes chinesas está na
+  [review da 014](../MOB-FEAT-014-translation-language-selection/review.md).
 - Atende RF-INC-001 e fecha o `ARCHITECTURE_GAP` de projeto/página necessário
   para `MOB-FEAT-017..024`.
 - Controla parte de RSK-007, RSK-008, RSK-021 e RSK-023 por identidade, estados,

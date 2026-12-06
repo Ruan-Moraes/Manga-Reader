@@ -25,6 +25,10 @@ Ruan, 2026-09-10: mensagem “PLEASE IMPLEMENT THIS PLAN” com o plano integral
 
 MOB-FEAT-051/052/053 executadas em verification-pending; gate open conforme AGENTS mobile. MOB-DEC-007 rege performance. Cobertura existente inspecionada; validador inicial aponta somente oito checksums históricos divergentes (025/026/027/049/050/051/052/053). Não renovar reviews antigas sem revisão de suas evidências.
 
+A [MOB-FEAT-063](../MOB-FEAT-063-reader-design-kit/spec.md) registra a evolução
+do painel visual. A decisão D19 removeu a opção Qualidade, que aparece no
+critério original AC-002 e nas capturas desta entrega.
+
 ## Requisitos e regras
 
 Aplicar exclusivamente o plano humano aprovado. O estado das preferências permanece nos donos existentes e o painel usa tokens, i18n e APIs públicas FSD.

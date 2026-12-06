@@ -13,6 +13,8 @@ superseded_by: []
 
 # MOB-FEAT-036 — Alinhamento entre indicador e copy dos rádios
 
+> A [MOB-FEAT-039](../MOB-FEAT-039-centered-radio-indicators/spec.md) revisa o alinhamento vertical do indicador em relação ao bloco de texto. Permanecem aplicáveis os requisitos de espaço, wrap e seleção acessível.
+
 ## Objetivo
 
 Impedir que título ou descrição de uma opção de rádio apareçam acima, colados

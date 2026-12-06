@@ -1,10 +1,14 @@
 # Drift audit — MOB-FEAT-017, revisão volátil
 
-- Data: 2026-11-02.
+- Data do registro principal: 2026-11-02.
 - Implementação auditada: working-tree sha256:751f485409b07f18d689b9d6ab37b2b133be8503c09c2e2ca570a8c5ac7bf1d3
 - Status: `verification-pending`; gate: `open`.
 - Verdict: `verification-pending`.
 - Escopo: ponte 017 e suas dependências/contratos correntes; não é auditoria de toda a operação pública.
+
+O quadro abaixo preserva os estados e achados de 2026-11-02, antes da
+integração do consumidor v2 da 021. O [registry](../../registry.md#processamento-volátil)
+indica o estado declarado e os gates da cadeia atual.
 
 ## Divergências e verificações
 

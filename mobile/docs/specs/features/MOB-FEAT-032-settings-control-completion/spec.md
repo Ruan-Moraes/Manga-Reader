@@ -13,6 +13,8 @@ superseded_by: []
 
 # MOB-FEAT-032 — Conclusão dos controles e estados das configurações
 
+> A [MOB-FEAT-062](../MOB-FEAT-062-settings-design-kit/spec.md) atualiza linhas deste inventário na aparência, em idioma e região e em Configurações → Leitor. A tabela abaixo preserva o mapeamento aprovado nesta rodada.
+
 ## Objetivo
 
 Concluir a migração das configurações por meio de uma auditoria individual de

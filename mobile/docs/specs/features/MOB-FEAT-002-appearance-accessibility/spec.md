@@ -25,6 +25,10 @@ autoplay que ignora a opção manual de movimento — a comportamento desejado.
 
 ## Contexto e contratos relacionados
 
+Os requisitos de acessibilidade e preferências permanecem nesta spec. Para
+a escala visual e as primitivas do kit atual, consulte a
+[MOB-FEAT-057](../MOB-FEAT-057-design-kit-visual-foundation/spec.md).
+
 - Depende de `MOB-FEAT-001`, que define o contrato canônico de preferências,
   hidratação, persistência local, sincronização autenticada e estados de erro.
 - Afeta `MOB-BASE-002/OBS-001` a `MOB-BASE-002/OBS-004`: o mecanismo atual de

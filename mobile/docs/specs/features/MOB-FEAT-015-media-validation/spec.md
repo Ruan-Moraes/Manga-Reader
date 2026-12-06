@@ -22,6 +22,10 @@ localizadas sejam corrigidas sem perder páginas válidas.
 
 ## Contexto e contratos relacionados
 
+A [MOB-FEAT-045](../MOB-FEAT-045-validation-gallery-redesign/spec.md) rege a
+galeria e a correção localizada. Formatos, limites e validade da mídia
+continuam descritos nesta spec.
+
 - Depende de `MOB-FEAT-012`, `MOB-FEAT-013` e `MOB-FEAT-014`, todas
   `implemented`: arquivos privados duráveis, revisão/ordenação e idiomas
   confirmáveis já existem.

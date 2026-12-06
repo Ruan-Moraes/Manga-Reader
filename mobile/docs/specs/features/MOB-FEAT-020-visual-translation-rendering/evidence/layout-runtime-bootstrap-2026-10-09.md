@@ -1,5 +1,10 @@
 # Bootstrap ONNX nos runtimes Linux preparados — 2026-10-09 UTC
 
+> Evidência histórica anterior à resposta volátil. Resultados, estados e
+> requisitos de execução abaixo correspondem à rodada registrada. Para o
+> contrato atual, consulte a [spec da 020](../spec.md) e a
+> [arquitetura volátil](../../../../../../docs/volatile-processing-architecture.md).
+
 Parcela preparatória de TASK-002/007/008, não admissão de memória ou layout
 cloud. 020 permanece `in-progress/open`, verdict `changes-requested`; 021
 `approved/blocked`. Nenhum runtime/default/migration/codec foi alterado.

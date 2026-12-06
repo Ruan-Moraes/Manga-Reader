@@ -1,5 +1,8 @@
 # Evidência parcial — entrega privada nas consultas, 2026-10-04
 
+> Registro das consultas com download privado da arquitetura anterior. A
+> [direção volátil posterior](../spec.md) entrega o resultado na mesma sessão.
+
 Parcela da TASK-006/AC-005, com gate aberto e 019 em verification-pending.
 020 continua in-progress; 021 approved/blocked. Nenhuma chamada Google,
 credencial, deploy ou ativação de uploads. Não comprova qualidade linguística.

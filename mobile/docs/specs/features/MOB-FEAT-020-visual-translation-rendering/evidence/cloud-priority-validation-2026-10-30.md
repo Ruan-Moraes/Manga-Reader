@@ -1,5 +1,9 @@
 # Validação técnica prioritária da 020 — 2026-10-30
 
+> Rodada privada do gateway com armazenamento remoto. O
+> [contrato volátil posterior](../spec.md) usa outra fronteira de entrega,
+> e a autorização registrada é específica desta rodada.
+
 Estado: **rodada executada e recursos retirados**. TASK-006/008 e a 020 continuam abertas; a 021 permanece
 `implemented`. Este registro não admite deploy ou o orçamento de produção.
 

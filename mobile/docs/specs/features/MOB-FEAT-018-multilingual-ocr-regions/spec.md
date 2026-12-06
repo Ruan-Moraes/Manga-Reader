@@ -28,9 +28,10 @@ anteriores permanecem históricas, sem herdar seus aceites para este transporte.
 
 ## Objetivo
 
-Transformar os bytes da primeira página aceitos na sessão em regiões OCR
+Transformar os bytes de cada página aceita na sessão em regiões OCR
 estruturadas e ordenadas, usando o idioma confirmado, sem persistir a imagem
-ou o texto no servidor.
+ou o texto no servidor. A [MOB-FEAT-022](../MOB-FEAT-022-multipage-remote-queue/spec.md)
+extende a seleção para o projeto inteiro.
 
 ## Contexto e contratos relacionados
 

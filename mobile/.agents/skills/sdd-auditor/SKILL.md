@@ -7,9 +7,9 @@ description: Audita a prontidão e a cobertura do Spec-Driven Development no Too
 
 ## Fluxo
 
-1. Ler `mobile/AGENTS.md`, `mobile/specs/README.md`, registry, `coverage.json` e o relatório de reconciliação.
+1. Ler `mobile/AGENTS.md`, `mobile/docs/specs/README.md`, registry, `coverage.json` e o relatório de reconciliação.
 2. Inventariar specs, decisões, tasks, reviews, código relacionado e gates sem alterar runtime.
-3. Verificar IDs, status, links, supersession, critérios, evidências e cobertura individual de `app/` e `src/` com `pnpm specs:check`.
+3. Verificar IDs, status, links, supersession, critérios, evidências e cobertura individual de `src/`, incluindo as rotas em `src/app/` com `pnpm specs:check`.
 4. Classificar cada lacuna como ausência de baseline, Target Spec incompleta, evidência ausente, drift ou problema de processo.
 5. Entregar relatório priorizado com localização, impacto e próximo papel SDD responsável.
 

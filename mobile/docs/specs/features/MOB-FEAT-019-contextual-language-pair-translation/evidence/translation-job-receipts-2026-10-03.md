@@ -1,5 +1,7 @@
 # Receipts do worker no mobile — 2026-10-03
 
+> Registro histórico de receipts de job, recovery e cancelamento do protocolo v1. O [contrato volátil vigente](../spec.md) tem evidência própria.
+
 Parcela incremental da TASK-005/007 da `MOB-FEAT-019`, `in-progress/open`,
 com a 018 em `verification-pending`. Também corrige a fronteira de respostas
 não confiáveis/recovery/cancelamento da 017, sem alterar seu verdict.

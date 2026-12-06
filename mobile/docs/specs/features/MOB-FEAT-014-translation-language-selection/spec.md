@@ -22,6 +22,10 @@ detecção automática ou tradução.
 
 ## Contexto e contratos relacionados
 
+A [MOB-FEAT-044](../MOB-FEAT-044-translation-language-fields/spec.md) descreve
+a apresentação posterior dos dois campos e preserva a seleção e a
+confirmação locais definidas nesta spec.
+
 - Depende de `MOB-FEAT-013`, que está `implemented` e fornece draft privado,
   ordenado, confirmável e persistido em SQLite.
 - Atende RF-LNG-001/002 e UX-LNG-001..004 do mapa informativo de requisitos,

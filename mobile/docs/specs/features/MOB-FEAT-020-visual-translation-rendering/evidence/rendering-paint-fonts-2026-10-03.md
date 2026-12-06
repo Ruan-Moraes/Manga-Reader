@@ -99,7 +99,7 @@ Suíte leve do gateway, Node (85 pass/um opt-in não executado) e web tsc -b
 passaram. Suíte completa e Maven global offline/Docker com opt-in nativo
 passaram: gateway 542 testes/51 classes, zero falhas/erros/ignorados.
 pnpm check integral, SDD, links e formato passaram; a
-[review corrente](../review.md) registra as contagens e limites da verificação.
+[revisão histórica](pre-volatile-review-2026-11-01.md) registra as contagens e limites da verificação.
 
 MOB-DEC-007: nenhuma mudança de runtime mobile; benchmark de aparelho não é
 aplicável nesta parcela Java/documental. Profiling gateway/Android da entrega

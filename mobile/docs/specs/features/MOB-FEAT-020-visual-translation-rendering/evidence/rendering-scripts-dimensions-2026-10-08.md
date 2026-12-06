@@ -147,7 +147,7 @@ do hash; não inseri-lo na evidência autorreferente.
 
 Node: 92 pass/um opt-in não selecionado/zero failures. Web `tsc -b`: exit 0.
 Global Maven offline/Docker está em execução; suíte leve e check mobile
-integral serão registrados após término e estabilização na [review](../review.md).
+integral serão registrados após término e estabilização na [revisão histórica](pre-volatile-review-2026-11-01.md).
 SDD/links/formatação dirigida/diff exigem aprovação observada; não presumir
 que green padrão com opt-ins não selecionados aprova extended integral.
 TASK-002/006/007/008 ficam abertas; performance mobile N/A.

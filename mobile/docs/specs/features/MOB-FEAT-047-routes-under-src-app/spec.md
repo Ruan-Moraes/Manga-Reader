@@ -66,8 +66,9 @@ TypeScript, Jest, lint FSD e mapa SDD resolvem a nova raiz sem exceções amplas
 
 - Estado: `open`
 - Dependências: `MOB-FEAT-046`
-- Motivo: `MOB-FEAT-046` foi executada e está `verification-pending` somente pela
-  matriz Android, condição aceita como dependência concluída pelo workflow SDD.
+- Motivo: na abertura deste gate, `MOB-FEAT-046` já estava executada e em
+  `verification-pending` pela matriz Android. O [registry](../../registry.md)
+  registra o estado atual da migração.
 
 ## Fora de escopo
 

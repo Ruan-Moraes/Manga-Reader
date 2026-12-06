@@ -1,5 +1,10 @@
 # Renderer glibc explícito — 2026-10-10
 
+> Evidência histórica anterior à resposta volátil. Resultados, estados e
+> requisitos de execução abaixo correspondem à rodada registrada. Para o
+> contrato atual, consulte a [spec da 020](../spec.md) e a
+> [arquitetura volátil](../../../../../../docs/volatile-processing-architecture.md).
+
 Parcela de TASK-002/007/008. Gate 020 `open`, status `in-progress`, dependência
 019 `verification-pending`; 021 continua bloqueada. Autorização humana para
 preparação local e implementação incremental até rendering, sem custo de

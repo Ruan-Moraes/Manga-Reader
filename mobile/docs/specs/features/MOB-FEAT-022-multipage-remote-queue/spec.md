@@ -13,6 +13,8 @@ superseded_by: []
 
 # MOB-FEAT-022 — Fila de várias páginas por projeto
 
+> O [contrato v2](#integração-com-a-pipeline-volátil--2026-11-21) prevalece nas regras de transporte e fila. As seções originais abaixo registram o desenho v1 e preservam os IDs dos critérios.
+
 ## Objetivo
 
 Traduzir todas as páginas de um projeto local, e não só a primeira. As páginas vão em ordem de leitura e em
@@ -31,7 +33,7 @@ capítulo do gateway). As páginas prontas podem ser lidas enquanto as outras co
     - o servidor não ordena páginas, então o cliente envia as de um capítulo uma depois da outra.
 - Cota: 20 páginas por dia por instalação, respondida com `429 quota-exceeded`. Ver
   `api/apps/translation-gateway/docs/architecture/quotas-and-plans.md`. Cotas por plano estão fora deste escopo.
-- Atende o marco M4, "Incremental Multi-page Reader", de `docs/plans/product-implementation.md`.
+- Atende o marco M4, "Incremental Multi-page Reader", do [plano inicial de implementação](../../../legacy/README.md#planejamento-inicial-do-produto).
 
 ## Requisitos e regras
 

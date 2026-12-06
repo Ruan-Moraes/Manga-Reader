@@ -16,13 +16,13 @@
 | AC-003   | TASK-001, TASK-003                     | Hans/Hant distintos em request, resultado, fixtures e contrato local              |
 | AC-004   | TASK-002, TASK-004                     | IDs/payload/texto hostis falham integralmente sem render                          |
 | AC-005   | TASK-004, TASK-005                     | vazio sem chamada, indisponibilidade/interrupção sem avanço/cancelamento fictício |
-| AC-006   | TASK-002, TASK-004, TASK-005, TASK-007 | limite completo 30000 codepoints, sem persistência/retry e só primeira página     |
+| AC-006   | TASK-002, TASK-004, TASK-005, TASK-007 | limite completo 30000 codepoints, sem persistência/retry; uma página por sessão   |
 
 ## Checklist
 
 - [x] TASK-001 — Conferir matriz direcional, capability/par ativo e contrato global general/translation-llm, sem troca silenciosa de origem/destino/modelo.
 - [x] TASK-002 — Conferir documento contextual completo e orçamento incluindo HTML/marcadores; validar exatamente os IDs e limites antes do renderer, sem truncar/dividir ou fallback.
-- [x] TASK-003 — Conferir códigos Hans/Hant e contratos locais de regiões/tradução, sem promover aquisição 021 bloqueada.
+- [x] TASK-003 — Conferir códigos Hans/Hant e contratos locais de regiões/tradução, conforme o escopo da revisão de 2026-11-02. A aquisição está na [021](../MOB-FEAT-021-local-translation-result-reader/spec.md).
 - [x] TASK-004 — Conferir zero chamada no vazio, falhas/timeout/replay/retorno tardio e ausência de conteúdo em persistência/logs.
 - [x] TASK-005 — Executar testes focados do adapter/codec/validator/use case e validar provas privadas atuais de SDK/HTTP/render; registrar evidência, revisão independente, coverage, drift e checksum.
 - [ ] TASK-006 — Concluir benchmark de naturalidade, contexto e nomes próprios com referências/revisão humana independente, incluindo variantes chinesas e pares habilitados; não inferir qualidade de gRPC sintético.
@@ -33,7 +33,7 @@
 - Gateway: TranslationPort, CloudTranslationAdapter, TranslationEnvelopeCodec,
   TranslationValidator, ConfiguredTranslationPairs, factory/config e use case volátil.
 - Mobile: contrato de manifesto/regiões e persistência já existente, somente se
-  a análise apontar lacuna nesta fronteira. Nenhuma aquisição/reader 021 agora.
+  a análise apontar lacuna nesta fronteira. A aquisição e o leitor seguem a 021.
 - Não há persistência de conteúdo no servidor ou migration prevista: textos são
   valores limitados em memória; recibos de metadados pertencem à 017. Migração
   local futura exige plano próprio antes do código.

@@ -29,10 +29,10 @@ kit é referência visual e de comportamento, não código para copiar.
   lugar à folha única desta spec no leitor de imagens; os demais requisitos da 054 continuam valendo.
 - Reutiliza `BottomSheet`, `ListRow`, `ChoiceRow`, `StateView`, `TextAction` e os tokens `metrics`, `shadows` e
   `motion` de `shared/ui`/`useTheme()` (057) e a página Configurações > Leitor (062).
-- Estado atual conferido em 2026-11-08: o painel (`widgets/content-reader/ui/ReaderPanel.tsx`) usa abas; o botão
+- Estado anterior à implementação, conferido em 2026-11-08: o painel (`widgets/content-reader/ui/ReaderPanel.tsx`) usa abas; o botão
   "Mostrar original/resultado" (`ContentReader.tsx`, `comparisonControls`) fica dentro da aba Aparência; nenhum leitor
   (`pages/reader`, `pages/offline-translation`) tem lista de capítulos ou capítulo anterior/próximo.
-- A lista de capítulos e o anterior/próximo dependem dos capítulos da obra da 055 (TASK-003, ainda aberta).
+- A lista e a navegação entre capítulos nesta spec dependem dos capítulos da obra da 055. Consulte a [spec da 055](../MOB-FEAT-055-works-chapters-batch-reader/spec.md).
 
 ## Requisitos e regras
 
@@ -176,6 +176,7 @@ continuam verdes; `coverage.json` e registry atualizados; `typecheck`, `lint`, `
 | AC-007   | suítes existentes de 005/051/052/053/055 sem alteração de expectativa        |
 | AC-008   | testes de i18n por chave, RTL e redução de movimento; capturas claro/escuro  |
 | AC-009   | gates do mobile e review                                                     |
+| AC-010   | teste de indicação/retry por página e verificação em Android físico          |
 
 ## Gate de implementação
 
@@ -198,7 +199,8 @@ As propostas abaixo foram aceitas como redigidas; em D2 vale a opção A.
 
 - **D2 — abas ou folha única.**
     - **A (kit):** folha única com Modo, Direção, Ajuste, Fundo, Saturação e Espaçamento; Gestos, Pré-carregamento,
-      Marcação e Qualidade passam a ficar só em Configurações > Leitor (rodapé). Altera explicitamente a 054/AC-001
+      e Marcação ficam em Configurações > Leitor (rodapé). A qualidade segue o carregamento automático da D19.
+      Altera explicitamente a 054/AC-001
       (abas e lembrança da aba) e AC-002 (agrupamento por abas).
     - **B (manter 054):** mantém as abas Leitura, Aparência e Gestos dentro do `BottomSheet` da 057, com cabeçalho e
       rodapé do kit; a 054 não muda.
@@ -214,7 +216,7 @@ As propostas abaixo foram aceitas como redigidas; em D2 vale a opção A.
 - Aprovador: Ruan Moraes
 - Data: 2026-11-08
 - Evidência: resposta “Aprovo as duas” à apresentação das Target Specs 063 e 056 (revisão D3), aceitando as
-  recomendações como redigidas. O gate de implementação segue `blocked`.
+  recomendações como redigidas. O gate estava `blocked` antes da abertura registrada acima.
 
 Não criar `tasks.md` antes de status `approved` e aprovação preenchida.
 

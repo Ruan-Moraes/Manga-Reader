@@ -19,6 +19,10 @@ Iniciar o aplicativo em um seletor público de módulos, oferecendo configuraç�
 
 ## Contexto e contratos relacionados
 
+A [MOB-FEAT-012](../MOB-FEAT-012-local-media-import-draft/spec.md) revisa o AC-003
+para substituir a tela vazia por importação e rascunho locais. O launcher,
+a separação público/privado e o retorno seguro continuam descritos aqui.
+
 - Substitui parcialmente `MOB-BASE-006/OBS-001`, `MOB-BASE-006/OBS-004` e `MOB-BASE-008/OBS-001..OBS-002`, sem implementar os domínios placeholder.
 - Usa a autoridade local e os estados de sync de `MOB-FEAT-009` e as subrotas existentes de `MOB-FEAT-008`.
 

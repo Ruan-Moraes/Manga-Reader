@@ -2,6 +2,11 @@
 
 Data: 2026-08-31. Simulator iPhone 17, iOS 26.5, pt-BR.
 
+A galeria inspecionada nessa data tinha três colunas. A
+[spec vigente](../spec.md) define a galeria com duas colunas. A inspeção abaixo
+registra o layout da data, e a matriz nativa das [tarefas](../tasks.md) continua
+aberta.
+
 ## Cenário executado
 
 - Draft persistido com cinco páginas válidas aberto na etapa 5 e retorno real

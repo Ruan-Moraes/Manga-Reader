@@ -82,16 +82,17 @@ todas as opções, regras de acesso e sincronização atuais.
 
 ### Leitor
 
-A página passa a ter cinco linhas, cada uma abrindo uma folha com os controles atuais daquele grupo, sem perder
-nenhuma opção:
+A página tem cinco linhas, cada uma abrindo uma folha com os controles daquele grupo. Conforme o
+[ajuste visual de 09/11](review.md#ajuste-visual-posterior-2026-11-09-sem-commit),
+as linhas mostram título, descrição e seta; o valor aparece no controle da folha:
 
-1. **Navegação** (valor: modo atual): modo e direção como escolhas empilhadas com descrição; ajuste como segmentado
+1. **Navegação**: modo e direção como escolhas empilhadas com descrição; ajuste como segmentado
    com Largura, Altura e Original (005).
 2. **Imagem**: fundo em amostras e saturação em controle deslizante. O carregamento de imagens é automático (005/AC-004).
 3. **Comportamento**: espaçamento, pré-carregamento e "Marcar automaticamente como lido".
 4. **Gestos** (preferências do aparelho): exibir controles como escolhas com descrição; "Áreas laterais de toque" com
    a mesma regra de desabilitar no modo vertical ou na direção Webtoon.
-5. **Texto e aparência** (valor: tamanho atual): fonte, tamanho, entrelinha, margens, fundo do leitor de texto e
+5. **Texto e aparência**: fonte, tamanho, entrelinha, margens, fundo do leitor de texto e
    "Restaurar ajustes do texto" no rodapé da folha.
 
 Limites, passos, commit dos sliders e persistência continuam os mesmos.

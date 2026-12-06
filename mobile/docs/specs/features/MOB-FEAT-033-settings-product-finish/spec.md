@@ -13,6 +13,8 @@ superseded_by: []
 
 # MOB-FEAT-033 — Acabamento visual de produto das configurações
 
+> O acabamento sobre as regras da MOB-FEAT-032 é o recorte desta entrega. Para mudanças posteriores no inventário dos controles, consulte a [MOB-FEAT-062](../MOB-FEAT-062-settings-design-kit/spec.md).
+
 ## Objetivo
 
 Elevar as configurações de um conjunto funcional de controles para uma

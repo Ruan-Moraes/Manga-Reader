@@ -1,5 +1,10 @@
 # Imagem nativa candidata — 2026-10-10
 
+> Evidência histórica anterior à resposta volátil. Resultados, estados e
+> requisitos de execução abaixo correspondem à rodada registrada. Para o
+> contrato atual, consulte a [spec da 020](../spec.md) e a
+> [arquitetura volátil](../../../../../../docs/volatile-processing-architecture.md).
+
 Parcela de TASK-002/007/008, gate `open`, sem promoção da 020 ou da 021.
 Fonte/testes/config gateway: 383 arquivos,
 SHA-256 `8303a7a3625d4fa391d9571d0d9f6d29271100cce57183bed1e7bb2ea561f7b9`.

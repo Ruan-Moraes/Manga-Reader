@@ -19,7 +19,7 @@
 
 ## Checklist
 
-- [x] TASK-001 — Reescrever `src/pages/not-found/ui/NotFoundPage.tsx` com `StateView kind="notfound"` (eyebrow, título, texto, "Voltar ao início" com replace para `/`, "Voltar" e botão do cabeçalho só com histórico).
+- [x] TASK-001 — Reescrever `src/pages/not-found/ui/NotFoundPage.tsx` com `StateView kind="notfound"` (eyebrow, título, texto e "Voltar ao início" com replace para `/`). Após a revisão de 2026-11-13, "Voltar" fica no cabeçalho quando houver histórico.
 - [x] TASK-002 — Criar `src/pages/not-found/ui/__tests__/NotFoundPage.test.tsx` cobrindo AC-001 e AC-002.
 - [x] TASK-003 — Em `src/pages/reader/ui/ReaderPage.tsx`, trocar carregando por `LoadingBlock`, erro por `StateView kind="error"` (com a ação de capítulo pedido quando houver retomada), sem páginas por `StateView kind="empty"`, e a escolha de retomada para `AppText`.
 - [x] TASK-004 — Atualizar `src/pages/reader/ui/__tests__/ReaderPage.test.tsx` para os estados novos sem perder os casos atuais.

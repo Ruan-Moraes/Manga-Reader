@@ -94,7 +94,7 @@ Quando leitor de tela, escala de fonte, redução de movimento ou rotação do d
 | AC-001   | Teste de integração do mapper/query e da renderização ordenada, incluindo capítulo vazio         |
 | AC-002   | Testes de unidade da sequência por modo/direção e testes de interação do leitor                  |
 | AC-003   | Testes de integração com o store de settings e testes visuais funcionais por valor limite        |
-| AC-004   | Teste dos ajustes sem seletor de qualidade e da normalização de preferências legadas     |
+| AC-004   | Teste dos ajustes sem seletor de qualidade e da normalização de preferências legadas             |
 | AC-005   | Teste de integração com sessão guest e as chamadas HTTP inspecionadas                            |
 | AC-006   | Testes de integração de retomada, capítulo divergente e mudança de conta                         |
 | AC-007   | Testes de payload nos limites, auto-mark ativo/inativo e total desconhecido                      |

@@ -13,6 +13,8 @@ superseded_by: []
 
 # MOB-FEAT-024 — Progresso da tradução no leitor e no projeto
 
+> A [integração de 2026-11-21](#integração-com-a-pipeline-volátil--2026-11-21) atualiza o comportamento do toast. A descrição anterior preserva as decisões da primeira revisão.
+
 ## Objetivo
 
 Enquanto um capítulo é traduzido, o leitor deve deixar claro que página ainda está sendo traduzida, e a página

@@ -22,8 +22,7 @@ após fechar ou reiniciar o aplicativo, sem rede ou conta.
 
 - Depende da biblioteca local de `MOB-FEAT-025`.
 - Mantém domínio separado do leitor publicado de `MOB-FEAT-005`.
-- Resultados demo são identificados por `MOB-FEAT-050`; resultado remoto futuro
-  usará o mesmo leitor sem mudar o progresso.
+- Resultados demo são identificados por MOB-FEAT-050; o fluxo de resultado remoto é regido por MOB-FEAT-021. A MOB-FEAT-051 unifica a apresentação dos leitores, incluindo modo duplo, sem transferir a persistência local para o domínio de capítulos publicados.
 
 ## Requisitos e regras
 

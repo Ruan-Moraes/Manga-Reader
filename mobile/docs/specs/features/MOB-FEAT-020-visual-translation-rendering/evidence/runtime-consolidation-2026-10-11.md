@@ -1,5 +1,12 @@
 # Consolidação técnica corrente da 020 — 2026-10-11
 
+> Evidência histórica anterior à resposta volátil. Resultados, estados e
+> requisitos de execução abaixo correspondem à rodada registrada. Para o
+> contrato atual, consulte a [spec da 020](../spec.md) e a
+> [arquitetura volátil](../../../../../../docs/volatile-processing-architecture.md).
+> O caminho da landing citado no registro histórico foi movido para
+> [PlatformBadge.tsx](../../../../../../web/apps/landing-page/src/shared/component/PlatformBadge.tsx).
+
 Parcela documental de TASK-002/006/007/008, com gate `open`. A revisão não muda
 requisitos, runtime, migrations, recursos cloud ou defaults. 020 continua
 `in-progress`, verdict `changes-requested`; 021 continua `approved/blocked`.

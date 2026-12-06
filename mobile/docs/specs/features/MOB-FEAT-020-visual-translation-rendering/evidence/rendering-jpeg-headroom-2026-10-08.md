@@ -101,7 +101,7 @@ Hashes de cada saída coincidiram entre alvos. Manifestos são específicos de c
 job; política 1.1 não reatribui a si medições/hashes da 1.0. Página JPEG vazia
 também teve round-trip exato no probe. A matriz ampliada separa comparação
 independente de alpha/RGB invisível, scripts, dimensões e falhas controladas;
-seus resultados terminais ficam na [review](../review.md), sem transferir
+seus resultados terminais ficam na [revisão histórica](pre-volatile-review-2026-11-01.md), sem transferir
 aprovação de uma fase para outra.
 
 ## Reprodução e snapshots

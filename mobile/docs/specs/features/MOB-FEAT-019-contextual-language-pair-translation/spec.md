@@ -28,9 +28,10 @@ anteriores permanecem históricas, sem herdar seus aceites para este transporte.
 
 ## Objetivo
 
-Traduzir conjuntamente as regiões OCR da primeira página na mesma sessão
+Traduzir conjuntamente as regiões OCR de uma página na mesma sessão
 volátil, preservando IDs, ordem e contexto para renderização segura, sem
-persistir texto ou manifesto no servidor.
+persistir texto ou manifesto no servidor. A [MOB-FEAT-022](../MOB-FEAT-022-multipage-remote-queue/spec.md)
+coordena esse processamento para as páginas de um projeto.
 
 ## Contexto e contratos relacionados
 
@@ -41,6 +42,11 @@ persistir texto ou manifesto no servidor.
 - Tradução global não oferece residência geográfica fixa; OCR permanece `us`.
 - Os sete códigos são `ja`, `en`, `es`, `ko`, `zh-Hans`, `zh-Hant`, `pt-BR`,
   formando 42 pares direcionais diferentes. Capabilities limita o conjunto ativo.
+- As decisões de nomes por capítulo seguem a [MOB-FEAT-023](../MOB-FEAT-023-chapter-glossary/spec.md).
+  O gateway mantém contexto efêmero em memória; o app persiste os termos.
+- O [refino opcional de linguagem](../../../../../api/apps/translation-gateway/docs/architecture/language-layer.md)
+  tem sua configuração e verificação operacional próprias. O launcher v2 usa
+  o perfil `volatile`; o bean de refino está condicionado ao perfil `worker`.
 - Naturalidade e nomes próprios dependem de benchmark, sem SLO inventado.
 
 ## Requisitos e regras
@@ -119,8 +125,10 @@ avanço falso e nunca inventam tradução ou cancelamento remoto confirmado.
 ### AC-006 — Conteúdo volátil e custo controlado
 
 Texto e manifesto não são persistidos no servidor ou logs; replay/restart não
-repete chamada cobrada. Requisição excedente é recusada antes do provider, e
-somente a primeira página é processada.
+repete chamada cobrada. Requisição excedente é recusada antes do provider.
+A regra original de processar somente a primeira página foi estendida pela
+[MOB-FEAT-022](../MOB-FEAT-022-multipage-remote-queue/spec.md). Cada sessão
+continua restrita a uma página.
 
 ## Estratégia de evidência
 

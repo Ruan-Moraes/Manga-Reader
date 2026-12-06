@@ -23,7 +23,7 @@ Login envia e-mail trimado e senha para `POST /auth/sign-in` e inicia a sessão 
 
 ### OBS-002 — Cadastro
 
-Cadastro exige e-mail e nome não vazios, senha com oito caracteres, confirmação idêntica e aceite dos termos. Os textos de termos e privacidade não navegam. Sucesso inicia a sessão, e o gate aplica o mesmo retorno interno seguro do login.
+Cadastro exige nome, e-mail válido após aparar espaços, senha de pelo menos oito caracteres, confirmação idêntica e aceite dos termos. A validação de confirmação apenas aparece quando a senha tem o tamanho mínimo. Os links legais abrem os destinos configurados independentemente da caixa de aceite. Sucesso inicia a sessão, e o gate aplica o mesmo retorno interno seguro do login. As alterações ao comportamento original são rastreadas em MOB-FEAT-064 e MOB-FEAT-068.
 
 ### OBS-003 — Recuperação
 
@@ -39,7 +39,7 @@ Logout tenta `POST /auth/logout` com refresh token no body. Erro remoto é absor
 
 ### OBS-006 — Controles sem affordance falsa
 
-Credenciais demo aparecem somente em `__DEV__`. Termos e privacidade permanecem como texto informativo do checkbox, sem estilo de link ou controle interativo enquanto não houver destino aprovado.
+Credenciais demo aparecem quando a build é de desenvolvimento e o modo desenvolvedor está ativo. Os links de termos e privacidade aparecem quando há destino configurado. No cadastro, os links são independentes da caixa de aceite. As alterações à observação original são rastreadas em MOB-FEAT-064 e MOB-FEAT-065.
 
 ### OBS-007 — Toolkit visual de autenticação
 
@@ -56,7 +56,7 @@ A feature `authenticate` exporta header/logo, checkbox, footer, credenciais demo
 
 ## Desconhecidos
 
-- Não há intenção aprovada para login social, newsletter, termos ou “lembrar sessão”.
+- Não há intenção aprovada para login social, newsletter ou “lembrar sessão”. A MOB-FEAT-064 cobre links legais, com a verificação de entrega registrada no registry.
 - Não há fluxo mobile de reset password, apesar das traduções existentes.
 - Não está definido se exceções locais inesperadas devem ser indistinguíveis de uma resposta neutra de recuperação.
 

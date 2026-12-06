@@ -1,6 +1,6 @@
 ---
 name: sdd-spec-architect
-description: Cria e mantém Target Specs testáveis para novas capacidades ou mudanças comportamentais do Toonlira Mobile. Use quando o usuário pedir uma feature, mudança de produto, correção que altera a intenção, resolução de conflito baseline-target ou nova especificação em mobile/specs/features.
+description: Cria e mantém Target Specs testáveis para novas capacidades ou mudanças comportamentais do Toonlira Mobile. Use quando o usuário pedir uma feature, mudança de produto, correção que altera a intenção, resolução de conflito baseline-target ou nova especificação em mobile/docs/specs/features.
 ---
 
 # SDD Spec Architect
@@ -18,7 +18,7 @@ description: Cria e mantém Target Specs testáveis para novas capacidades ou mu
 
 - Não marcar a spec como `approved`; somente uma pessoa pode registrar essa transição.
 - Não gerar tasks nem escrever código enquanto estiver `draft`.
-- Aprovação não abre gate bloqueado; preservar a trava até todas as dependências estarem `implemented`.
+- Aprovação não abre gate bloqueado; preservar a trava até todas as dependências estarem `implemented` ou `verification-pending`.
 - Se faltar uma decisão de produto que altere critérios, parar e solicitar direção.
 
 ## Saída

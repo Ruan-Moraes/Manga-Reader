@@ -70,7 +70,7 @@ Reprodução: reactor `api/`, Maven `-o`, seleção de
 `ResultObjectKeyTest`, `RenderingArtifactsTest`, `ResultExpirationUseCaseTest`
 e regressões de submissão/OCR/tradução/render/storage/Flyway/cleanup.
 Fluxo nativo exige flags/pins já documentados; não baixar durante execução.
-Gates globais terminais e checksum corrente ficam na [review](../review.md).
+Gates globais terminais e checksum corrente ficam na [revisão histórica](pre-volatile-review-2026-11-01.md).
 
 ## Pendências
 

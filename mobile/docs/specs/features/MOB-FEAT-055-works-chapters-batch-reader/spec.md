@@ -31,6 +31,9 @@ recuperação e leitura local, preservando o trabalho já existente no aparelho.
   o reader unificado nem cria leitor paralelo.
 - Não altera o gateway, o contrato binário, o limite de admissão ou a política
   de conteúdo volátil do servidor. Reprocessar exige nova decisão explícita.
+- A [MOB-FEAT-066](../MOB-FEAT-066-android-background-translation/spec.md)
+  estende a regra de interrupção em segundo plano para lotes no Android com
+  serviço autorizado. Tentativas incertas continuam sujeitas a reconciliação.
 
 ## Requisitos e regras
 

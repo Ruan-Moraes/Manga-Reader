@@ -16,7 +16,9 @@ superseded_by: []
 ## Objetivo
 
 Melhorar leitura textual e personalização exclusivamente no mobile, preservando
-rolagem contínua, virtualização e gestos. Preview permanece somente desenvolvimento.
+rolagem contínua, virtualização e gestos. O preview exige build de desenvolvimento
+e modo desenvolvedor ativo, conforme a
+[MOB-FEAT-065](../MOB-FEAT-065-developer-diagnostics/spec.md).
 
 ## Contexto e contratos relacionados
 

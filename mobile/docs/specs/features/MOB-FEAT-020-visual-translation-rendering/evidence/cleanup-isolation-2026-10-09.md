@@ -40,7 +40,7 @@ e o failsafe de uma hora não foi reduzido ou prolongado.
   reutilizável/symlink permanecem. Não toca imagens de usuários.
 - Fluxo integral de 23 casos com PostgreSQL e arquivos/codec reais aprovado;
   OCR/tradução exclusivamente falsos. Gates globais e prova Linux atuais são
-  registrados na [review](../review.md), não atribuídos a matrizes anteriores.
+  registrados na [revisão histórica](pre-volatile-review-2026-11-01.md), não atribuídos a matrizes anteriores.
 
 Snapshot gateway de fonte/teste/config: 369 arquivos,
 SHA-256 `74f73fe47623bc68e76d75312627cf17b3134de7f2fddb789619f19528ced311`.

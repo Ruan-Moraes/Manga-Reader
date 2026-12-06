@@ -12,6 +12,10 @@
 
 ## Divergências
 
+Contadores e divergências abaixo descrevem a árvore de 08/11/2026. O
+`validate-specs` da auditoria de dezembro detectou divergência de checksum
+na review. A referência histórica permanece para rastrear a implementação auditada.
+
 | Severidade | Evidência | Classificação             | Ação    |
 | ---------- | --------- | ------------------------- | ------- |
 | —          | —         | sem divergência conhecida | nenhuma |

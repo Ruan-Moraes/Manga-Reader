@@ -13,34 +13,34 @@ O plano é informativo. Cada etapa passa pelo mesmo rito da [revisão tela a tel
 5. **Respeitar o movimento reduzido.** A regra de MOB-FEAT-002 continua valendo: `effectiveReduceMotion` zera transições espaciais, e `decorativeMotionEnabled` desliga animações decorativas. Feedback de toque por cor ou opacidade continua mesmo com movimento reduzido, porque não desloca nada.
 6. **Um lugar para os tempos.** Nenhum número de duração solto em componente; tudo vem da escala de movimento do tema.
 
-## Como está hoje
+## Como estava antes da revisão de novembro
 
 ### Tempos
 
 A escala existe em `src/shared/theme/appearance.ts`: `MOTION_DURATIONS = { fast: 140, base: 180, sheet: 240, pulse: 700 }`. Com movimento reduzido, `resolveMotionDurations` zera todos os valores. Parte do app, porém, ignora a escala:
 
-| Onde | Valor | Problema |
-| --- | --- | --- |
-| `shared/ui/BottomSheet.tsx` | entrada `motion.sheet`, saída `motion.base` | Usa a escala. Curvas `out(cubic)` e `in(cubic)`. |
-| `shared/ui/CenterDialog.tsx` | `motion.base` | Usa a escala. |
-| `shared/ui/toast/ToastHost.tsx` | `motion.base` | Usa a escala. |
-| `shared/ui/Skeleton.tsx` | 700 + 700 fixos | Repete o valor de `motion.pulse` em vez de ler o token. |
-| `widgets/content-reader/ui/ContentReader.tsx` | `CONTROLS_ANIMATION_MS = 160` | Fora da escala (fica entre `fast` e `base`). |
-| `features/review-local-media-import/config/reviewLayout.ts` | 120, 160, 180, 100 | Constantes próprias do arrastar e soltar. Algumas são de gesto e fazem sentido locais; as de entrada e saída deveriam vir da escala. |
-| `widgets/local-translation-library/ui/LibraryShelf.tsx` | `SHEET_CHAIN_DELAY_MS = 350` no iOS | Espera fixa para abrir uma folha depois de fechar outra. Deveria derivar da duração de saída da folha, ou ser substituída pelo fim real da animação. |
+| Onde                                                        | Valor                                       | Problema                                                                                                                                             |
+| ----------------------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shared/ui/BottomSheet.tsx`                                 | entrada `motion.sheet`, saída `motion.base` | Usa a escala. Curvas `out(cubic)` e `in(cubic)`.                                                                                                     |
+| `shared/ui/CenterDialog.tsx`                                | `motion.base`                               | Usa a escala.                                                                                                                                        |
+| `shared/ui/toast/ToastHost.tsx`                             | `motion.base`                               | Usa a escala.                                                                                                                                        |
+| `shared/ui/Skeleton.tsx`                                    | 700 + 700 fixos                             | Repete o valor de `motion.pulse` em vez de ler o token.                                                                                              |
+| `widgets/content-reader/ui/ContentReader.tsx`               | `CONTROLS_ANIMATION_MS = 160`               | Fora da escala (fica entre `fast` e `base`).                                                                                                         |
+| `features/review-local-media-import/config/reviewLayout.ts` | 120, 160, 180, 100                          | Constantes próprias do arrastar e soltar. Algumas são de gesto e fazem sentido locais; as de entrada e saída deveriam vir da escala.                 |
+| `widgets/local-translation-library/ui/LibraryShelf.tsx`     | `SHEET_CHAIN_DELAY_MS = 350` no iOS         | Espera fixa para abrir uma folha depois de fechar outra. Deveria derivar da duração de saída da folha, ou ser substituída pelo fim real da animação. |
 
 ### Feedback de toque e hover
 
 Cada componente reage ao toque de um jeito, e nenhum anima a transição:
 
-| Componente | Feedback atual |
-| --- | --- |
-| `Button` | cor de fundo + `scale 0.985` |
-| `BackButton` | cor de fundo + `scale 0.96` |
-| `IconButton` | cor de fundo; na versão `bare`, opacidade 0.6 |
-| `ListRow` | só cor de fundo |
-| `ChoiceRow` | opacidade 0.72 |
-| `ChoiceGroup`, `ChoiceCards`, `ActionSheet` | cor de fundo |
+| Componente                                  | Feedback atual                                |
+| ------------------------------------------- | --------------------------------------------- |
+| `Button`                                    | cor de fundo + `scale 0.985`                  |
+| `BackButton`                                | cor de fundo + `scale 0.96`                   |
+| `IconButton`                                | cor de fundo; na versão `bare`, opacidade 0.6 |
+| `ListRow`                                   | só cor de fundo                               |
+| `ChoiceRow`                                 | opacidade 0.72                                |
+| `ChoiceGroup`, `ChoiceCards`, `ActionSheet` | cor de fundo                                  |
 
 - O estado de pressionado é guardado com `useState` (`PressableBox`, `Button`, `BackButton`, `IconButton`, `ListRow`). Cada toque re-renderiza o componente inteiro duas vezes; em listas longas isso pesa.
 - **Hover não funciona.** `PressableBox` declara `hovered` no tipo, mas nunca o preenche. Só `WorkDetail` trata hover por conta própria. Com mouse ou trackpad no iPad, ou com teclado e foco, nada indica o item sob o ponteiro.
@@ -48,15 +48,15 @@ Cada componente reage ao toque de um jeito, e nenhum anima a transição:
 
 ### Transições entre páginas
 
-| Navegador | Arquivo | Transição |
-| --- | --- | --- |
-| Raiz (seletor, auth, plataforma, tradução, leitor, configurações) | `application/navigation/RootNavigator.tsx` | `fade` |
-| Configurações | `app/settings/_layout.tsx` | `slide_from_right` |
-| Auth (entrar, cadastro, recuperar) | `app/(auth)/_layout.tsx` | `slide_from_right` |
-| Plataforma | `app/platform/_layout.tsx` | `slide_from_right` |
-| Abas da plataforma | `app/platform/(tabs)/_layout.tsx` | nenhuma (troca seca) |
-| Leitor e prévia do leitor | `READER_SCREEN_OPTIONS` | herda `fade` da raiz |
-| `translation-library`, `work`, `translation-reader` | rotas sem `Stack.Screen` próprio | herdam `fade` da raiz |
+| Navegador                                                         | Arquivo                                    | Transição             |
+| ----------------------------------------------------------------- | ------------------------------------------ | --------------------- |
+| Raiz (seletor, auth, plataforma, tradução, leitor, configurações) | `application/navigation/RootNavigator.tsx` | `fade`                |
+| Configurações                                                     | `app/settings/_layout.tsx`                 | `slide_from_right`    |
+| Auth (entrar, cadastro, recuperar)                                | `app/(auth)/_layout.tsx`                   | `slide_from_right`    |
+| Plataforma                                                        | `app/platform/_layout.tsx`                 | `slide_from_right`    |
+| Abas da plataforma                                                | `app/platform/(tabs)/_layout.tsx`          | nenhuma (troca seca)  |
+| Leitor e prévia do leitor                                         | `READER_SCREEN_OPTIONS`                    | herda `fade` da raiz  |
+| `translation-library`, `work`, `translation-reader`               | rotas sem `Stack.Screen` próprio           | herdam `fade` da raiz |
 
 Todas as pilhas já trocam para `'none'` quando `decorativeMotionEnabled` é falso. O problema é de critério: entrar na biblioteca de traduções, abrir uma obra e abrir um capítulo são navegações para dentro, mas aparecem com `fade`, como uma troca de módulo.
 
@@ -64,14 +64,14 @@ Todas as pilhas já trocam para `'none'` quando `decorativeMotionEnabled` é fal
 
 Substitui `MOTION_DURATIONS`, mantendo os nomes atuais para não quebrar quem já usa:
 
-| Token | Duração | Uso | Curva |
-| --- | --- | --- | --- |
-| `instant` | 0 | Movimento reduzido e mudanças sem transição. | — |
-| `fast` | 120 ms | Toque, hover, foco, troca de ícone, check de caixa. | `out(quad)` |
-| `base` | 200 ms | Aparecer e sumir: toast, diálogo, controles do leitor, troca de conteúdo. | entrada `out(cubic)`, saída `in(cubic)` |
-| `sheet` | 280 ms | Entrada de folha inferior e elementos que viajam distância. | `out(cubic)` |
-| `exit` | 180 ms | Saída de folha e diálogo; saída é sempre mais curta que a entrada. | `in(cubic)` |
-| `pulse` | 1200 ms | Ciclo completo do esqueleto de carregamento (ida e volta). | `inOut(sine)` |
+| Token     | Duração | Uso                                                                       | Curva                                   |
+| --------- | ------- | ------------------------------------------------------------------------- | --------------------------------------- |
+| `instant` | 0       | Movimento reduzido e mudanças sem transição.                              | —                                       |
+| `fast`    | 120 ms  | Toque, hover, foco, troca de ícone, check de caixa.                       | `out(quad)`                             |
+| `base`    | 200 ms  | Aparecer e sumir: toast, diálogo, controles do leitor, troca de conteúdo. | entrada `out(cubic)`, saída `in(cubic)` |
+| `sheet`   | 280 ms  | Entrada de folha inferior e elementos que viajam distância.               | `out(cubic)`                            |
+| `exit`    | 180 ms  | Saída de folha e diálogo; saída é sempre mais curta que a entrada.        | `in(cubic)`                             |
+| `pulse`   | 1200 ms | Ciclo completo do esqueleto de carregamento (ida e volta).                | `inOut(sine)`                           |
 
 - Gestos que seguem o dedo (arrastar, fechar folha puxando) usam mola, não duração: `withSpring` com uma configuração única do tema (`damping` alto, sem quicar).
 - As curvas também viram tokens (`motionEasing.enter`, `motionEasing.exit`, `motionEasing.standard`), para ninguém reescrever `Easing.out(Easing.cubic)` em cada arquivo.
@@ -81,12 +81,12 @@ Substitui `MOTION_DURATIONS`, mantendo os nomes atuais para não quebrar quem j�
 
 Uma regra por tipo de controle, aplicada pelos componentes de `shared/ui`:
 
-| Tipo | Pressionado | Hover e foco (ponteiro, teclado) |
-| --- | --- | --- |
-| Botão com fundo (`Button`, `IconButton` com superfície, `BackButton`) | fundo `surfacePressed` + `scale 0.97` (no `Button` primário, o tom de pressionado da cor de destaque) | fundo `surfaceHover` (token novo, entre `surface` e `surfacePressed`); no `Button` primário, o mesmo tom do pressionado |
-| Ícone sem fundo (`IconButton bare`) | opacidade 0.6 | círculo `surfaceHover` atrás do ícone |
-| Linha e cartão (`ListRow`, `ChoiceRow`, `ChoiceGroup`, `ChoiceCards`, `ActionSheet`, linhas de capítulo) | fundo `surfacePressed`, sem escala | fundo `surfaceHover` |
-| Item selecionável | o mesmo da linha; a seleção continua com borda e cor de destaque | o mesmo da linha |
+| Tipo                                                                                                     | Pressionado                                                                                           | Hover e foco (ponteiro, teclado)                                                                                        |
+| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Botão com fundo (`Button`, `IconButton` com superfície, `BackButton`)                                    | fundo `surfacePressed` + `scale 0.97` (no `Button` primário, o tom de pressionado da cor de destaque) | fundo `surfaceHover` (token novo, entre `surface` e `surfacePressed`); no `Button` primário, o mesmo tom do pressionado |
+| Ícone sem fundo (`IconButton bare`)                                                                      | opacidade 0.6                                                                                         | círculo `surfaceHover` atrás do ícone                                                                                   |
+| Linha e cartão (`ListRow`, `ChoiceRow`, `ChoiceGroup`, `ChoiceCards`, `ActionSheet`, linhas de capítulo) | fundo `surfacePressed`, sem escala                                                                    | fundo `surfaceHover`                                                                                                    |
+| Item selecionável                                                                                        | o mesmo da linha; a seleção continua com borda e cor de destaque                                      | o mesmo da linha                                                                                                        |
 
 - A transição entre os estados usa `motion.fast`. Entrar no pressionado pode ser imediato (o toque precisa parecer instantâneo); a volta anima em 120 ms.
 - O estado vai para a UI thread: `Pressable` + Reanimated (`useSharedValue` atualizado em `onPressIn` e `onPressOut`, estilo em `useAnimatedStyle`) ou as transições CSS do Reanimated 4. Assim o toque não re-renderiza o componente.
@@ -99,20 +99,20 @@ Uma regra por tipo de controle, aplicada pelos componentes de `shared/ui`:
 
 A transição deve dizer que tipo de mudança aconteceu:
 
-| Tipo de navegação | Exemplos | Transição |
-| --- | --- | --- |
-| Trocar de módulo ou de contexto | seletor → plataforma, seletor → tradução local, entrar → plataforma depois do login | `fade` curto (`base`) |
-| Ir mais fundo na hierarquia | Configurações → Aparência, biblioteca → obra → capítulo, Entrar → Cadastro | deslizar da direita, com gesto de voltar pela borda |
-| Fluxo que abre e fecha | Traduzir capítulo, importar páginas | subir de baixo (`slide_from_bottom`); fecha descendo |
-| Entrar no leitor | abrir capítulo | `fade`, para a leitura começar sem o conteúdo atravessar a tela |
-| Trocar de aba | Início, Biblioteca, Fórum, Perfil | `fade` curto ou `shift` das abas do React Navigation 7, conferindo o desempenho no Android |
-| Movimento reduzido ou animações desligadas | todas | `none` (já é assim) |
+| Tipo de navegação                          | Exemplos                                                                            | Transição                                                                                  |
+| ------------------------------------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Trocar de módulo ou de contexto            | seletor → plataforma, seletor → tradução local, entrar → plataforma depois do login | `fade` curto (`base`)                                                                      |
+| Ir mais fundo na hierarquia                | Configurações → Aparência, biblioteca → obra → capítulo, Entrar → Cadastro          | deslizar da direita, com gesto de voltar pela borda                                        |
+| Fluxo que abre e fecha                     | Traduzir capítulo, importar páginas                                                 | subir de baixo (`slide_from_bottom`); fecha descendo                                       |
+| Entrar no leitor                           | abrir capítulo                                                                      | `fade`, para a leitura começar sem o conteúdo atravessar a tela                            |
+| Trocar de aba                              | Início, Biblioteca, Fórum, Perfil                                                   | `fade` curto ou `shift` das abas do React Navigation 7, conferindo o desempenho no Android |
+| Movimento reduzido ou animações desligadas | todas                                                                               | `none` (já é assim)                                                                        |
 
 - Declarar `Stack.Screen` com opções explícitas para `translation-library`, `work` e `translation-reader`, em vez de herdar `fade` da raiz.
 - Centralizar as opções num lugar só (`shared/navigation/transitions.ts`, por exemplo), com funções como `drillIn(decorativeMotionEnabled)` e `modalFlow(...)`. Hoje cada `_layout.tsx` repete a mesma condição.
 - Com `fullScreenGestureEnabled` no iOS, o gesto de voltar funciona a partir de qualquer ponto da tela nas telas de hierarquia, exceto no leitor, onde o gesto horizontal pertence à leitura.
 - `animationDuration` só vale no iOS (em `fade`, `slide_from_bottom` e parecidos); no Android a duração é a do sistema.
-- **Decidido na etapa 3** ([MOB-FEAT-069](../specs/features/MOB-FEAT-069-page-transitions/spec.md)): a biblioteca de traduções é troca de módulo (`fade`); Configurações é ir mais fundo; o fluxo "Traduzir capítulo" sobe de baixo com gesto só pela borda (puxar para baixo brigaria com a rolagem); o fade dura `motion.base` no iOS (o padrão do sistema era 500 ms); os leitores desligam o gesto em tela inteira, que o iOS 26 liga por padrão.
+- **Decidido na etapa 3** ([MOB-FEAT-069](../specs/features/MOB-FEAT-069-page-transitions/spec.md)): a biblioteca de traduções é troca de módulo (`fade`); Configurações é ir mais fundo; o fluxo "Traduzir capítulo" sobe de baixo com gesto só pela borda (puxar para baixo brigaria com a rolagem); a versão inicial usava `motion.base` para o fade no iOS. O ajuste posterior da MOB-FEAT-069 adotou `motion.screen` (140 ms) e `motion.screenSlide` (220 ms); os leitores desligam o gesto em tela inteira, que o iOS 26 liga por padrão.
 
 ## Desempenho
 
@@ -128,16 +128,16 @@ A transição deve dizer que tipo de mudança aconteceu:
 
 Só entram as que explicam alguma coisa:
 
-| Onde | Animação | Por quê |
-| --- | --- | --- |
-| Carregamento → conteúdo | troca do esqueleto pelo conteúdo com fade (`base`) | Evita o salto seco quando os dados chegam. |
-| Capas e miniaturas | fade de entrada da imagem (`expo-image`) | Evita o pisca-pisca de imagem carregando. |
-| Caixa de seleção e escolha | check com `scale` de 0.8 para 1 (`fast`) | Confirma o toque nos termos e nas listas de escolha. |
-| Controle segmentado e abas | indicador desliza até a opção escolhida (`base`) | Mostra de onde para onde a seleção mudou. |
-| Toast | entra subindo 8 pt com fade; fecha arrastando para baixo | Hoje só aparece; o gesto deixa dispensar sem esperar. |
-| Progresso do lote e das etapas | barra avança suave (`scaleX`, `base`) | Hoje pula de valor em valor. |
-| Item removido ou adicionado em lista | fade e recolhimento (Reanimated `Layout` com `exiting`) | Mostra o que sumiu, por exemplo ao excluir um capítulo. |
-| Erro de formulário | mensagem entra com fade (`fast`), sem tremer o campo | Chama atenção sem ser agressivo. |
+| Onde                                 | Animação                                                 | Por quê                                                 |
+| ------------------------------------ | -------------------------------------------------------- | ------------------------------------------------------- |
+| Carregamento → conteúdo              | troca do esqueleto pelo conteúdo com fade (`base`)       | Evita o salto seco quando os dados chegam.              |
+| Capas e miniaturas                   | fade de entrada da imagem (`expo-image`)                 | Evita o pisca-pisca de imagem carregando.               |
+| Caixa de seleção e escolha           | check com `scale` de 0.8 para 1 (`fast`)                 | Confirma o toque nos termos e nas listas de escolha.    |
+| Controle segmentado e abas           | indicador desliza até a opção escolhida (`base`)         | Mostra de onde para onde a seleção mudou.               |
+| Toast                                | entra subindo 8 pt com fade; fecha arrastando para baixo | Hoje só aparece; o gesto deixa dispensar sem esperar.   |
+| Progresso do lote e das etapas       | barra avança suave (`scaleX`, `base`)                    | Hoje pula de valor em valor.                            |
+| Item removido ou adicionado em lista | fade e recolhimento (Reanimated `Layout` com `exiting`)  | Mostra o que sumiu, por exemplo ao excluir um capítulo. |
+| Erro de formulário                   | mensagem entra com fade (`fast`), sem tremer o campo     | Chama atenção sem ser agressivo.                        |
 
 Fica de fora: paralaxe, animação contínua em repouso, confete, quique, mascote animado e qualquer coisa que rode sozinha sem ação da pessoa (MOB-FEAT-057 já exclui animações decorativas novas do leitor).
 

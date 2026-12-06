@@ -13,6 +13,8 @@ superseded_by: []
 
 # MOB-FEAT-035 — Refinamento do campo select e da folha de opções
 
+> A [MOB-FEAT-041](../MOB-FEAT-041-select-sheet-redesign/spec.md) refinou a folha e foi substituída pela [MOB-FEAT-042](../MOB-FEAT-042-anchored-select-menu/spec.md). Esta revisão preserva o desenho inicial e o contrato de valor, seleção e cancelamento.
+
 ## Objetivo
 
 Dar mais identidade, hierarquia e previsibilidade ao `SelectField` fechado e à

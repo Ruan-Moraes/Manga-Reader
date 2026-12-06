@@ -16,7 +16,7 @@ apresentado como concluído.
 
 ## Estado atual
 
-Implementado:
+Disponível no código:
 
 - seletor público entre plataforma e tradução local-first;
 - importação guest-first de uma ou várias imagens pelo seletor do sistema;
@@ -25,8 +25,7 @@ Implementado:
   com chinês simplificado e tradicional separados;
 - validação local sequencial de JPEG, PNG e WebP estáticos pelos bytes reais, com galeria virtualizada, resumo do lote, correção localizada por página, limites defensivos, retry seletivo e revalidação física da otimização de persistência concluída;
 - preparação local de projeto privado com páginas ordenadas, snapshot validado,
-  SQLite v6, estados canônicos e restauração determinística validada em Android
-  físico;
+  estados canônicos e restauração determinística validada em Android físico;
 - fundação do processamento remoto com tentativas e consentimento versionado
   em SQLite, capabilities validadas e identidade anônima no SecureStore;
   integração volátil (v2: resultado na mesma resposta e glossário apenas na memória do gateway) em verificação,
@@ -40,19 +39,22 @@ Implementado:
   vertical em largura integral, modos paginado/duplo preservados, overlay
   demonstrativo sobre a imagem, comparação global e retomada offline;
 - preview textual virtualizado de novels, disponível somente em desenvolvimento;
-- SQLite v10 preserva resultados, regiões, progresso e metadados de tradução
-  da v9 e adiciona o último estado de recibo volátil conhecido, com migrations
-  aditivas, integridade por FK/hash, reconciliação de arquivos e backup
-  automático Android desabilitado;
-- migração SQLite v1/v2/v3→v4 preservando drafts, itens, ordem, idiomas e resultados por página;
+- persistência local de resultados, regiões, progresso e metadados de tradução,
+  com integridade por FK/hash e reconciliação de arquivos. A migração de drafts
+  antigos preserva itens, ordem, idiomas e resultados por página. O repositório
+  de tentativas registra o último estado conhecido do recibo volátil. O backup
+  automático do Android está desabilitado;
 - draft ativo durável com metadados em SQLite e arquivos no diretório privado do app;
 - cancelamento, substituição atômica, recuperação do resultado pendente Android e erros localizados, sem tradução simulada;
 - status autenticado da plataforma, sem expor tabs incompletas;
 - rotas de login, cadastro e recuperação de senha com retorno interno seguro;
-- leitor público de capítulos com modos vertical, paginado e duplo, preferências e progresso autenticado;
+- leitor público de capítulos com modos vertical, paginado e duplo, preferências
+  e progresso autenticado, com a verificação física prevista em
+  [MOB-FEAT-005](docs/specs/features/MOB-FEAT-005-chapter-reader/spec.md) ainda aberta;
 - tema claro/escuro com tokens e preferência do sistema;
 - i18n em `pt-BR`, `en-US` e `es-ES`;
-- preferências locais v3 com merge seletivo na autenticação e gestos do leitor exclusivos do dispositivo;
+- preferências locais em envelope v4, com leitura dos dados legados, merge seletivo
+  na autenticação e gestos do leitor exclusivos do dispositivo;
 - stores Zustand de sessão (`entities/session`) e configurações;
 - cliente Axios com access token, refresh single-flight e `Accept-Language`;
 - armazenamento de tokens no Expo SecureStore;
@@ -160,8 +162,8 @@ somente o cache existente, executar explicitamente `pnpm install --frozen-lockfi
 usar `--force`, apagar módulos ou liberar scripts indiscriminadamente. Nenhuma
 atualização do lockfile é necessária para estes checks.
 
-Diagnóstico e limitações da estabilização estão no
-[registro de gates de 2026-09-26](docs/active/gates-2026-09-26/review.md).
+O [registro de gates de 2026-09-26](docs/active/gates-2026-09-26/review.md)
+relata o incidente histórico de instalação e sua recuperação.
 
 Outros alvos:
 
@@ -230,7 +232,7 @@ O mobile possui atualmente sete namespaces:
 - `launcher`;
 - `reader`;
 - `settingsNavigation`;
-- `remoteProcessing`.
+- `remoteProcessing`;
 - `localTranslation`.
 
 Todos existem nos três idiomas. Novos namespaces devem ser adicionados somente

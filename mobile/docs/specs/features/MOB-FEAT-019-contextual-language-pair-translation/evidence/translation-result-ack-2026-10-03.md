@@ -1,5 +1,7 @@
 # ACK durável e cleanup do resultado — 2026-10-03
 
+> Registro histórico de ACK durável e cleanup de objetos do protocolo v1. O [contrato volátil vigente](../spec.md) tem evidência própria.
+
 ## Escopo e autorização
 
 Parcela server-side da TASK-004/007 e AC-006 da 019. A continuidade autorizada

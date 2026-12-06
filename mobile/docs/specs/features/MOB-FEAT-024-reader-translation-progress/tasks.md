@@ -1,5 +1,7 @@
 # Tasks — MOB-FEAT-024
 
+> Registro da primeira integração do leitor. O [adendo da spec](spec.md#integração-com-a-pipeline-volátil--2026-11-21) descreve o toast compartilhado atual. A verificação dessa integração em aparelho segue registrada como pendente.
+
 - Spec: `spec.md`
 - Status da spec no planejamento: `approved` (2026-11-20)
 - Gate no planejamento: `open`

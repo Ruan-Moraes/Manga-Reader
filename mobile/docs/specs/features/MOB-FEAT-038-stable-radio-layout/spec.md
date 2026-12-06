@@ -13,6 +13,8 @@ superseded_by: []
 
 # MOB-FEAT-038 — Alinhamento e geometria estável dos rádios
 
+> A [MOB-FEAT-039](../MOB-FEAT-039-centered-radio-indicators/spec.md) atualiza o alinhamento vertical da primeira linha para o centro do bloco de texto. As regras de estabilidade de geometria desta spec permanecem aplicáveis.
+
 ## Objetivo
 
 Alinhar indicador e copy dos controles com semântica de rádio e impedir que

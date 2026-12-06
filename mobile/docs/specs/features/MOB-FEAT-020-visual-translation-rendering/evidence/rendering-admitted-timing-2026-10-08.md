@@ -115,7 +115,7 @@ dos quatro XMLs terminais, não estimativa de métodos parametrizados.
 Após estabilizar esta evidência/tasks/mapa e formatação dirigida, rebasear
 somente headers correntes do checksum SDD e executar `pnpm check` integral.
 Resultados terminais de suíte leve/mobile/SDD/links/formatação/diff constam da
-[review corrente](../review.md); essa review/drift são excluídas do checksum,
+[revisão histórica](pre-volatile-review-2026-11-01.md); essa review/drift são excluídas do checksum,
 mas a presente evidência não. Não inserir hash SDD autorreferente nesta página
 ou renovar conclusões históricas das outras features.
 

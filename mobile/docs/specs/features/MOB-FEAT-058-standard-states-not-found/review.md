@@ -53,3 +53,10 @@ Nenhum finding de código aberto. Observações:
 Os 7 critérios estão implementados com evidência automatizada. Verdict `verification-pending` porque TASK-006
 (capturas no iOS Simulator em claro, escuro, fonte ampliada e 320 pt) continua aberta. Review feita pelo próprio
 implementador, sem auditor externo.
+
+## Revisão do controle de voltar em 2026-11-13
+
+O AC-002 revisado mantém o botão de voltar no cabeçalho quando houver histórico.
+O conteúdo mantém a ação "Voltar ao início". O
+[teste da página](../../../../src/pages/not-found/ui/__tests__/NotFoundPage.test.tsx)
+cobre os dois destinos.

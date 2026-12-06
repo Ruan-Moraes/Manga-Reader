@@ -1,5 +1,7 @@
 # Publicação legal — 2026-09-07
 
+> Este registro comprova a publicação técnica de setembro sob o contrato anterior. Consulte a [spec volátil](../spec.md) para as condições de revisão e verificação da publicação atual.
+
 ## Entrega
 
 - Termos de Uso e Política de Privacidade publicados como versão operacional

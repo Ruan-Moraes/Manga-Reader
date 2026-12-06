@@ -19,7 +19,7 @@ Fotografia das rotas Expo Router, stacks/tabs e redirects executados pelo Sessio
 
 ### OBS-001 — Root e rota inicial
 
-O root declara `index` como rota inicial pública e monta stack com launcher, auth, plataforma, reader, settings e not-found, sem headers globais.
+O root declara `index` como rota inicial pública e monta a pilha com launcher, auth, plataforma, configuração, biblioteca local, obras, tradução, leitores e 404, sem headers globais.
 
 ### OBS-002 — Grupo de autenticação
 
@@ -31,7 +31,7 @@ As tabs Home, Library, Forum e Profile foram preservadas sob `platform/(tabs)`, 
 
 ### OBS-004 — Redirect de visitante
 
-Depois da hidratação, guest permanece no launcher, tradução offline e settings locais. Rotas privadas são substituídas por login; plataforma preserva o destino interno `/platform/status`.
+Depois da hidratação, guest pode acessar launcher, tradução offline, settings locais, biblioteca local, obras e leitores públicos. A prévia de novel também possui guardas de desenvolvimento próprios. Rotas privadas são substituídas por login; plataforma preserva o destino interno `/platform/status`.
 
 ### OBS-005 — Redirect de autenticado
 
@@ -54,7 +54,7 @@ SettingsGate, ThemeProvider, SessionGate e boundaries de conta mantêm splash ou
 
 ## Conflitos com intenção futura
 
-- O conflito anterior de login obrigatório foi resolvido por `MOB-FEAT-010`; leitura e dados privados continuam autenticados.
+- O conflito anterior de login obrigatório foi resolvido por `MOB-FEAT-010`; a leitura pública tem rota própria; o progresso sincronizado e os dados da conta exigem autenticação.
 
 ## Não garantias
 

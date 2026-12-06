@@ -53,7 +53,7 @@ worker, `OriginalObjectKeyTest`, os dois adapters de storage e
 `CleanupGatewayUseCaseTest`, com `-Dsurefire.failIfNoSpecifiedTests=false`.
 Docker usa somente caches locais; nenhuma migration em banco compartilhado.
 Resultados terminais dos gates e nova prova Linux são registrados na
-[review](../review.md), sem modificar esta fotografia ou os históricos.
+[revisão histórica](pre-volatile-review-2026-11-01.md), sem modificar esta fotografia ou os históricos.
 
 ## Pendências
 

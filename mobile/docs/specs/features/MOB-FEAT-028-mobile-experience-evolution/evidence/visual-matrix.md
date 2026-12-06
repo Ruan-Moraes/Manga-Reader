@@ -13,7 +13,7 @@ Também são cobertos por testes: derivação das cinco etapas, ausência de sal
 pré-condições, semântica do progresso, estados compartilhados, continuidade da
 página lógica do reader e paridade das traduções existentes.
 
-## Matriz física pendente
+## Matriz física pendente na primeira passagem
 
 Os critérios da segunda passagem visual foram consolidados nesta evidência e nas
 specs: composição editorial, hero geométrico, títulos de impacto, módulos
@@ -24,8 +24,7 @@ autenticação, configurações, aparência e leitor.
 A tentativa de abrir a implementação pelo Expo Web chegou ao bundler, mas a
 renderização SSR foi bloqueada pelo resolvedor do Metro para o WASM transitivo do
 `expo-sqlite`. Como o alvo do produto é nativo e não foi adicionada uma exceção de
-storage apenas para a auditoria, a captura da implementação continua pendente em
-simulador/dispositivo.
+storage apenas para a auditoria, a captura da implementação ficou pendente naquele ambiente. A [revisão da 028](../review.md) e a [evidência nativa da 029](../../MOB-FEAT-029-second-visual-audit-navigation/evidence/native-audit.md) registram passagens posteriores e seus limites.
 
 A verificação em simulador ou aparelho deve registrar, sem comparação pixel a
 pixel:
@@ -37,6 +36,4 @@ pixel:
 - teclado e safe areas nas telas de formulário;
 - leitor antes/depois da rotação e da abertura dos controles.
 
-Essa etapa permanece aberta porque este ambiente não oferece uma sessão real de
-simulador/dispositivo. Até sua execução, AC-010 e AC-016 são `pending` e a spec
-permanece `verification-pending`.
+Na primeira passagem, o ambiente não ofereceu sessão de simulador ou aparelho. A verificação do refinamento do botão Continuar com fonte ampliada foi reaberta em 2026-08-30, conforme a [evidência da correção](continue-existing-import.md).

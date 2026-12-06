@@ -25,6 +25,13 @@
 
 ## Pendências de verificação
 
+Na integração atual, a validação local roda junto à confirmação dos idiomas.
+O fluxo abre a galeria quando há problemas e permite remover uma página inválida,
+voltando à confirmação da ordem. O painel conserva os modos `Com problema` e
+`Todas` quando exibe a galeria. A apresentação de um lote pronto e a remoção de
+inválidos divergem do fluxo descrito em AC-001 e no escopo original. A aprovação
+desse recorte ou o ajuste da implementação permanecem em aberto.
+
 - TASK-005: executar estado de erro e substituição no picker real, tema escuro,
   fonte ampliada e VoiceOver/TalkBack.
 - O `specs:check` global permanece bloqueado por 21 checksums de outras features
@@ -38,14 +45,4 @@ persistência. TASK-006 foi concluída. O gate SDD mantém 23 testes verdes e li
 22 checksums divergentes no snapshot compartilhado; a pendência funcional real
 continua exclusivamente em TASK-005.
 
-Rebase documental de performance (2026-09-05): checksum global atualizado pela inclusão da auditoria e da MOB-DEC-007; runtime preservado por comparação SHA-256. Não representa nova verificação física nem alteração de verdict.
-
-Rebase C01/C03/C04 (2026-09-06): checksum global atualizado após correções de numeração do leitor, persistência da validação e limite de resposta. Escopo e validações em review de performance (arquivo externo: `perfomance_app/mobile/docs/active/performance-evidence/corrections-2026-09-06/review.md`). Não representa nova verificação física das demais features.
-
-Rebase C02/C05 (2026-09-06): checksum global atualizado após virtualização do leitor e download de exportação para arquivo. Escopo e validação (arquivo externo: `perfomance_app/mobile/docs/active/performance-evidence/corrections-c02-c05-2026-09-06/review.md`). Não representa nova verificação física das demais features.
-
-Consolidação documental (2026-09-06): checksum global atualizado após reconciliar o estado de performance; runtime e verdict preservados. Registro (arquivo externo: `perfomance_app/mobile/docs/active/performance-evidence/consolidation-2026-09-06/review.md`). Sem nova validação física.
-
-Preparação de commit (2026-09-06): rebase global após excluir scripts avulsos de ensaio, listagens Git e metadados do sistema dos arquivos versionados, conforme solicitação humana. Resultados históricos preservados; runtime e verdict inalterados.
-
-Rebase C06 (2026-09-12): referência global recalculada para a árvore local com recuperação compartilhada. Escopo (arquivo externo: `perfomance_app/mobile/docs/active/performance-evidence/recovery-2026-09-12/review.md`). Não altera verdict nem valida implementações locais de outras tarefas ou medições físicas.
+Registros históricos de revalidação global aplicáveis a esta revisão: [Auditoria de performance de 2026-09-05](../../../legacy/README.md#auditoria-de-performance-de-2026-09-05), [Correções C01, C03 e C04](../../../legacy/README.md#correções-c01-c03-e-c04), [Correções C02 e C05](../../../legacy/README.md#correções-c02-e-c05), [Consolidação de 2026-09-06](../../../legacy/README.md#consolidação-de-2026-09-06), [Preparação do commit de 2026-09-06](../../../legacy/README.md#preparação-do-commit-de-2026-09-06), [Correção C06](../../../legacy/README.md#correção-c06).

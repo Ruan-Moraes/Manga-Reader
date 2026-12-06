@@ -65,7 +65,7 @@ ações no lugar certo (menu "⋯", folhas e confirmação descritiva).
 
 - Cabeçalho: voltar, título curto e ação "Gerenciar obra".
 - Topo: capa (toque abre a folha de capa), nome no papel `title`, "N capítulos · N páginas", idiomas, selos "N
-  falharam" e "N em tradução" quando houver, e a ação textual "Editar nome".
+  falharam" e "N em tradução" quando houver. A ação de renomear fica em Gerenciar > Nome e no menu da biblioteca.
 - **Capítulos:** `SectionHeader` com contagem e as ações "1 → N" / "N → 1" (ordem de exibição, só com mais de um
   capítulo) e "Novo", que abre o fluxo de tradução já vinculado à obra.
 - O fundo de interação cobre toda a linha do capítulo ao passar o ponteiro, pressionar ou focar um controle. Os botões de vínculo centralizam o rótulo em uma linha.
@@ -234,7 +234,7 @@ As propostas abaixo foram aceitas como redigidas.
 
 - Aprovador: Ruan Moraes
 - Data: 2026-11-08
-- Evidência: resposta “Aprovo as cinco” à apresentação das Target Specs 058–062, aceitando as propostas dos pontos em aberto como redigidas. O gate de implementação segue `blocked`.
+- Evidência: resposta “Aprovo as cinco” à apresentação das Target Specs 058–062, aceitando as propostas dos pontos em aberto como redigidas. O gate estava bloqueado na aprovação inicial.
 
 Não criar `tasks.md` antes de status `approved` e aprovação preenchida.
 

@@ -59,6 +59,9 @@
 
 ## Ajuste visual posterior (2026-11-09, sem commit)
 
+> Sequência histórica de ajustes. A spec registra o estado após as decisões
+> posteriores sobre valores das linhas e carregamento automático de imagem.
+
 A pedido do usuário, na tela Configurações > Leitor (escuro, iPhone 18 Pro):
 
 - O valor das linhas ("Vertical", "Automática", "18 sp") saiu da linha do título e virou coluna à direita, centrada com

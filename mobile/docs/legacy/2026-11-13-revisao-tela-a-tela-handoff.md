@@ -1,5 +1,7 @@
 # META — Revisão tela a tela do app mobile: design e performance
 
+> Registro de transferência da revisão de novembro. O [registry SDD](../specs/registry.md) acompanha as entregas comportamentais e a matriz de verificação que seguiu aberta.
+
 ## Objetivo
 
 Percorrer as 23 telas do app mobile, uma de cada vez, e resolver os problemas de design e de performance de cada
@@ -93,6 +95,5 @@ Nenhuma tela é alterada sem aprovação explícita do usuário. Para cada tela:
   removida; `/modal` cai na 404.
 - **Tela 3 (etapa 3 da tradução): feita.** Lote com buscas indexadas (sem custo quadrático em capítulos longos) e
   MOB-FEAT-067 vista no simulador com o gateway indisponível.
-- **Revisão concluída nas 23 telas.** Pendências que pedem spec ou verificação física estão em "Pendências conhecidas"
-  do documento da revisão.
+- **Revisão concluída nas 23 telas.** Pendências que pedem spec ou verificação física estão nas [pendências do fechamento](../plans/2026-11-13-revisao-tela-a-tela.md#pendências-e-observações-no-fechamento-da-revisão).
 - Nada desta revisão foi commitado ainda.

@@ -29,15 +29,15 @@ Somente baselines com status `observed` participam desta fotografia. Baselines s
 
 ## MOB-BASE-004 — Autenticação
 
-| Observação | Evidência reconciliada                             | Verdict | Correção documental                                         |
-| ---------- | -------------------------------------------------- | ------- | ----------------------------------------------------------- |
-| OBS-001    | LoginPage; `features/authenticate`; SessionGate    | `match` | Retorno atual usa allowlist e `/platform/status`, não tabs. |
-| OBS-002    | RegisterPage; `features/authenticate`; SessionGate | `match` | Retorno seguro alinhado ao login.                           |
-| OBS-003    | ForgotPage; API de recuperação                     | `match` | —                                                           |
-| OBS-004    | `features/authenticate/api`; `entities/user`       | `match` | Tipos separados por responsabilidade.                       |
-| OBS-005    | ação `signOut`; teste da API                       | `match` | Saída local é garantida pela feature.                       |
-| OBS-006    | SocialRow; DemoCredentials                         | `match` | —                                                           |
-| OBS-007    | `features/authenticate/ui`; primitives `shared/ui` | `match` | Wrappers antigos removidos da API atual.                    |
+| Observação | Evidência reconciliada                             | Verdict | Correção documental                                                |
+| ---------- | -------------------------------------------------- | ------- | ------------------------------------------------------------------ |
+| OBS-001    | LoginPage; `features/authenticate`; SessionGate    | `match` | Retorno atual usa allowlist e `/platform/status`, não tabs.        |
+| OBS-002    | RegisterPage; `features/authenticate`; SessionGate | `match` | Retorno seguro alinhado ao login.                                  |
+| OBS-003    | ForgotPage; API de recuperação                     | `match` | —                                                                  |
+| OBS-004    | `features/authenticate/api`; `entities/user`       | `match` | Tipos separados por responsabilidade.                              |
+| OBS-005    | ação `signOut`; teste da API                       | `match` | Saída local é garantida pela feature.                              |
+| OBS-006    | LegalLinks; DemoCredentials; RegisterPage          | `match` | Links configuráveis e modo desenvolvedor incorporados ao baseline. |
+| OBS-007    | `features/authenticate/ui`; primitives `shared/ui` | `match` | Wrappers antigos removidos da API atual.                           |
 
 ## MOB-BASE-005 — Sessão e tokens
 
@@ -63,13 +63,13 @@ Somente baselines com status `observed` participam desta fotografia. Baselines s
 
 ## MOB-BASE-008 — Superfícies do shell
 
-| Observação | Evidência reconciliada                      | Verdict | Correção documental                                           |
-| ---------- | ------------------------------------------- | ------- | ------------------------------------------------------------- |
-| OBS-001    | pages Home, Library e Forum; leitor público | `match` | Placeholders continuam bloqueados; leitor é uma rota própria. |
-| OBS-002    | ProfilePage; settings                       | `match` | —                                                             |
-| OBS-003    | ModalPage                                   | `match` | —                                                             |
-| OBS-004    | NotFoundPage                                | `match` | —                                                             |
-| OBS-005    | wrappers Expo Router e barrels de pages     | `match` | Root global pertence a `src/application`.                     |
+| Observação | Evidência reconciliada                          | Verdict | Correção documental                                           |
+| ---------- | ----------------------------------------------- | ------- | ------------------------------------------------------------- |
+| OBS-001    | pages Home, Library e Forum; leitor público     | `match` | Placeholders continuam bloqueados; leitor é uma rota própria. |
+| OBS-002    | ProfilePage; settings                           | `match` | —                                                             |
+| OBS-003    | `src/app/+not-found.tsx` e ausência de `/modal` | `match` | Modal legado removido na revisão de 2026-11-13.               |
+| OBS-004    | NotFoundPage                                    | `match` | —                                                             |
+| OBS-005    | wrappers Expo Router e barrels de pages         | `match` | Root global pertence a `src/application`.                     |
 
 ## MOB-BASE-009 — Contratos e utilitários
 
@@ -89,7 +89,7 @@ Somente baselines com status `observed` participam desta fotografia. Baselines s
 - biblioteca persistida e sincronizada;
 - fórum, tópicos e comentários;
 - perfil completo, notificações e armazenamento de capítulos offline;
-- reset password mobile, login social, newsletter e termos funcionais.
+- conclusão de reset de senha dentro do app, login social, newsletter e persistência do aceite dos termos da conta. Os links legais têm contrato próprio em MOB-FEAT-064.
 
 Essas ausências não são `undocumented`: não existe código de comportamento correspondente. Chaves, textos, protótipos ou superfícies bloqueadas não criam intenção aprovada.
 

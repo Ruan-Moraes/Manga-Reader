@@ -2,6 +2,11 @@
 
 Data: 2026-08-30. Critérios: AC-002, AC-004, AC-006 e AC-008.
 
+As versões e os logs abaixo registram o ambiente da investigação. As versões
+atuais estão no [manifesto do app](../../../../../package.json). A
+[verificação física](../tasks.md) continua aberta, incluindo a investigação do
+terceiro abort.
+
 ## Bibliotecas e integração
 
 O sortable pertence ao slice; não usa Drax. Gesture Handler 2.28.0 reconhece o

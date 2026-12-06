@@ -39,7 +39,7 @@ Rotas em `src/app/` são cascas finas para pages ou para a API pública de `src/
 
 ### OBS-006 — Metadados e integrações Expo
 
-O aplicativo declara orientação portrait, esquema `mobile`, estilo de interface automático, suporte a tablet no iOS, ícones adaptativos no Android, typed routes e os plugins Router, Splash Screen, Font, SecureStore e WebBrowser. O gesto preditivo de voltar do Android está desabilitado.
+O aplicativo declara orientação `default`, esquema `toonlira`, estilo de interface automático, suporte a tablet no iOS, ícones adaptativos no Android e typed routes. Os plugins estão em `app.json`, incluindo Router, Splash Screen, Font, SecureStore, WebBrowser, Image Picker e SQLite. O gesto preditivo de voltar do Android está desabilitado.
 
 ### OBS-007 — Plataforma web
 
@@ -65,7 +65,7 @@ Babel usa o preset Expo, Metro integra NativeWind pelo `global.css`, TypeScript 
 ## Desconhecidos
 
 - Não há evidência automatizada de comportamento da splash em dispositivo real.
-- A camada `application` é uma convenção local fora das camadas canônicas do Steiger e está normatizada por `MOB-DEC-004` e pelo validador local.
+- A camada `application` é uma convenção local fora das camadas canônicas do Steiger e está normatizada por [MOB-DEC-005](../../decisions/MOB-DEC-005-router-and-application-layers.md) e pelo validador local.
 - O atributo `lang` do shell web é fixo e não acompanha o idioma ativo do i18n.
 
 ## Conflitos com intenção futura

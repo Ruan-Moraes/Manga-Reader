@@ -1,5 +1,7 @@
 # Associação local OCR → tradução — 2026-10-03
 
+> Registro histórico de associação local de OCR e manifesto traduzido 1.0. O [contrato volátil vigente](../spec.md) tem evidência própria.
+
 Parcela executada da TASK-005/007 da 019, `in-progress/open`, com a 018 em
 `verification-pending`. O pedido humano de continuidade autoriza a execução
 incremental do contrato aprovado, não chamadas pagas ou abertura de 020/021.

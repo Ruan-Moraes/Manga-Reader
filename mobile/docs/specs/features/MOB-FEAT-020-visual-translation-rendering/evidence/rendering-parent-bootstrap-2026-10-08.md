@@ -72,7 +72,7 @@ worker.resources/amd64 e diretórios/hash preparados. Cenário específico fixa
 350 fontes/testes/configurações, receita path+NUL+bytes+NUL:
 584973078c9eace435b34395d1f6d7bff6b1de9738f6d4add0183d7fef009199.
 JAR 6e6b3b5562f54b80edea7f645f242a88d1d484b4eb5e430232459bd87d12dc88.
-Checksum mobile separado; gates correntes na [review](../review.md).
+Checksum mobile separado; gates correntes na [revisão histórica](pre-volatile-review-2026-11-01.md).
 Performance mobile N/A. Fault injection em ambiente plenamente admitido,
 extremos/SDK/layout residentes, retenção integral, qualidade/operação e gate
 experimental completo continuam abertos. Não aprovar AC-006 por pico nominal,

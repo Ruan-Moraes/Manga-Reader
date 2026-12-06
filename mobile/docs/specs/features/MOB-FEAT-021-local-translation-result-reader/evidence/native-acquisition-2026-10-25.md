@@ -1,5 +1,7 @@
 # Aquisição nativa e leitura offline — 2026-10-25
 
+> Ensaio histórico de HTTPS e armazenamento GCS no simulador iOS para a aquisição v1. O escopo do ensaio antecede a integração com o gateway e o [contrato volátil vigente](../spec.md).
+
 ## Escopo e autorização
 
 Revisão humana da 021 aprovada em 2026-10-25; dependências 019/026/027/051

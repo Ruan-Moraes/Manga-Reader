@@ -7,7 +7,7 @@ description: Deriva tasks implementáveis e rastreáveis de Target Specs aprovad
 
 ## Fluxo
 
-1. Confirmar no arquivo e no registry que a Target Spec está `approved`, com `implementation_gate: open`, e que toda dependência em `blocked_by` está `implemented`.
+1. Confirmar no arquivo e no registry que a Target Spec está `approved`, com `implementation_gate: open`, e que toda dependência em `blocked_by` está `implemented` ou `verification-pending`.
 2. Ler decisões, baselines afetados, arquitetura e `_templates/tasks.md`.
 3. Criar `tasks.md` ao lado da spec com passos pequenos e ordenados.
 4. Mapear todo `AC-*` a pelo menos uma task e uma evidência automatizada ou justificativa aceita.

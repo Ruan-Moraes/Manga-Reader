@@ -14,7 +14,7 @@
 | Políticas/ambiente efetivo              | verificação real aberta                       | TASK-006; provas locais não aprovam operação                                          |
 
 No escopo técnico 018: mismatch=0, undocumented=0, arquivos runtime mobile
-novos sem mapa=0. A alteração é no gateway externo; nenhum código de aquisição
-021 foi iniciado. Os contadores não afirmam prontidão global ou de produção.
-Spec/registry/tasks/review refletem a mesma dependência e gate. Checksum e gate
-documental finais serão conferidos pelo validador após este registro.
+novos sem mapa=0 na rodada de 2026-11-02. A revisão cobriu a alteração do
+gateway antes da implementação do consumidor de aquisição. A [MOB-FEAT-021](../MOB-FEAT-021-local-translation-result-reader/spec.md)
+registra a integração posterior e sua verificação física pendente. A revisão
+previa validar o checksum e o gate documental ao final daquela rodada.

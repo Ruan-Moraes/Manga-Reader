@@ -57,7 +57,7 @@ O cenário fixa 8 GiB local; seletor comum 2/4 GiB e Terraform 1 GiB conservados
 352 fontes/testes/configurações, receita path+NUL+bytes+NUL:
 bc0a32a099d71696870d3304ccc6f0c6d9d202fac2a7b5228cc4a5a0a90a7760;
 JAR 6c8246919b0ef2151b7c273140202f0313ff7fe48b6f72ca715d71e623ec113f.
-Checksum mobile separado; gates atuais na [review](../review.md).
+Checksum mobile separado; gates atuais na [revisão histórica](pre-volatile-review-2026-11-01.md).
 Continuam implementação/verificação pendentes: OOM agregado/prevenção total,
 disco/timeout/cancelamento em worker admitido, extremos/SDK/layout residentes,
 retenção integral, qualidade/operação e extended completo. Não promover AC-006

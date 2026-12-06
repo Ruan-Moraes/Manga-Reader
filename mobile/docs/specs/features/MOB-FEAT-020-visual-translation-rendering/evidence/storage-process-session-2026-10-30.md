@@ -1,5 +1,9 @@
 # Sessão storage/render — 2026-10-30
 
+> Sessão candidata do desenho com armazenamento remoto, preservada como
+> histórico. O [contrato volátil](../spec.md) passou a entregar os resultados
+> na resposta da requisição.
+
 Incremento candidato, sem aceite da feature. 020 `in-progress/open`, review
 `changes-requested`, TASK-006 aberta e TASK-008 reaberta para o pipeline novo.
 021 `implemented` preservada. Nenhum provider pago, upload de produto, deploy

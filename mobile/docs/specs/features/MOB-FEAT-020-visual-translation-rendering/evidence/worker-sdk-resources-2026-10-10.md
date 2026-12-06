@@ -1,5 +1,10 @@
 # SDKs residentes no worker Linux — 2026-10-09/10 UTC
 
+> Evidência histórica anterior à resposta volátil. Resultados, estados e
+> requisitos de execução abaixo correspondem à rodada registrada. Para o
+> contrato atual, consulte a [spec da 020](../spec.md) e a
+> [arquitetura volátil](../../../../../../docs/volatile-processing-architecture.md).
+
 Parcela de TASK-007/008 e AC-004/005/006. Somente harness Java/testes/governança:
 nenhuma produção, migration V1–V9, dependência, codec, qualidade, limite ou
 infra mudou. 020 `in-progress/open`, verdict `changes-requested`; 021

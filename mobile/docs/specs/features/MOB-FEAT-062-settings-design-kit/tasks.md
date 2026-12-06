@@ -28,7 +28,7 @@
 - [x] TASK-003 — Em `features/manage-settings/ui/AppearanceAccessibilityControls.tsx`, trocar o tema por três tiles com prévia e descrição ativa (empilhando em tela estreita ou fonte ampliada); testes.
 - [x] TASK-004 — Em `features/manage-settings/ui/InterfaceLanguageRegionControls.tsx`, usar a linha de escolha para idioma, formato de data (com exemplo) e fuso; testes de persistência.
 - [x] TASK-005 — Em `features/manage-content-languages/ui/ContentLanguagesEditor.tsx`, número em círculo de 24 e linhas "+ Adicionar"; testes.
-- [x] TASK-006 — Em `src/pages/settings-reader/ui/SettingsReaderPage.tsx`, organizar as cinco linhas com folhas (Navegação, Imagem, Comportamento, Gestos, Texto e aparência), adicionando em `features/configure-chapter-reader` as categorias necessárias sem mudar as usadas pelo painel do leitor; preservar o ajuste Original, a qualidade condicionada, limites e persistência.
+- [x] TASK-006 — Em `src/pages/settings-reader/ui/SettingsReaderPage.tsx`, organizar as cinco linhas com folhas (Navegação, Imagem, Comportamento, Gestos, Texto e aparência), adicionando em `features/configure-chapter-reader` as categorias necessárias sem mudar as usadas pelo painel do leitor; preservar o ajuste Original, o carregamento automático de imagem, limites e persistência.
 - [x] TASK-007 — Criar testes da página do leitor por folha e manter verdes os testes de `ReaderSettingsControls`, `ReaderGestureControls`, `TextReaderControls` e do painel do leitor.
 - [x] TASK-008 — Em `features/update-privacy/ui/PrivacyControlsPanel.tsx`, trocar os `Alert` por `ConfirmSheet` com o texto atual; testes de confirmar e cancelar.
 - [x] TASK-009 — Em `features/data-controls/ui/DataControlsPanel.tsx`, reagrupar em "Neste dispositivo", "Dados offline" e "Dados da conta", manter o uso de armazenamento (sem tamanho em "Limpar cache", decisão D17) e trocar os `Alert` por `ConfirmSheet`; testes.
@@ -42,7 +42,7 @@
 
 ## Riscos e bloqueios
 
-- `pnpm check` falha antes desta feature pelos 13 checksums de review divergentes; registrar separadamente.
+- O resultado do gate na execução original está na [review](review.md#gates). Para o estado atual, rode `pnpm specs:check`.
 - `features/configure-chapter-reader` também alimenta o painel do leitor (054, `verification-pending`): as categorias novas não podem alterar as existentes.
 - `ChoiceRow` é uma primitiva nova em `shared/ui` exigida pelo AC-002 desta spec, não pela 057.
 - Maior pacote dos quatro: executar em commits por seção.

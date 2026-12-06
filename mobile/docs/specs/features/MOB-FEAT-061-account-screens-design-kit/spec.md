@@ -21,6 +21,11 @@ regras de autenticação atuais.
 
 ## Contexto e contratos relacionados
 
+As regras de autenticação abaixo registram o escopo aprovado da 061. Os [links
+legais de Entrar e Criar conta](../MOB-FEAT-064-public-legal-links/spec.md)
+e o [aviso local de e-mail e confirmação](../MOB-FEAT-068-sign-up-validation/spec.md)
+seguem os contratos posteriores da 064 e da 068 nos pontos que elas alteram.
+
 - Muda só a apresentação de `pages/login`, `pages/register` e `pages/forgot` e, quando necessário, do toolkit visual
   de `features/authenticate`.
 - Preserva integralmente MOB-BASE-004: OBS-001 a OBS-005 (requests, sessão, retorno seguro, recuperação neutra,

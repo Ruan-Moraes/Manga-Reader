@@ -13,6 +13,8 @@ superseded_by: []
 
 # MOB-FEAT-023 — Glossário do capítulo guardado no aparelho
 
+> O [contrato v2](#integração-com-a-pipeline-volátil--2026-11-21) prevalece nas regras de envio e persistência do glossário. As seções originais abaixo preservam o desenho v1 e os IDs dos critérios.
+
 ## Objetivo
 
 Manter os nomes de um capítulo iguais do começo ao fim, mesmo quando a fila pausa por mais tempo que a memória do

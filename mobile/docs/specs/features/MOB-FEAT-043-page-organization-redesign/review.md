@@ -40,9 +40,11 @@ wrapper nativo válido, e cada item mantém uma ref estável registrada no hando
 Grade e Lista passaram no reteste nativo de callbacks de ida/volta, retornando a
 `phase=0`, `activeIndex=-1`, `overlayReady=false` e restaurando a ordem anterior.
 
-Clipping permanece desligado no iOS, com janela de renderização limitada e
-configuração Android preservada. Banco, API, controller público, versões,
-cartões, folha, preview e controles não mudaram neste refinamento.
+Na revisão de 2026-08-30, o clipping permanecia desligado no iOS, com janela de
+renderização limitada e configuração Android preservada. A lista compartilhada
+hoje define `removeClippedSubviews={false}` nas duas plataformas. Banco, API,
+controller público, versões, cartões, folha, preview e controles não mudaram
+no refinamento original.
 
 ## Verificação e limitações
 
@@ -85,15 +87,7 @@ completa passou 511/511. Typecheck, FSD e formatação passaram. Inspeção no i
 com dois fechamentos acessíveis. TASK-016 está concluída; TASK-010 e TASK-015
 continuam abertas e o verdict permanece `verification-pending`.
 
-Rebase documental de performance (2026-09-05): checksum global atualizado pela inclusão da auditoria e da MOB-DEC-007; runtime preservado por comparação SHA-256. Não representa nova verificação física nem alteração de verdict.
-
-Rebase C01/C03/C04 (2026-09-06): checksum global atualizado após correções de numeração do leitor, persistência da validação e limite de resposta. Escopo e validações em review de performance (arquivo externo: `perfomance_app/mobile/docs/active/performance-evidence/corrections-2026-09-06/review.md`). Não representa nova verificação física das demais features.
-
-Rebase C02/C05 (2026-09-06): checksum global atualizado após virtualização do leitor e download de exportação para arquivo. Escopo e validação (arquivo externo: `perfomance_app/mobile/docs/active/performance-evidence/corrections-c02-c05-2026-09-06/review.md`). Não representa nova verificação física das demais features.
-
-Consolidação documental (2026-09-06): checksum global atualizado após reconciliar o estado de performance; runtime e verdict preservados. Registro (arquivo externo: `perfomance_app/mobile/docs/active/performance-evidence/consolidation-2026-09-06/review.md`). Sem nova validação física.
-
-Preparação de commit (2026-09-06): rebase global após excluir scripts avulsos de ensaio, listagens Git e metadados do sistema dos arquivos versionados, conforme solicitação humana. Resultados históricos preservados; runtime e verdict inalterados.
+Registros históricos de revalidação global aplicáveis a esta revisão: [Auditoria de performance de 2026-09-05](../../../legacy/README.md#auditoria-de-performance-de-2026-09-05), [Correções C01, C03 e C04](../../../legacy/README.md#correções-c01-c03-e-c04), [Correções C02 e C05](../../../legacy/README.md#correções-c02-e-c05), [Consolidação de 2026-09-06](../../../legacy/README.md#consolidação-de-2026-09-06), [Preparação do commit de 2026-09-06](../../../legacy/README.md#preparação-do-commit-de-2026-09-06).
 
 ## Revisão de 2026-11-11
 

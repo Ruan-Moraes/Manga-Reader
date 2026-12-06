@@ -24,6 +24,10 @@ locais refinam MOB-FEAT-009 sem alterar o contrato remoto ou schema SQLite.
 MOB-FEAT-051, MOB-FEAT-009 e MOB-DEC-007. Mantém arquitetura FSD e aprovação
 humana do plano, sem substituir evidências históricas dessas features.
 
+O envelope v3 pertence à entrega original de gestos. A
+[MOB-FEAT-053](../MOB-FEAT-053-novel-reading/spec.md) introduziu o v4,
+preservando as preferências de gestos locais.
+
 ## Aprovação humana
 
 - Aprovador: usuário desta tarefa (Ruan).

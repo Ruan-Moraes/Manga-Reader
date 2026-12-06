@@ -1,5 +1,7 @@
 # Review — MOB-FEAT-023
 
+> Registro histórico do transporte v1. A execução com URLs assinadas e as demais referências ao v1 descrevem a revisão original. A verificação física do [contrato v2](spec.md#integração-com-a-pipeline-volátil--2026-11-21) segue em aberto.
+
 - Spec revisada: `spec.md`
 - Implementação/revisão: commit 5a93c040f36dc0c942e09d8bdb4af0de18fc2375
 - Gate na entrada do planejamento: `open`

@@ -19,6 +19,10 @@ Tornar as preferências do aparelho disponíveis e duráveis sem autenticação,
 
 ## Contexto e contratos relacionados
 
+A versão 2 descrita aqui pertence à implementação original desta spec. Para
+a versão do envelope escrito atualmente e as migrações num fluxo de upgrade,
+consulte o [store de configurações](../../../../src/features/manage-settings/model/settingsStore.ts).
+
 - Substitui parcialmente a precedência integral da Core descrita em `MOB-FEAT-001/AC-004`; o contrato HTTP integral permanece inalterado, mas somente campos locais explicitamente alterados prevalecem no merge.
 - Reutiliza os modelos e controles implementados por `MOB-FEAT-002`, `MOB-FEAT-003`, `MOB-FEAT-005`, `MOB-FEAT-007` e `MOB-FEAT-008`.
 - Interface language é local ao aparelho e continua fora do payload da Core.

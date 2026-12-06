@@ -39,7 +39,7 @@ O primeiro 401 elegível chama `/api/auth/refresh` com refresh token no body. Ou
 
 ### OBS-006 — Falha e expiração
 
-401 de endpoint auth (exceto `/auth/me`) não tenta refresh. Falha de refresh limpa tokens, rejeita a fila e notifica listeners; `SessionGate` responde executando a ação de expiração local de `features/authenticate`. Se a limpeza do SecureStore rejeitar, a rejeição da fila e a notificação não são alcançadas.
+401 de endpoint auth (exceto `/auth/me`) não tenta refresh. Falha de refresh rejeita a fila e notifica os listeners antes de tentar limpar os tokens. Uma rejeição do SecureStore não impede a notificação. O `SessionGate` responde executando a ação de expiração local de `features/authenticate` e retorna ao launcher mesmo se a limpeza rejeitar.
 
 ## Evidências
 
@@ -53,7 +53,7 @@ O primeiro 401 elegível chama `/api/auth/refresh` com refresh token no body. Ou
 
 - O comportamento em encerramento do app durante escrita de um dos tokens não é coberto.
 - Não existe política aprovada para sessão offline futura.
-- Rejeição do SecureStore durante `hydrate()` mantém o SessionGate bloqueado porque não há tratamento de erro.
+- O `SessionGate` encerra a hidratação em `finally`, inclusive se a leitura do SecureStore rejeitar. A rejeição não possui aviso dedicado na interface.
 
 ## Conflitos com intenção futura
 

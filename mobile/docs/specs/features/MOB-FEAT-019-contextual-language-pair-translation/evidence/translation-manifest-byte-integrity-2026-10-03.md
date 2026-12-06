@@ -1,5 +1,7 @@
 # Integridade dos bytes do manifesto traduzido — 2026-10-03
 
+> Registro histórico de validação de bytes adquiridos do manifesto intermediário 1.0. O [contrato volátil vigente](../spec.md) tem evidência própria.
+
 Parcela da TASK-005/007 da `MOB-FEAT-019`, `in-progress/open`, com a 018 em
 `verification-pending`. O incremento implementa somente validação local de bytes
 já adquiridos; não faz download, gravação remota, ACK, renderer ou chamadas Google.

@@ -13,6 +13,8 @@ superseded_by: []
 
 # MOB-FEAT-037 — Layout seguro entre copy e switch nas configurações
 
+> A [MOB-FEAT-040](../MOB-FEAT-040-ios-switch-copy-separation/spec.md) refina a separação entre texto e switch. O código mudou o alvo de toque após esta revisão: desde `7b90eb3e`, apenas o switch alterna o valor, e [o teste atual](../../../../src/shared/ui/__tests__/sharedUi.test.tsx) mantém o texto inerte. O AC-003 abaixo preserva o requisito aprovado, cuja divergência precisa de reconciliação SDD.
+
 ## Objetivo
 
 Impedir que títulos ou descrições das preferências booleanas sejam renderizados

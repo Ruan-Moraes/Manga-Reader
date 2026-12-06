@@ -8,10 +8,10 @@
 
 ## Findings
 
-1. **Baixa — rótulo de acessibilidade fixo na imagem de destaque (anterior a esta feature).** `EditorialHero.tsx`
-   mantém `accessibilityLabel` em português fixo. A imagem é decorativa e oculta para leitores de tela
-   (`accessibilityElementsHidden`), então o texto não é anunciado; não foi alterado por estar fora dos AC. Recomendo
-   remover o rótulo ou traduzi-lo numa correção separada.
+1. **Resolvida — rótulo de acessibilidade fixo na imagem de destaque.** A revisão
+   original registrava um rótulo fixo em português. O
+   [componente atual](../../../../src/pages/launcher/ui/EditorialHero.tsx)
+   trata a imagem como decorativa e a oculta para leitores de tela em iOS e Android.
 2. **Informativa — cartões sem sombra.** O cartão de módulo deixou de ter sombra leve e passou a ter borda
    `separator` de 1, como no kit e no requisito "superfície neutra com borda". O foco muda só a cor da borda.
 3. **Informativa — testes da 010 atualizados.** Os dois testes que esperavam navegação direta ao tocar em "Plataforma

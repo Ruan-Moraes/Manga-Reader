@@ -1,5 +1,9 @@
 # Deadline, recuperação de snapshots e perfil Android — 2026-10-30
 
+> Evidência histórica do pipeline com armazenamento remoto. A medição Android
+> nesta rodada foi em emulador. O
+> [contrato posterior](../spec.md) exige verificação separada do ciclo volátil.
+
 Estado desta parcela: correções, pacote Linux e rodada GCS com o JAR
 definitivo verificados; recursos cloud retirados e ausência confirmada. A 020 continua `in-progress/open`. Este
 registro não altera requisitos nem habilita gateway, uploads ou providers.

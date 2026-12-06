@@ -1,5 +1,7 @@
 # Review — MOB-FEAT-024
 
+> Registro da primeira integração do leitor. O [adendo da spec](spec.md#integração-com-a-pipeline-volátil--2026-11-21) descreve o toast compartilhado atual. A verificação dessa integração em aparelho segue registrada como pendente.
+
 - Spec revisada: `spec.md`
 - Implementação/revisão: commit 1ed803c5e76f2c3d76c3f06ad3d5c3f46170f1c0 (selo e fade) e
   commit f981c0c8cdc3851b896568b41f504fe670bfe117 (toast)

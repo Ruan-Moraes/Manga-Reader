@@ -1,5 +1,7 @@
 # Android físico — MOB-FEAT-021
 
+> Ensaio histórico da aquisição v1 com URL assinada e ACK. A [spec vigente](../spec.md) usa a entrega volátil; a TASK-007 da v2 exige sua própria verificação física.
+
 Validação iniciada em 2026-10-25 e retomada em 2026-10-26. Dispositivo próprio
 Samsung Galaxy S21+ (SM-G996B), Android 15/API 35, arm64, densidade configurada
 420 dpi. Build debug nativo concluído (338 tarefas, 11m18s); APK de 87.915.301

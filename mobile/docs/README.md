@@ -4,15 +4,15 @@ Esta é a raiz documental canônica do aplicativo mobile. A classificação abai
 define autoridade e ciclo de vida; documentos informativos não substituem uma
 Target Spec aprovada.
 
-| Diretório                     | Autoridade  | Conteúdo                                                |
-| ----------------------------- | ----------- | ------------------------------------------------------- |
-| [`specs/`](specs/README.md)   | normativa   | baselines, Target Specs, templates, registry e coverage |
-| [`decisions/`](decisions/)    | normativa   | decisões arquiteturais `MOB-DEC-*`                      |
-| [`active/`](active/)          | operacional | relatórios correntes que sustentam os gates             |
-| [`plans/`](plans/)            | informativa | planos de execução e migrações                          |
-| [`references/`](references/)  | informativa | mapas, riscos e análises de apoio                       |
-| [`legacy/`](legacy/README.md) | histórica   | material preservado sem autoridade atual                |
-| [`ui-captures/`](ui-captures/README.md) | evidência | capturas de interface e roteiro de reprodução |
+| Diretório                               | Autoridade  | Conteúdo                                                |
+| --------------------------------------- | ----------- | ------------------------------------------------------- |
+| [`specs/`](specs/README.md)             | normativa   | baselines, Target Specs, templates, registry e coverage |
+| [`decisions/`](decisions/)              | normativa   | decisões arquiteturais `MOB-DEC-*`                      |
+| [`active/`](active/)                    | operacional | relatórios correntes que sustentam os gates             |
+| [`plans/`](plans/)                      | informativa | planos de execução e migrações                          |
+| [`references/`](references/)            | informativa | mapas, riscos e análises de apoio                       |
+| [`legacy/`](legacy/README.md)           | histórica   | material preservado sem autoridade atual                |
+| [`ui-captures/`](ui-captures/README.md) | evidência   | capturas de interface e roteiro de reprodução           |
 
 Pontos de entrada operacionais permanecem na raiz do módulo:
 [`README.md`](../README.md) para execução e [`AGENTS.md`](../AGENTS.md) para os
@@ -28,9 +28,9 @@ guardrails SDD.
 4. Mova material obsoleto para `legacy/`; exclusão documental exige aprovação
    humana individual.
 
-[Auditoria e correções de design mobile](plans/auditoria-design-mobile.md) reúne o roteiro de revisão visual, padronização e validação de FPS.
+O [roteiro de auditoria visual e FPS](plans/auditoria-design-mobile.md) descreve o escopo da revisão de design. Consulte o [registry](specs/registry.md) para o estado de cada entrega vinculada.
 
-[Revisão tela a tela](plans/2026-11-13-revisao-tela-a-tela.md) acompanha a passagem por cada tela do app resolvendo problemas de design e de performance.
+A [revisão tela a tela de novembro](plans/2026-11-13-revisao-tela-a-tela.md) registra as decisões e os encaminhamentos daquela rodada.
 
 ## Tradução
 

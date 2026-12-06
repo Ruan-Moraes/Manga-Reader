@@ -75,7 +75,7 @@ Fonte final recompilada: 359 arquivos,
 `f0e1627ec1db06f8cdd68ce26e0a5cd9cd817ffb0c9aeac6db2af184718a9c3d`.
 JAR `0280988efa0fc1a1444a1c14667f2287e90cd87b9bc79cd43e4ea7787166d9cc`.
 Receita técnica: paths relativos ordenados + NUL + bytes + NUL, separada do
-checksum SDD. Gates finais ficam na [review](../review.md), após término.
+checksum SDD. Gates finais ficam na [revisão histórica](pre-volatile-review-2026-11-01.md), após término.
 Matrizes nativas anteriores continuam associadas a seus próprios snapshots;
 esta parcela não altera renderer, codec, qualidade, memória ou infraestrutura.
 

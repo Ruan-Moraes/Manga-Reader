@@ -30,6 +30,8 @@ valendo; esta task não cria autorização adicional.
 
 ## Provas locais vigentes
 
+Este bloco registra a consolidação local da candidata 6 em 2026-11-03.
+
 Atualização de 2026-11-03: TASK-001..003 conferidas localmente na candidata6.
 O contraexemplo c5 HTTP11 (SIGSTOP90s sem retorno até o future120s) permanece
 preservado. C6 passou o cenário real de timeout/ASfault/recovery, HTTP12OCR/
@@ -57,6 +59,10 @@ TASK-005 e TASK-007 permanecem abertas; o Device Hub ainda não respondeu.
 Os parágrafos anteriores sobre ausência de autorização são histórico anterior
 à resposta humana explícita e à execução desta rodada.
 
+A [prova privada posterior da candidata 7](../../../../../api/apps/translation-gateway/docs/verification/volatile-candidate-7-amd64-2026-11-03.md)
+cobre o cancelamento nativo no harness. TASK-006 mantém a verificação da
+composição integrada, com desconexão HTTP e cancelamento pelo Android em aberto.
+
 ## Ensaio público controlado — 2026-11-04
 
 A tradução sintética real e a operação temporária estão registradas em
@@ -69,5 +75,5 @@ cancelamento explícito, qualidade visual e evidência física.
 A pilha `feat/glossary-names-and-reader-fade` (commit `f0a6eb01`) registrou nestes arquivos a validação do renderer
 no pipeline armazenado (v1): lotes pagos do corpus de 50 páginas, fontes Noto, WebP, manifesto com `quality`. Esse
 registro continua no histórico do git (`git show f0a6eb01:mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/<arquivo>`).
-Na integração com a branch do PR, o renderer passou a rodar na pipeline volátil (v2); ver
-`api/apps/translation-gateway/docs/architecture/volatile-pipeline-port.md`.
+Na integração com a branch do PR, o renderer passou a rodar na pipeline volátil (v2).
+Consulte o [registro da integração](../../../../../api/apps/translation-gateway/docs/architecture/volatile-pipeline-port.md).

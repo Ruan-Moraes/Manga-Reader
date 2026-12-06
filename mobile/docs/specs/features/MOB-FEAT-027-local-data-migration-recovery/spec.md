@@ -16,7 +16,9 @@ superseded_by: []
 ## Objetivo
 
 Evoluir SQLite v7 para v8 e recuperar escritas interrompidas entre banco e
-filesystem sem perda silenciosa dos originais.
+filesystem sem perda silenciosa dos originais. A v8 é o recorte desta entrega;
+versões posteriores acrescentam metadados, tentativas, obras e glossários,
+conforme as specs no [registry](../../registry.md).
 
 ## Contexto e contratos relacionados
 

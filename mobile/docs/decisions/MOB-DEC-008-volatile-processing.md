@@ -85,9 +85,10 @@ auditoria e segurança continuam presentes, com dados minimizados.
 
 - Revisões atuais de 017..021 substituem o conteúdo normativo anterior,
   preservando IDs AC para rastreabilidade e registrando evidências obsoletas.
-- A 017 está em execução. As etapas dependentes voltam a `approved/blocked`
-  até sua dependência atual estar executada/`verification-pending`; planos antigos
-  ficam arquivados, sem tasks ativas atravessando o gate bloqueado.
+- Na aprovação de 2026-11-01, a 017 entrou em execução e as etapas dependentes
+  voltaram a `approved/blocked` até a execução ou verificação pendente de suas
+  dependências. Os planos anteriores foram arquivados. O
+  [registry](../specs/registry.md#processamento-volátil) registra o estado atual dos gates.
 - A autorização de continuidade permite abertura sequencial dos gates quando
   houver evidência real de prontidão. Falta de implementação não é verificação
   pendente. O backend permanece fora do workflow SDD mobile.

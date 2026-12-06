@@ -82,10 +82,8 @@ Ver evidências (arquivo externo: `perfomance_app/mobile/docs/active/performance
 
 Rodada C02/C05: contratos aprovados e gates abertos preservados; runtime coberto e revisão registrada no review da rodada (arquivo externo: `perfomance_app/mobile/docs/active/performance-evidence/corrections-c02-c05-2026-09-06/review.md`). Medição nativa permanece aberta. Contadores da revisão estática: mismatch 0, undocumented 0, arquivos descobertos 0; não substituem validação física.
 
-Rebase C02/C05 (2026-09-06): checksum global atualizado após virtualização do leitor e download de exportação para arquivo. Escopo e validação (arquivo externo: `perfomance_app/mobile/docs/active/performance-evidence/corrections-c02-c05-2026-09-06/review.md`). Não representa nova verificação física das demais features.
+Registros históricos de revalidação global aplicáveis a esta revisão: [Correções C02 e C05](../../../legacy/README.md#correções-c02-e-c05).
 
 Gate completo C05: `pnpm check` passou, 95 suítes / 588 testes.
 
-Consolidação documental (2026-09-06): checksum global atualizado após reconciliar o estado de performance; runtime e verdict preservados. Registro (arquivo externo: `perfomance_app/mobile/docs/active/performance-evidence/consolidation-2026-09-06/review.md`). Sem nova validação física.
-
-Preparação de commit (2026-09-06): rebase global após excluir scripts avulsos de ensaio, listagens Git e metadados do sistema dos arquivos versionados, conforme solicitação humana. Resultados históricos preservados; runtime e verdict inalterados.
+Registros históricos de revalidação global aplicáveis a esta revisão: [Consolidação de 2026-09-06](../../../legacy/README.md#consolidação-de-2026-09-06), [Preparação do commit de 2026-09-06](../../../legacy/README.md#preparação-do-commit-de-2026-09-06).

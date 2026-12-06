@@ -75,7 +75,7 @@ Nenhuma instalação ou pull automático, reinício de Docker ou chamada Google.
 342 fontes/testes/configurações, receita path+NUL+bytes+NUL:
 ca4acff0fb4c2b401616b6db5723324f2c82aa12ebcc072263eb8639036b8426.
 JAR inalterado dba01c8b4d03b250ce1d20914dc6717208921bef739ae4e7b86a7eda7f4c5145.
-Checksum mobile separado; gates correntes na [review](../review.md).
+Checksum mobile separado; gates correntes na [revisão histórica](pre-volatile-review-2026-11-01.md).
 
 Isso demonstra possibilidade de limitar o pai por helper possuído e de manter
 os máximos nesse cenário. Não é integração de produção, prova de negação real

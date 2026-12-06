@@ -1,5 +1,7 @@
 # Pares operacionais e contrato local — 2026-10-03
 
+> Registro histórico de pares operacionais e parser de manifesto traduzido 1.0. O [contrato volátil vigente](../spec.md) tem evidência própria.
+
 Parcela da `MOB-FEAT-019`, que continua `in-progress/open`. Evidência técnica
 offline, não avaliação linguística nem integração operacional Google. Nenhuma
 credencial, imagem privada ou resposta de tradução real foi utilizada.

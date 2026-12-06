@@ -11,10 +11,10 @@ Data: 2026-08-29
   equilibrada e fechamento por scrim ou ação explícita.
 - Qualidade: duas opções com descrições localizadas, evitando nomes soltos e
   preenchimento puramente decorativo.
-- Refinamento final das opções: alternativas reunidas em uma única superfície,
+- Primeira passagem das opções: alternativas reunidas em uma única superfície,
   com margem externa de 4 dp, padding interno `xl` (24–32 dp conforme a
-  densidade), altura estável e divisores de 1 dp alinhados ao mesmo recuo. A
-  seleção preserva essa geometria.
+  densidade) e altura estável. Divisores de 1 dp apareceram nesse passe e foram
+  removidos no refinamento descrito abaixo.
 - Rotação com a folha aberta: altura recalculada e conteúdo mantido rolável na
   viewport curta.
 - Árvore assistiva: título como heading, fechamento acessível, trigger expandido

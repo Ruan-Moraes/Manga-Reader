@@ -22,6 +22,10 @@ arredondados e componentes compartilhados consistentes nos temas claro e escuro.
 
 ## Contexto e contratos relacionados
 
+A [MOB-FEAT-057](../MOB-FEAT-057-design-kit-visual-foundation/spec.md) define
+os tokens, papéis e primitivas do kit posterior. A paleta, a hierarquia e as
+capturas nesta spec registram a versão editorial avaliada em agosto.
+
 - Substitui, quando implementada, a apresentação observada em
   `MOB-BASE-007/OBS-001` a `MOB-BASE-007/OBS-007`, sem remover as capacidades
   funcionais desses componentes.

@@ -3,7 +3,7 @@
 - Spec: `spec.md`
 - Status da spec no planejamento: `approved`
 - Gate no planejamento: `open`
-- Dependências implementadas: listar `blocked_by` ou `nenhuma`
+- Dependências satisfeitas: listar `blocked_by` com status `implemented` ou `verification-pending`, ou `nenhuma`
 
 ## Rastreabilidade
 

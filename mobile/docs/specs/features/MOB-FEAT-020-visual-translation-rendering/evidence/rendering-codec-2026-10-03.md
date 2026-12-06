@@ -92,7 +92,7 @@ o opt-in nativo não foi passado e não constitui prova dos testes nativos.
 Node `node --test api/apps/translation-gateway/scripts/ocr/ocr-*.test.mjs`:
 85 aprovados, zero falhas e um opt-in tipográfico não executado.
 O resultado final de `pnpm check`, SDD, links e formato está na
-[review corrente](../review.md); headers são rebase mecânico, sem renovar
+[revisão histórica](pre-volatile-review-2026-11-01.md); headers são rebase mecânico, sem renovar
 conclusões históricas.
 
 Nenhum provider, credencial, download/instalação de fonte ou codec, imagem real,

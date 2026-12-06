@@ -17,7 +17,7 @@ superseded_by: []
 
 Levar a tela inicial (`/`) ao padrão validado no kit mobile do Toonlira Design System: cabeçalho de página com
 hierarquia clara, cartões de módulo que mostram o estado real de cada módulo, uma explicação honesta da plataforma em
-construção e um atalho para a biblioteca local, que hoje só é alcançável de dentro do fluxo de tradução.
+construção e um atalho para abrir a biblioteca local direto do Início.
 
 ## Contexto e contratos relacionados
 
@@ -66,8 +66,8 @@ construção e um atalho para a biblioteca local, que hoje só é alcançável d
 
 ### Desenvolvimento
 
-- O atalho de preview de novel continua existindo apenas em `__DEV__` (decisão D13); em build de usuário não
-  aparece.
+- O atalho de preview de novel exige build de desenvolvimento (decisão D13) e
+  modo desenvolvedor ativo, conforme a [MOB-FEAT-065](../MOB-FEAT-065-developer-diagnostics/spec.md).
 
 ### i18n, tema e acessibilidade
 

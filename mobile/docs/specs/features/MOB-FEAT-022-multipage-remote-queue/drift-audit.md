@@ -1,5 +1,7 @@
 # Drift audit — MOB-FEAT-022
 
+> Registro histórico do transporte v1. A execução com URLs assinadas e as demais referências ao v1 descrevem a revisão original. A verificação física do [contrato v2](spec.md#integração-com-a-pipeline-volátil--2026-11-21) segue em aberto.
+
 - Data: 2026-11-18
 - Implementação auditada: commit cbe01c36da794b52c154aca887e128517a26d457
 - Status da feature: `verification-pending`

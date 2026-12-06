@@ -41,7 +41,7 @@
 - [x] TASK-012 — Reescrever a apresentação de `SwatchPicker.tsx` para amostras separadas por `sm`, mesma largura numérica medida, altura 48, borda constante e check em círculo, com rótulo abaixo (substitui 034/AC-003); testes.
 - [x] TASK-013 — Ajustar `ChoiceGroup.tsx` empilhado (altura mínima 56, rádio 22 centralizado, descrição por opção, seleção sem mudança geométrica); testes.
 - [x] TASK-014 — Adicionar a `ListRow.tsx` o tile de ícone opcional e as alturas `single`/`double`, sem mudar os usos atuais; testes de regressão dos consumidores.
-- [x] TASK-015 — Copiar `triste`, `duvida` e `404` do Design System para `assets/images/mascot-*.png`, otimizados, e registrar origem, dimensões e tamanhos em `evidence/assets.md`.
+- [x] TASK-015 — Incorporar `triste`, `duvida` e `404` do Design System como WebP em `assets/images/` e registrar origem, dimensões e tamanhos na [evidência](evidence/assets.md).
 - [ ] TASK-016 — Verificar fonte a 200%, largura 320, densidade compacta, alto contraste e movimento reduzido nas primitivas; capturas no iOS Simulator em claro e escuro; validação em Android físico (fica aberta se não for executada).
 - [x] TASK-017 — Exportar as primitivas novas em `src/shared/ui/index.ts`, adicionar as chaves internas em `common.json` (`pt-BR`, `en-US`, `es-ES`) e uma entrada individual por arquivo novo em `docs/specs/coverage.json`.
       Execução: nenhuma chave nova foi necessária. Todos os rótulos das primitivas (fechar, cancelar, ações, títulos) vêm do consumidor, como a spec permite; os consumidores existentes já usam chaves nos três idiomas.

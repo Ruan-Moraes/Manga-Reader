@@ -1,5 +1,9 @@
 # Evidência parcial — assinatura privada, 2026-10-04
 
+> O adapter de assinatura pertence ao transporte anterior. No
+> [protocolo vigente](../spec.md), o manifesto e a imagem chegam na resposta
+> autenticada da sessão.
+
 Parcela da TASK-006/AC-005. Contratos internos, porta separada e adapter GCS,
 sem chamador HTTP, alterações mobile, migrations, Terraform ou provider real.
 020 in-progress/open; 021 approved/blocked; TASK-006 permanece aberta.

@@ -1,5 +1,10 @@
 # Build oficial local libwebp — 2026-10-04
 
+> Evidência histórica anterior à resposta volátil. Resultados, estados e
+> requisitos de execução abaixo correspondem à rodada registrada. Para o
+> contrato atual, consulte a [spec da 020](../spec.md) e a
+> [arquitetura volátil](../../../../../../docs/volatile-processing-architecture.md).
+
 Preparação autorizada por Ruan: source oficial, compilador/headers somente em
 container local, sem C próprio; integração permanece Java. Parcela investigativa
 de TASK-002/007/008 e AC-006, não correção entregue de cópias nativas.

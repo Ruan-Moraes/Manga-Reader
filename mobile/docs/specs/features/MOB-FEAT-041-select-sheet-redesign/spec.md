@@ -13,6 +13,8 @@ superseded_by: [MOB-FEAT-042]
 
 # MOB-FEAT-041 — Redesign completo da folha do select
 
+> Registro da folha aprovada em 2026-08-27. Consulte a [MOB-FEAT-042](../MOB-FEAT-042-anchored-select-menu/spec.md) para o contrato que a substituiu.
+
 ## Objetivo
 
 Dar mais presença, organização e legibilidade à folha de opções aberta pelo

@@ -19,6 +19,10 @@ Disponibilizar um contrato único, versionado e resiliente para preferências do
 
 ## Contexto e contratos relacionados
 
+A [MOB-FEAT-009](../MOB-FEAT-009-device-preferences-authority/spec.md) revisa a
+precedência descrita no AC-004. Os requisitos da 001 preservam a base
+local-first e a sincronização original.
+
 - `MOB-BASE-001/OBS-002`: o gate atual aguarda a hidratação das configurações antes de liberar o app.
 - `MOB-BASE-002/OBS-003` e `OBS-004`: tema já possui persistência local e propagação ao provider.
 - `MOB-BASE-003/OBS-003` e `OBS-004`: idioma já possui validação, persistência e aplicação após hidratação.

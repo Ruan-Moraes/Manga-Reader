@@ -47,14 +47,14 @@ TASK-006/008 permanecem abertas; não houve criação ou alteração cloud.
 
 Continuação de 2026-10-29: uma filha sintética deixou um snapshot no diretório
 privado e terminou com erro; o pai removeu o diretório após o término e preservou
-o original e um arquivo externo. A [review](../review.md) registra o alcance e os
+o original e um arquivo externo. A [revisão histórica](pre-volatile-review-2026-11-01.md) registra o alcance e os
 limites; TASK-006/008 permanecem abertas.
 
 Continuação de 2026-10-29: falha de exclusão local é detectada; os serviços na
 mesma JVM tentam até 64 referências com identidade observada e recusam inspeções
 enquanto persistir a falha. Saturação ou identidade não verificável mantém a
 instância fechada; um timer local também tenta o backlog durante ociosidade.
-Testes e limitações constam na [review](../review.md). TASK-006
+Testes e limitações constam na [revisão histórica](pre-volatile-review-2026-11-01.md). TASK-006
 e TASK-008 seguem abertas: o retry é em memória, a comparação não é atômica e
 retenção física e operação externa continuam sem comprovação.
 
@@ -67,7 +67,7 @@ física, qualidade real e operação externa continuam sem comprovação.
 Continuação de 2026-10-28: o guard verifica o prazo do original por bloco;
 imagem ARM64 local autorizada com o JAR atual passou em entrega privada, ACK,
 falhas de memória e scratch e recuperação. O pacote Java foi reproduzido após
-extração isolada. Hashes, gates e limitações constam na [review](../review.md).
+extração isolada. Hashes, gates e limitações constam na [revisão histórica](pre-volatile-review-2026-11-01.md).
 TASK-006/008 seguem abertas: uma leitura bloqueada não é interrompida e não há
 comprovação de retenção física, qualidade em página real ou operação externa.
 
@@ -285,7 +285,7 @@ versiona método 0 lossless/exact, mantendo fontes/geometria/limites/deadlines;
 recompilado concluiu 12 READY JPEG/WebP nos dois alvos, 19 testes/zero failures.
 Schema/contratos públicos/manifesto 1.0/defaults disabled/RAM cloud preservados.
 Resultados terminais da matriz ampliada e dos gates finais ficam na
-[review](../review.md), sem transferir green focal ao aceite integral;
+[revisão histórica](pre-volatile-review-2026-11-01.md), sem transferir green focal ao aceite integral;
 TASK-002/006/007/008, verdict/status/021 conservados.
 
 Parcela de [formatos máximos](rendering-maximum-formats-2026-10-08.md):

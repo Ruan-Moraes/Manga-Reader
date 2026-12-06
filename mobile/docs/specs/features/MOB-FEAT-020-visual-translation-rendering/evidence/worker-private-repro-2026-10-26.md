@@ -1,5 +1,8 @@
 # Worker local, pacote e entrega privada — 2026-10-26
 
+> Este ensaio local em ARM64 cobre o worker com READY, download e ACK do
+> desenho antigo. A [spec vigente](../spec.md) define a entrega volátil.
+
 Parcela restrita de TASK-002/006/007/008. A 020 permanece `in-progress/open`;
 a 021 está `implemented`. Esta prova não aprova qualidade multilíngue,
 segurança, operação cloud ou publicação. Providers, uploads e publicação
@@ -115,5 +118,5 @@ O Maven global offline passou nos sete módulos: 2.800 testes, zero falhas ou
 erros, incluindo 106 opt-ins ignorados no gateway. Os dois testes ARM64 foram
 executados separadamente, sem skips. O `pnpm check` mobile passou com 121
 suítes/953 testes; `tsc -b` e FSD web passaram. As evidências atuais e seus
-limites estão na [review](../review.md); a 021 está implementada. Não há
+limites estão na [revisão histórica](pre-volatile-review-2026-11-01.md); a 021 está implementada. Não há
 aprovação de qualidade, orçamento operacional ou publicação.

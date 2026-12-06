@@ -13,7 +13,8 @@
 | Qualidade humana                 | verificação real aberta     | TASK-006; stub não prova naturalidade                                      |
 | Políticas/configuração admitida  | verificação real aberta     | TASK-007; ARM local não prova COS125/produção                              |
 
-No escopo técnico019: mismatch=0,undocumented=0,arquivos runtime mobile novos
-sem mapa=0. Tasks001–005 concluídas;006/007 abertas, status honesto. A aquisição
-021 não está promovida como pronta. Spec/registry refletem o mesmo gate e
-status; checksum/gate documental são conferidos após registrar esta revisão.
+Na rodada de 2026-11-02, o escopo técnico da 019 registrou `mismatch=0`,
+`undocumented=0` e zero arquivos novos de runtime mobile sem mapa. TASK-001–005
+foram concluídas e TASK-006/007 seguiram abertas. A conferência de checksum e
+gate documental estava prevista no fechamento da rodada. A [021](../MOB-FEAT-021-local-translation-result-reader/spec.md)
+registra a aquisição posterior e sua verificação física.

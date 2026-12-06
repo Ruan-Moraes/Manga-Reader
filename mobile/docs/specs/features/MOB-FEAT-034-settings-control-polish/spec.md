@@ -13,6 +13,8 @@ superseded_by: []
 
 # MOB-FEAT-034 — Correção e acabamento fino dos controles de configurações
 
+> A [MOB-FEAT-057](../MOB-FEAT-057-design-kit-visual-foundation/spec.md) atualiza a apresentação das amostras do leitor, e a [MOB-FEAT-062](../MOB-FEAT-062-settings-design-kit/spec.md) redefine a apresentação dos três temas. O ajuste de gesto do slider desta spec continua com verificação física aberta.
+
 ## Objetivo
 
 Corrigir os problemas observados nas capturas reais das configurações: controle

@@ -33,6 +33,6 @@
 
 ## Riscos e bloqueios
 
-- `pnpm check` falha antes desta feature pelos 13 checksums de review divergentes; registrar separadamente.
-- As páginas de auth não têm testes de página hoje; os novos testes precisam simular `features/authenticate` sem chamar a Core.
+- A [review](review.md#gates) registra as falhas observadas no marco de implementação. Consulte a execução atual de `pnpm specs:check` para o estado do gate.
+- Os testes de página adicionados na TASK-005 exercitam as telas de autenticação.
 - "Manter sessão ativa", novidades e prazo do link ficam fora (D6).

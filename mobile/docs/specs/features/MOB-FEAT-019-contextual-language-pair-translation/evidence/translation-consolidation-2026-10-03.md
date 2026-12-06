@@ -1,5 +1,7 @@
 # Consolidação técnica da tradução — 2026-10-03
 
+> Registro histórico de parecer integral do worker, manifesto em bucket, ACK e SQLite v9. O [contrato volátil vigente](../spec.md) tem evidência própria.
+
 Confronto da spec, tasks, código e testes da 019 pelos métodos `sdd-reviewer`,
 `sdd-drift-auditor` e `mobile-performance`, sob os guardrails atuais. A dependência
 018 permanece `verification-pending`; nenhuma verificação OCR foi renovada.
@@ -137,15 +139,15 @@ Rebase mecânico de outras reviews não renova seus verdicts ou medições.
 
 Comandos executados localmente sem credenciais ou chamadas Google:
 
-| Verificação                                                                                                                                       | Resultado observado                                                                                                    |
-| ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `cd api && ./mvnw -o -q test` com Docker/loopback autorizados                                                                                     | exit 0; gateway: 352 testes/43 classes, zero falhas, erros ou skips                                                    |
-| Suíte leve do gateway (`-Dtest.excludedGroups=testcontainers`)                                                                                    | fotografia ACK: 305 testes/42 classes aprovados; hash Java reconfirmado igual, sem nova alteração Java nesta auditoria |
+| Verificação                                                                                                                                           | Resultado observado                                                                                                    |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `cd api && ./mvnw -o -q test` com Docker/loopback autorizados                                                                                         | exit 0; gateway: 352 testes/43 classes, zero falhas, erros ou skips                                                    |
+| Suíte leve do gateway (`-Dtest.excludedGroups=testcontainers`)                                                                                        | fotografia ACK: 305 testes/42 classes aprovados; hash Java reconfirmado igual, sem nova alteração Java nesta auditoria |
 | `node --test api/apps/translation-gateway/scripts/ocr/ocr-{samples,evaluation,layout,diagnostic,columns,calibration,calibration-evaluation}.test.mjs` | 85 aprovados, zero falhas, um opt-in de fonte não executado                                                            |
-| `cd web/toonlira && ./node_modules/.bin/tsc -b`                                                                                                   | exit 0                                                                                                                 |
-| `cd mobile && pnpm check`                                                                                                                         | antes e depois da transição: cadeia integral aprovada; 116 suítes/859 testes, 30 performance, 24 SDD e seis FSD        |
-| `cd mobile && pnpm specs:check`                                                                                                                   | 67 artefatos normativos; zero arquivos descobertos/caminhos obsoletos/referências inválidas; links aprovados           |
-| Prettier direcionado e `git diff --check`                                                                                                         | aprovados; nenhuma formatação automática global ou reinstalação                                                        |
+| `cd web/toonlira && ./node_modules/.bin/tsc -b`                                                                                                       | exit 0                                                                                                                 |
+| `cd mobile && pnpm check`                                                                                                                             | antes e depois da transição: cadeia integral aprovada; 116 suítes/859 testes, 30 performance, 24 SDD e seis FSD        |
+| `cd mobile && pnpm specs:check`                                                                                                                       | 67 artefatos normativos; zero arquivos descobertos/caminhos obsoletos/referências inválidas; links aprovados           |
+| Prettier direcionado e `git diff --check`                                                                                                             | aprovados; nenhuma formatação automática global ou reinstalação                                                        |
 
 A agregação do gateway considera os `*Test` selecionados pelo Surefire padrão,
 não os XMLs antigos de `*IT` preservados em `target`. O opt-in Node exige

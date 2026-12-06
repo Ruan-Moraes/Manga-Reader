@@ -22,7 +22,7 @@ plataforma autenticada.
 
 - Consome projetos de `MOB-FEAT-016` e resultados demo de `MOB-FEAT-050`.
 - Resolve `CON-007` com rota própria; não altera o placeholder da plataforma.
-- Controla RSK-008/027 e prepara integração futura com `MOB-FEAT-021`.
+- Controla RSK-008/027. A integração posterior com resultados remotos é regida por MOB-FEAT-021; MOB-FEAT-055 e MOB-FEAT-060 acrescentam obras, capítulos e ordenação da biblioteca. Consulte o [registry](../../registry.md) para o estado dessas entregas.
 
 ## Requisitos e regras
 

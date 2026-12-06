@@ -28,7 +28,7 @@ Checksums globais de reviews anteriores já divergiam antes da execução; não
 atualizar aprovações não revisadas para fabricar um gate verde.
 
 TASK-004: smoke iOS claro/pt-BR e testes assistivos concluídos; Android, VoiceOver/TalkBack real, fontes ampliadas e matriz visual nativa ainda pendentes.
-TASK-005: gates executados e documentação registrada; pnpm check continua bloqueado pelos checksums históricos e a conclusão aguarda reconciliação das reviews responsáveis.
+TASK-005 permanece aberta. A [execução de 2026-08-31](evidence/automated-gates.md) registrou o bloqueio de `pnpm check` por checksums de outras features. A [reconciliação SDD](../../../active/sdd-baseline-reconciliation.md) acompanha o estado dos checksums e das verificações.
 
 Atualização 2026-09-01: a seta decorativa entre os campos passou para 28 px;
 o teste de painel protege o tamanho e a exclusão da árvore de acessibilidade.

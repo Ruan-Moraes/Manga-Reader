@@ -1,5 +1,7 @@
 # Drift audit — MOB-FEAT-024
 
+> Registro da primeira integração do leitor. O [adendo da spec](spec.md#integração-com-a-pipeline-volátil--2026-11-21) descreve o toast compartilhado atual. A verificação dessa integração em aparelho segue registrada como pendente.
+
 - Data: 2026-11-20
 - Implementação auditada: commit f981c0c8cdc3851b896568b41f504fe670bfe117
 - Status da feature: `verification-pending`

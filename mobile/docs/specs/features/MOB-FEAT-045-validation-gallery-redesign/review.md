@@ -9,10 +9,10 @@
 
 ## Findings
 
-Nenhum finding funcional aberto no código do escopo. A persistência de falhas
-remotas foi corretamente mantida fora do draft local porque o gateway ainda não
-existe; o modelo de apresentação aceita a origem `processing` sem fabricar
-resultado.
+Na revisão de 2026-08-31, o código do escopo estava sem findings funcionais
+abertos. O draft registra o resultado da validação local. O modelo de
+apresentação aceita uma falha de processamento (`processing`) fornecida pelo
+chamador, preservando sua origem.
 
 ## Critérios e evidências
 
@@ -59,12 +59,4 @@ fechamento com a Ordenação. Testes dirigidos passaram 43/43 e a suíte complet
 a paridade visual. TASK-006 está concluída e TASK-005 mantém o verdict
 `verification-pending`.
 
-Rebase documental de performance (2026-09-05): checksum global atualizado pela inclusão da auditoria e da MOB-DEC-007; runtime preservado por comparação SHA-256. Não representa nova verificação física nem alteração de verdict.
-
-Rebase C01/C03/C04 (2026-09-06): checksum global atualizado após correções de numeração do leitor, persistência da validação e limite de resposta. Escopo e validações em review de performance (arquivo externo: `perfomance_app/mobile/docs/active/performance-evidence/corrections-2026-09-06/review.md`). Não representa nova verificação física das demais features.
-
-Rebase C02/C05 (2026-09-06): checksum global atualizado após virtualização do leitor e download de exportação para arquivo. Escopo e validação (arquivo externo: `perfomance_app/mobile/docs/active/performance-evidence/corrections-c02-c05-2026-09-06/review.md`). Não representa nova verificação física das demais features.
-
-Consolidação documental (2026-09-06): checksum global atualizado após reconciliar o estado de performance; runtime e verdict preservados. Registro (arquivo externo: `perfomance_app/mobile/docs/active/performance-evidence/consolidation-2026-09-06/review.md`). Sem nova validação física.
-
-Preparação de commit (2026-09-06): rebase global após excluir scripts avulsos de ensaio, listagens Git e metadados do sistema dos arquivos versionados, conforme solicitação humana. Resultados históricos preservados; runtime e verdict inalterados.
+Registros históricos de revalidação global aplicáveis a esta revisão: [Auditoria de performance de 2026-09-05](../../../legacy/README.md#auditoria-de-performance-de-2026-09-05), [Correções C01, C03 e C04](../../../legacy/README.md#correções-c01-c03-e-c04), [Correções C02 e C05](../../../legacy/README.md#correções-c02-e-c05), [Consolidação de 2026-09-06](../../../legacy/README.md#consolidação-de-2026-09-06), [Preparação do commit de 2026-09-06](../../../legacy/README.md#preparação-do-commit-de-2026-09-06).

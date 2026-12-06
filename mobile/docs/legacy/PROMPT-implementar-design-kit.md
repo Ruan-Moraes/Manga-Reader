@@ -1,5 +1,7 @@
 # Prompt: implementar no app mobile o design validado no Design System
 
+> Prompt histórico da primeira fase de integração do design kit. Para retomar a área, consulte as Target Specs no [registry SDD](../specs/registry.md).
+
 > Cole este arquivo como primeira mensagem de um chat novo, com o diretório de trabalho na raiz do repositório (`Manga-Reader`).
 
 ---
@@ -14,26 +16,26 @@ Nesta primeira sessão **não escreva código de produção**. Entregue o diagn�
 
 - Artifact (versão publicada, 42 no momento): https://claude.ai/artifact/GQYgxZxu6gTTcgtgugMeQf
 - Cópia local, atualizada junto com o artifact: `~/Toonlira-Design-System/project/`
-  - Para ver o protótipo: dê duplo clique em `~/Toonlira-Design-System/abrir.command` (serve por HTTP em `localhost:8765`).
-  - Kit mobile: `project/ui_kits/mobile/`. Páginas: `App.html` (app clicável), `index.html` (comparação), `states.html` (galeria de estados).
-  - Tokens: `project/tokens/*.css` e `project/tokens.json`. Componentes do DS: `project/components/<Nome>/`.
-  - Leia `project/README.md` e `project/ui_kits/mobile/README.md` (padrões e hierarquia de texto).
+    - Para ver o protótipo: dê duplo clique em `~/Toonlira-Design-System/abrir.command` (serve por HTTP em `localhost:8765`).
+    - Kit mobile: `project/ui_kits/mobile/`. Páginas: `App.html` (app clicável), `index.html` (comparação), `states.html` (galeria de estados).
+    - Tokens: `project/tokens/*.css` e `project/tokens.json`. Componentes do DS: `project/components/<Nome>/`.
+    - Leia `project/README.md` e `project/ui_kits/mobile/README.md` (padrões e hierarquia de texto).
 - Não existe sincronização automática: se precisar de algo mais novo que a cópia local, peça para eu baixar de novo.
 
 Arquivos do kit por tela:
 
-| Tela | Arquivo do kit |
-|---|---|
-| Início (módulos) | `LauncherScreen.jsx` |
-| Biblioteca | `LibraryScreen.jsx` (cabeçalho de seção, "Continuar lendo") |
-| Obra | `WorkScreen.jsx` |
-| Leitor (inclui "Ajustes do leitor") | `ReaderScreen.jsx` |
-| Traduzir capítulo (3 etapas) | `TranslateScreen.jsx` |
-| Conta: Entrar, Criar conta, Esqueci a senha | `AccountScreen.jsx` |
-| Configurações (7 seções) | `SettingsScreen.jsx` |
-| 404 | `NotFoundScreen.jsx` |
-| Estados vazio, erro, sem conexão, carregando | `StateView`, `EmptyBlock`, `LoadingBlock`, `LibrarySkeleton`, `ListSkeleton` em `kit-parts.jsx` |
-| Controles de formulário e folhas | `KitField`, `KitSegmented`, `KitSlider`, `KitSwatches`, `KitChoices`, `SettingsGroup`, `SettingsRow`, `SectionHeader`, `SectionAction` em `kit-parts.jsx` |
+| Tela                                         | Arquivo do kit                                                                                                                                            |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Início (módulos)                             | `LauncherScreen.jsx`                                                                                                                                      |
+| Biblioteca                                   | `LibraryScreen.jsx` (cabeçalho de seção, "Continuar lendo")                                                                                               |
+| Obra                                         | `WorkScreen.jsx`                                                                                                                                          |
+| Leitor (inclui "Ajustes do leitor")          | `ReaderScreen.jsx`                                                                                                                                        |
+| Traduzir capítulo (3 etapas)                 | `TranslateScreen.jsx`                                                                                                                                     |
+| Conta: Entrar, Criar conta, Esqueci a senha  | `AccountScreen.jsx`                                                                                                                                       |
+| Configurações (7 seções)                     | `SettingsScreen.jsx`                                                                                                                                      |
+| 404                                          | `NotFoundScreen.jsx`                                                                                                                                      |
+| Estados vazio, erro, sem conexão, carregando | `StateView`, `EmptyBlock`, `LoadingBlock`, `LibrarySkeleton`, `ListSkeleton` em `kit-parts.jsx`                                                           |
+| Controles de formulário e folhas             | `KitField`, `KitSegmented`, `KitSlider`, `KitSwatches`, `KitChoices`, `SettingsGroup`, `SettingsRow`, `SectionHeader`, `SectionAction` em `kit-parts.jsx` |
 
 ## Regras do projeto (obrigatórias)
 

@@ -1,5 +1,7 @@
 # Segurança de reentrega da tradução — 2026-10-03
 
+> Registro histórico de reentrega, cancelamento e ambiguidade de commit do worker v1. O [contrato volátil vigente](../spec.md) tem evidência própria.
+
 Parcela de correção da `MOB-FEAT-019`, `in-progress/open`. Sem chamadas Google,
 ADC, arquivos privados, deploy, tradução real ou alterações de defaults.
 Provider e conteúdo dos testes são sintéticos; os locks/transações são reais

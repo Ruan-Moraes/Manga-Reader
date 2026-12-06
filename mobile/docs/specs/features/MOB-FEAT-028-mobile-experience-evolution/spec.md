@@ -13,6 +13,8 @@ superseded_by: []
 
 # MOB-FEAT-028 — Evolução visual e migração de experiência mobile
 
+> A jornada de cinco passos aqui descreve as confirmações internas do draft e a apresentação original. A [MOB-FEAT-056](../MOB-FEAT-056-translation-flow-redesign/spec.md) os agrupa em três etapas visíveis. A [revisão tela a tela](../../../plans/2026-11-13-revisao-tela-a-tela.md) registra a remoção da rota Modal legada.
+
 ## Objetivo
 
 Evoluir as superfícies mobile com a identidade editorial consolidada nos tokens

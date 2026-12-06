@@ -190,14 +190,16 @@ Por decisão de Ruan em 2026-11-18, a 020 passa a `verification-pending`. O rend
 pipeline real (então o armazenado, v1) e foi validado em lotes pagos do corpus de 50 páginas: fontes Noto
 empacotadas, WebP, manifesto com `quality`. Em 2026-11-21, na integração com a branch do PR, o mesmo renderer
 (inpainting em duas passadas, dicas de balão e legenda, `kept` e qualidade) passou a rodar na pipeline volátil (v2);
-ver `api/apps/translation-gateway/docs/architecture/volatile-pipeline-port.md`.
+ver o [registro da integração](../../../../../api/apps/translation-gateway/docs/architecture/volatile-pipeline-port.md).
 
-Continuam abertos:
+A numeração de tarefas citada na transição incluía TASK-002, TASK-006,
+TASK-007 e TASK-008. O [checklist volátil](tasks.md) registra TASK-002
+concluída no escopo local e mantém TASK-005, TASK-006 e TASK-007 abertas.
+TASK-008 pertence às [tarefas anteriores à revisão volátil](evidence/pre-volatile-tasks-2026-11-01.md).
 
-- TASK-002, TASK-006, TASK-007 e TASK-008;
-- a segurança residual, o orçamento e a operação cloud;
-- o profiling Android;
-- a revisão visual humana dos sete destinos.
+Seguem em verificação o ciclo físico e o profiling Android, a segurança
+residual, o orçamento e a operação cloud e a revisão visual humana dos
+sete destinos.
 
 Esta transição só satisfaz a dependência técnica da 021. Ela não aprova a qualidade nem libera a operação em
 produção.

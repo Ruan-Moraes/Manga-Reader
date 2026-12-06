@@ -1,7 +1,7 @@
 # Capturas de UI — Toonlira mobile
 
 Capturas do app no **iPhone 18 Pro (simulador iOS 27)**, 1206×2622 px (3×), em pt-BR, geradas em
-2026-11-07 a partir do código atual da branch `feat/auth-refresh-rotation` (com as mudanças da
+2026-11-07 a partir do código daquela rodada na branch `feat/auth-refresh-rotation` (com as mudanças da
 MOB-FEAT-055). Servem de insumo para revisão de UI/UX. Dados de exemplo: uma obra ("Obra Teste")
 com capa padrão, projetos com imagens do mascote e resultado de demonstração.
 
@@ -27,8 +27,9 @@ Pastas: `light/` (modo claro, conjunto completo) e `dark/` (modo escuro, telas p
 
 ## Fora das capturas (e por quê)
 
-- **Abas da plataforma** (`/platform/(tabs)/*`) e leitor de capítulos da plataforma: exigem sessão
-  autenticada; sem login o app redireciona para o login.
+- **Abas da plataforma** (`/platform/(tabs)/*`) e leitor de capítulos da plataforma ficaram fora deste conjunto.
+  As abas estavam fora da navegação pública, e o leitor requer um capítulo publicado como entrada.
+  O progresso sincronizado do leitor depende de autenticação.
 - **Marcador de erro com retry no leitor e zoom ativo**: dependem de página com falha / gesto de
   pinça; estados cobertos pelos testes, não capturados aqui.
 - Estados de erro, vazio e carregamento nem sempre aparecem com os dados de exemplo.

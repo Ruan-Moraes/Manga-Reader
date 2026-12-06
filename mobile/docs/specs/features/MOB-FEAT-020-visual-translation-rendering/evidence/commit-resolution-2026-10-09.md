@@ -72,7 +72,7 @@ A receita técnica é paths relativos ordenados + NUL + bytes + NUL, separada
 do checksum mobile. A matriz anterior da
 [política 1.1](rendering-jpeg-headroom-2026-10-08.md) pertence à fonte anterior,
 não foi reatribuída a este JAR. Provas Linux e gates finais desta parcela ficam
-na [review](../review.md), somente após término dos comandos.
+na [revisão histórica](pre-volatile-review-2026-11-01.md), somente após término dos comandos.
 
 ## Reprodução e limites
 

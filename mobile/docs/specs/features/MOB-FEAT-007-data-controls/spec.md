@@ -19,6 +19,10 @@ Oferecer controles nativos e seguros para cache local, exportação dos dados da
 
 ## Contexto e contratos relacionados
 
+A [MOB-FEAT-062](../MOB-FEAT-062-settings-design-kit/spec.md#dados-e-armazenamento)
+descreve a apresentação atual das confirmações de dados. A TASK-007 conserva
+a verificação nativa de exportação e limpeza.
+
 - Depende da classificação e persistência de dados definida em `MOB-FEAT-001`.
 - Exportação autenticada usa `GET /users/me/data-export`, retorna JSON e inclui conta, privacidade, biblioteca, recomendações, progresso, histórico, capítulos lidos, atividades e eventos comportamentais.
 - Limpeza autenticada usa `DELETE /users/me/tracked-history`. A Core remove histórico, leituras e atividades rastreadas, mas preserva a posição funcional em `reading-progress`.

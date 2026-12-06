@@ -1,5 +1,7 @@
 # Leitura estrita do manifesto de tradução no gateway — 2026-10-03
 
+> Registro histórico de leitura do manifesto intermediário a partir do storage do worker v1. O [contrato volátil vigente](../spec.md) tem evidência própria.
+
 ## Plano anterior ao código
 
 Parcela técnica da TASK-004/007, autorizada pela continuidade da implementação

@@ -7,20 +7,20 @@
 
 ## Rastreabilidade
 
-| Critério | Tasks    | Evidência planejada                                        |
-| -------- | -------- | ---------------------------------------------------------- |
-| AC-001   | TASK-001 | Matriz de readiness e proteção contra draft obsoleto       |
-| AC-002   | TASK-002 | Round-trip de IDs, ordem, idiomas e snapshot validado      |
-| AC-003   | TASK-003 | Cópia para namespace próprio e independência do draft      |
-| AC-004   | TASK-004 | Fault injection, rollback, limpeza e recovery após restart |
-| AC-005   | TASK-005 | SQLite limpo/v4→v5, constraints, FK e versão monotônica    |
-| AC-006   | TASK-006 | Matriz completa de transições e concorrência otimista      |
-| AC-007   | TASK-007 | READY/cancelamento agregado e rollback atômico             |
-| AC-008   | TASK-008 | Duplo toque, idempotência, conflito e stale write          |
-| AC-009   | TASK-009 | Reload e getLatest determinístico local                    |
-| AC-010   | TASK-010 | UI acessível e i18n pt-BR/en-US/es-ES                      |
-| AC-011   | TASK-011 | Ausência de HTTP/Core e mensagens sem dados privados       |
-| AC-012   | TASK-012 | Coverage, review e prova de ausência de pipeline fictício  |
+| Critério | Tasks              | Evidência planejada                                        |
+| -------- | ------------------ | ---------------------------------------------------------- |
+| AC-001   | TASK-001           | Matriz de readiness e proteção contra draft obsoleto       |
+| AC-002   | TASK-002           | Round-trip de IDs, ordem, idiomas e snapshot validado      |
+| AC-003   | TASK-003           | Cópia para namespace próprio e independência do draft      |
+| AC-004   | TASK-004           | Fault injection, rollback, limpeza e recovery após restart |
+| AC-005   | TASK-005           | SQLite limpo/v4→v5, constraints, FK e versão monotônica    |
+| AC-006   | TASK-006           | Matriz completa de transições e concorrência otimista      |
+| AC-007   | TASK-007           | READY/cancelamento agregado e rollback atômico             |
+| AC-008   | TASK-008           | Duplo toque, idempotência, conflito e stale write          |
+| AC-009   | TASK-009, TASK-012 | Reload e getLatest determinístico local                    |
+| AC-010   | TASK-010           | UI acessível e i18n pt-BR/en-US/es-ES                      |
+| AC-011   | TASK-011           | Ausência de HTTP/Core e mensagens sem dados privados       |
+| AC-012   | TASK-012           | Coverage, review e prova de ausência de pipeline fictício  |
 
 ## Checklist
 

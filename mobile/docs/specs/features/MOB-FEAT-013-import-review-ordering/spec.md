@@ -21,6 +21,10 @@ a escolha independente dos idiomas, sem login, rede ou processamento simulado.
 
 ## Contexto e contratos relacionados
 
+A [MOB-FEAT-043](../MOB-FEAT-043-page-organization-redesign/spec.md) documenta
+a interação posterior na etapa Organizar. Esta spec mantém os contratos de
+ordem persistente, prévia privada e alteração coordenada do draft.
+
 - Depende de `MOB-FEAT-012`, que está `implemented` e fornece picker pontual,
   arquivos privados, draft ativo durável e persistência SQLite.
 - Revisa o limite de `MOB-FEAT-012/AC-007`: preview, adição, remoção, reorder e

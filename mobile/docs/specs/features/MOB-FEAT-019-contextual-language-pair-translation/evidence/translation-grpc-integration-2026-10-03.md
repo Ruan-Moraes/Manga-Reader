@@ -1,5 +1,7 @@
 # Transporte e integração offline de tradução — 2026-10-03
 
+> Registro histórico de transporte sintético do worker v1, antes de ACK durável. O [contrato volátil vigente](../spec.md) tem evidência própria.
+
 ## Lacuna e execução autorizada
 
 Na auditoria da TASK-002/003/007, os testes existentes verificavam configuração

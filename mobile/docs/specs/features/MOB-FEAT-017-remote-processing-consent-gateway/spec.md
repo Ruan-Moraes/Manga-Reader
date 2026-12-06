@@ -26,6 +26,8 @@ e [arquitetura do gateway](../../../../../docs/volatile-processing-architecture.
 A [versão anterior](evidence/pre-volatile-spec-2026-11-01.md) e as provas
 anteriores permanecem históricas, sem herdar seus aceites para este transporte.
 
+> Esta spec descreve o slice de uma página. A [MOB-FEAT-022](../MOB-FEAT-022-multipage-remote-queue/spec.md) estende a seleção para as demais páginas, preservando validação e consentimento por operação. As specs 023, 055 e 066 acrescentam glossário, lote e execução Android; consulte o [registry](../../registry.md#processamento-volátil) para o estado atual.
+
 ## Objetivo
 
 Permitir que o usuário envie a primeira página para processamento remoto
@@ -289,7 +291,8 @@ ou recuperação da sessão atual.
 
 - Estado: `open`; a fundação local de `MOB-FEAT-016` está implementada,
   conforme o gate já autorizado. O delta de integração da resposta direta está
-  registrado na 016 e é verificado nesta revisão da 017, ainda `in-progress`.
+  registrado na 016. O [registry](../../registry.md#processamento-volátil)
+  acompanha a verificação da integração e as dependências.
 - Falta de código ou testes desta revisão impede promovê-la a
   `verification-pending`; esse status só cabe após execução técnica concluída,
   quando restarem verificações reais identificadas.

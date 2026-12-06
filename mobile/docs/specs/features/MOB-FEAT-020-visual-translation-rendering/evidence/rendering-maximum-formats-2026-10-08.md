@@ -108,7 +108,7 @@ inalterado: `9d0c63570e85fe6ed55f22bd3f5d81c15d9f3284d4c19a67543687d7b8e99131`.
 Checksum SDD separado, somente nos headers de review/drift excluídos do hash.
 
 Node: 92 pass, um opt-in não selecionado, zero failures. Web `tsc -b`: exit 0.
-Gates padrão e diagnósticos finais serão registrados na [review](../review.md)
+Gates padrão e diagnósticos finais serão registrados na [revisão histórica](pre-volatile-review-2026-11-01.md)
 após execução terminal. Green padrão com opt-ins não selecionados não apaga
 os failures da matriz nativa. Retenção, SDKs/layout, orçamento operacional,
 qualidade/revisão humana e distribuição operacional continuam pendentes.

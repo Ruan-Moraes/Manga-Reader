@@ -1,5 +1,10 @@
 # MOB-FEAT-055 — roteiro de teste no aparelho
 
+Este roteiro registra a interface de 2026-11-07. Para repetir os cenários,
+consulte a [biblioteca atual](../../MOB-FEAT-060-library-and-work-screens/spec.md)
+e o [contrato Android em segundo plano](../../MOB-FEAT-066-android-background-translation/spec.md)
+ao escolher os controles e os estados esperados.
+
 Data: 2026-11-07. Build: APK `release` gerado localmente a partir do workspace
 (`mobile/android`, `NODE_PATH=<mobile>/node_modules/.pnpm/node_modules ./gradlew assembleRelease --no-daemon`, JDK 21; sem `NODE_PATH` o bundling do Gradle falha com `Cannot find module '@babel/plugin-transform-react-jsx'`). Sem gateway configurado
 (`EXPO_PUBLIC_TRANSLATION_GATEWAY_URL` vazio), nenhuma chamada paga é possível: os

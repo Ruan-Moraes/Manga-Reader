@@ -1,5 +1,8 @@
 # Drift audit — MOB-FEAT-020, candidata6
 
+> Registro da auditoria de 2026-11-03. O [registry SDD](../../registry.md#processamento-volátil)
+> acompanha o estado vigente. As provas posteriores têm o escopo descrito abaixo.
+
 - Data: 2026-11-03.
 - Implementação auditada: working-tree sha256:751f485409b07f18d689b9d6ab37b2b133be8503c09c2e2ca570a8c5ac7bf1d3
 - Referência final consolidada; rebase restrito aos headers de checksum, preservando corpos e verdicts históricos.
@@ -52,5 +55,5 @@ e o status permanecem abertos.
 A pilha `feat/glossary-names-and-reader-fade` (commit `f0a6eb01`) registrou nestes arquivos a validação do renderer
 no pipeline armazenado (v1): lotes pagos do corpus de 50 páginas, fontes Noto, WebP, manifesto com `quality`. Esse
 registro continua no histórico do git (`git show f0a6eb01:mobile/docs/specs/features/MOB-FEAT-020-visual-translation-rendering/<arquivo>`).
-Na integração com a branch do PR, o renderer passou a rodar na pipeline volátil (v2); ver
-`api/apps/translation-gateway/docs/architecture/volatile-pipeline-port.md`.
+Na integração com a branch do PR, o renderer passou a rodar na pipeline volátil (v2).
+Consulte o [registro da integração](../../../../../api/apps/translation-gateway/docs/architecture/volatile-pipeline-port.md).

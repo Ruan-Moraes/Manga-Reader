@@ -89,27 +89,22 @@ viram resultado pronto. Preservar original, drafts e resultados anteriores.
 Alteração de schema exige plano e migration próprios antes do código; não
 inventar um novo banco ou documento paralelo para armazenar o manifesto.
 
-## Reconciliação com o código atual — 2026-11-18
+## Onde o contrato está implementado
 
-Esta seção não muda requisitos nem critérios. Ela só ajusta onde cada um é atendido, porque outras specs
-entregaram partes da 021 antes dela.
+- O resultado `REMOTE`, as regiões, os vértices e `auto_opened_at` usam as
+  tabelas locais existentes. A publicação em SQLite acontece depois da
+  validação e promoção dos arquivos privados.
+- O consumidor valida o manifesto renderizado em
+  `entities/local-translation-result/model/renderedTranslationManifest.ts`.
+  A pilha integrada em 2026-11-21 usa o manifesto 1.2.
+- A feature `acquire-remote-translation-result` consome a entrega volátil
+  uma vez. O widget `remote-processing` mostra recebimento e salvamento.
+- A rota `translation-reader` usa o leitor local da
+  [MOB-FEAT-051](../MOB-FEAT-051-unified-continuous-reader/spec.md). Páginas ainda
+  sem resultado mostram o original e recebem atualização periódica.
 
-- **Persistência:**
-    - `translation_page_results`, `text_regions` e `text_region_vertices` (com `auto_opened_at`) já existem no
-      SQLite v9 da `MOB-FEAT-025`;
-    - a 021 só acrescenta `result_acknowledged_at` em `remote_processing_attempts` (SQLite v10), para retomar o ACK.
-- **Manifesto:**
-    - o resultado `READY` entrega o manifesto do render (`version` `1.1`): regiões com texto, polígono, `overflow`,
-      `kept` e `quality`;
-    - não entrega o manifesto de tradução 1.0 que `parseLocalTranslationManifest` lê;
-    - a 021 valida esse documento com um parser próprio em `entities/local-translation-result`.
-- **Leitor:**
-    - o leitor local unificado da `MOB-FEAT-051` (`pages/offline-translation/ui/LocalTranslationReaderPage.tsx`,
-      rota `translation-reader`) já mostra resultado, original e fallback;
-    - a 021 grava o resultado `REMOTE` e navega para esse leitor, em vez de criar um leitor novo.
-- **Acompanhamento:**
-    - fica em `features/acquire-remote-result`, compondo com start e cancel no widget `remote-processing`;
-    - a barra de cinco etapas usa `ProgressSteps` de `shared/ui`.
+O fluxo armazenado com URL assinada e ACK está registrado no histórico de
+integração abaixo.
 
 ## Arquitetura FSD planejada
 

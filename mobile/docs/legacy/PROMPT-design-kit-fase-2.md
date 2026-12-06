@@ -1,7 +1,7 @@
 # Prompt: design kit mobile — fase 2 (Biblioteca e Obra, Leitor, adendo do fluxo de tradução)
 
-> Cole este arquivo como primeira mensagem de um chat novo, com o diretório de trabalho na raiz do repositório
-> (`Manga-Reader`). Ele continua o trabalho de `PROMPT-implementar-design-kit.md` (fase 1).
+> Handoff de 2026-11-08, preservado como histórico. Consulte o [registry SDD](../specs/registry.md) antes de
+> retomar a área. O roteiro abaixo complementava o [prompt da fase 1](PROMPT-implementar-design-kit.md).
 
 ---
 
@@ -19,17 +19,17 @@ O kit é referência visual e de comportamento, não código para copiar. Nada a
 
 ## Estado na transferência (2026-11-08)
 
-| Spec | Status | Gate | Observação |
-| ---- | ------ | ---- | ---------- |
-| 057 Fundação visual (tokens e primitivas de `shared/ui`) | `verification-pending` | open | Falta só captura no Simulator e Android físico |
-| 058 Estados padrão e 404 | `verification-pending` | open | Falta captura no Simulator |
-| 059 Início | `verification-pending` | open | Falta captura no Simulator |
-| 061 Conta | `verification-pending` | open | Falta captura no Simulator |
-| 062 Configurações | `verification-pending` | open | Falta captura no Simulator; decisão D17 removeu o tamanho do cache |
-| **060 Biblioteca e Obra** | `approved` | **blocked** | `blocked_by: [055, 057]`; sem `tasks.md` |
-| **055 Obras, capítulos e lote** | `in-progress` | open | TASK-001..010 abertas; ver `MOB-FEAT-055-META.md` |
-| **056 Fluxo de tradução** | `approved` | **blocked** | `blocked_by: [055]`; sem `tasks.md` |
-| **063 Leitor** | não existe | — | Próximo ID livre: `MOB-FEAT-063` |
+| Spec                                                     | Status                 | Gate        | Observação                                                                                                                           |
+| -------------------------------------------------------- | ---------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 057 Fundação visual (tokens e primitivas de `shared/ui`) | `verification-pending` | open        | Falta só captura no Simulator e Android físico                                                                                       |
+| 058 Estados padrão e 404                                 | `verification-pending` | open        | Falta captura no Simulator                                                                                                           |
+| 059 Início                                               | `verification-pending` | open        | Falta captura no Simulator                                                                                                           |
+| 061 Conta                                                | `verification-pending` | open        | Falta captura no Simulator                                                                                                           |
+| 062 Configurações                                        | `verification-pending` | open        | Falta captura no Simulator; decisão D17 removeu o tamanho do cache                                                                   |
+| **060 Biblioteca e Obra**                                | `approved`             | **blocked** | `blocked_by: [055, 057]`; sem `tasks.md`                                                                                             |
+| **055 Obras, capítulos e lote**                          | `in-progress`          | open        | TASK-001..010 abertas; ver [registro da 055 no índice histórico](../../../docs/history/README.md#validações-e-registros-de-trabalho) |
+| **056 Fluxo de tradução**                                | `approved`             | **blocked** | `blocked_by: [055]`; sem `tasks.md`                                                                                                  |
+| **063 Leitor**                                           | não existe             | —           | Próximo ID livre: `MOB-FEAT-063`                                                                                                     |
 
 Primitivas já disponíveis em `mobile/src/shared/ui` (057/062): `BottomSheet`, `ActionSheet`, `ConfirmSheet`,
 `StateView`, `LoadingBlock`, `ListSkeleton`, `SectionHeader`, `SectionAction`, `TextAction`, `ChoiceRow`, e
@@ -41,11 +41,11 @@ Primitivas já disponíveis em `mobile/src/shared/ui` (057/062): `BottomSheet`, 
 - Artifact (versão 42): https://claude.ai/artifact/GQYgxZxu6gTTcgtgugMeQf
 - Cópia local: `~/Toonlira-Design-System/project/` (abrir com `~/Toonlira-Design-System/abrir.command`, porta 8765).
 - Kit mobile: `project/ui_kits/mobile/`:
-  - Biblioteca: `LibraryScreen.jsx`, `WorkCard`/`NewWorkTile`/`LibrarySkeleton`/`CoverArt` em `kit-parts.jsx`.
-  - Obra: `WorkScreen.jsx` e `ManageScreen.jsx`; folhas globais em `MobileApp.jsx` (`workMenu`, `chapterMenu`,
-    `orphanMenu`, `link`, `move`, `cover`, `confirm`).
-  - Leitor: `ReaderScreen.jsx` (barras, folha "Ajustes do leitor", lista de capítulos, fim de capítulo, estados).
-  - Tradução: `TranslateScreen.jsx` (3 etapas, seletores De/Para, cartão "Salvar em", consentimento em camadas).
+    - Biblioteca: `LibraryScreen.jsx`, `WorkCard`/`NewWorkTile`/`LibrarySkeleton`/`CoverArt` em `kit-parts.jsx`.
+    - Obra: `WorkScreen.jsx` e `ManageScreen.jsx`; folhas globais em `MobileApp.jsx` (`workMenu`, `chapterMenu`,
+      `orphanMenu`, `link`, `move`, `cover`, `confirm`).
+    - Leitor: `ReaderScreen.jsx` (barras, folha "Ajustes do leitor", lista de capítulos, fim de capítulo, estados).
+    - Tradução: `TranslateScreen.jsx` (3 etapas, seletores De/Para, cartão "Salvar em", consentimento em camadas).
 - Brief que originou o kit: `mobile/docs/ui-captures/DESIGN-BRIEF.md`.
 
 ## Regras do projeto (obrigatórias)
@@ -112,14 +112,14 @@ Spec: `mobile/docs/specs/features/MOB-FEAT-060-library-and-work-screens/spec.md`
 
 1. `sdd-task-planner`: derive `tasks.md` com uma linha por AC (AC-001..AC-013).
 2. Ordem sugerida de implementação, em commits pequenos:
-   - `StatusChip` em `shared/ui` (aguardando, processando, salva, falhou, incerta; ícone, rótulo e cor suave) — AC-011.
-   - Biblioteca: esqueleto, "Continuar lendo", `SectionHeader` "Obras" com ordenação e seleção, grade 2:3, "Nova obra"
-     em folha, "Sem obra" com `ListRow`, rodapé fixo "Traduzir capítulo" — AC-001..AC-005.
-   - Rotas novas `/work/[workId]` e `/work/[workId]/manage` (`ROUTES`, cascas em `src/app`, páginas em `src/pages`) —
-     AC-006, AC-008, AC-012.
-   - Menus em `ActionSheet`, exclusões em `ConfirmSheet` (troca dos `Alert` de `LocalWorksPanel` e
-     `LocalTranslationLibrary`), folhas de capa, renomear, vínculo e mover — AC-004, AC-005, AC-007, AC-008.
-   - Estados vazio e de erro com `StateView` — AC-010.
+    - `StatusChip` em `shared/ui` (aguardando, processando, salva, falhou, incerta; ícone, rótulo e cor suave) — AC-011.
+    - Biblioteca: esqueleto, "Continuar lendo", `SectionHeader` "Obras" com ordenação e seleção, grade 2:3, "Nova obra"
+      em folha, "Sem obra" com `ListRow`, rodapé fixo "Traduzir capítulo" — AC-001..AC-005.
+    - Rotas novas `/work/[workId]` e `/work/[workId]/manage` (`ROUTES`, cascas em `src/app`, páginas em `src/pages`) —
+      AC-006, AC-008, AC-012.
+    - Menus em `ActionSheet`, exclusões em `ConfirmSheet` (troca dos `Alert` de `LocalWorksPanel` e
+      `LocalTranslationLibrary`), folhas de capa, renomear, vínculo e mover — AC-004, AC-005, AC-007, AC-008.
+    - Estados vazio e de erro com `StateView` — AC-010.
 3. Reaproveite testes da 025 e da 055; eles precisam continuar verdes (AC-013).
 4. Review e drift como nas features 057–062; captura no iOS Simulator e Android físico ficam como task aberta se não
    forem executadas (`verification-pending`).
@@ -182,12 +182,12 @@ intenção de uma spec aprovada é revisão: ela volta para aprovação humana e
 
 ### Divergências entre o kit e a 056 (decisão D3, ainda em aberto)
 
-| Item | 056 hoje | Kit (`TranslateScreen.jsx`) |
-| ---- | -------- | --------------------------- |
-| Idiomas | linha única "origem → destino" | dois seletores "De" e "Para" com botão de trocar; o idioma usado no outro lado fica desabilitado |
-| Consentimento | fora do escopo | folha "Antes de enviar" com 3 itens (o que sai do aparelho, retenção, respostas incertas) e "Ver detalhes" |
-| Destino do capítulo | **não previsto** (conferido em 2026-11-08) | cartão "Salvar em: obra / Sem obra" com folha de escolha, antes de traduzir |
-| Progresso | 3 passos com o atual rotulado | barra de 3 segmentos e "Etapa N de 3" |
+| Item                | 056 hoje                                   | Kit (`TranslateScreen.jsx`)                                                                                |
+| ------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| Idiomas             | linha única "origem → destino"             | dois seletores "De" e "Para" com botão de trocar; o idioma usado no outro lado fica desabilitado           |
+| Consentimento       | fora do escopo                             | folha "Antes de enviar" com 3 itens (o que sai do aparelho, retenção, respostas incertas) e "Ver detalhes" |
+| Destino do capítulo | **não previsto** (conferido em 2026-11-08) | cartão "Salvar em: obra / Sem obra" com folha de escolha, antes de traduzir                                |
+| Progresso           | 3 passos com o atual rotulado              | barra de 3 segmentos e "Etapa N de 3"                                                                      |
 
 ### O que o adendo deve conter
 

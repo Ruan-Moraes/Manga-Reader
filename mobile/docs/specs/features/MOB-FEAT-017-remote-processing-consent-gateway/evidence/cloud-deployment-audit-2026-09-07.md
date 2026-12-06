@@ -1,5 +1,7 @@
 # Auditoria de implantação cloud — 2026-09-07
 
+> Esta auditoria registra o planejamento cloud do desenho anterior, inclusive o estado de billing naquele dia. O [contrato vigente](../spec.md) e a [verificação do gateway](../../../../../../api/apps/translation-gateway/docs/verification/README.md) descrevem a arquitetura volátil.
+
 ## Escopo
 
 Verificar a prontidão do projeto Google Cloud associado ao Firebase para a

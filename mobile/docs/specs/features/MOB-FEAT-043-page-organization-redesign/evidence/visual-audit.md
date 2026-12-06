@@ -3,7 +3,7 @@
 Data: 2026-08-30
 Status: `verification-pending`
 
-## Implementação atual
+## Implementação inspecionada em 2026-08-30
 
 O Simulator iPhone 17 / iOS 26.5 estava aberto na organização em Lista, com um
 item persistido. A leitura da árvore acessível funcionou e o seletor de fotos

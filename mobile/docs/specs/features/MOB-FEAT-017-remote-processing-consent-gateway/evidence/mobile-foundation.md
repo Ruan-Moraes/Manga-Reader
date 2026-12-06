@@ -1,5 +1,7 @@
 # Evidência — fundação mobile do processamento remoto
 
+> Esta etapa descreve o transporte v1 com multipart e fila. A [spec volátil](../spec.md) substitui essas regras mantendo consentimento, segurança e dados locais.
+
 Data: 2026-09-03
 
 ## Escopo implementado

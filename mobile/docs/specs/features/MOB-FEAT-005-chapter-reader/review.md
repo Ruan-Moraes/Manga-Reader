@@ -83,6 +83,4 @@ nos testes atuais. Campos de erro/retry ficam fora das células recicladas. C01 
 preservada. `pnpm check`: 95 suítes / 588 testes passaram. TASK-010 ainda aberta para
 rotação, acessibilidade e performance físicas; verdict permanece verification-pending.
 
-Consolidação documental (2026-09-06): checksum global atualizado após reconciliar o estado de performance; runtime e verdict preservados. Registro (arquivo externo: `perfomance_app/mobile/docs/active/performance-evidence/consolidation-2026-09-06/review.md`). Sem nova validação física.
-
-Preparação de commit (2026-09-06): rebase global após excluir scripts avulsos de ensaio, listagens Git e metadados do sistema dos arquivos versionados, conforme solicitação humana. Resultados históricos preservados; runtime e verdict inalterados.
+Registros históricos de revalidação global aplicáveis a esta revisão: [Consolidação de 2026-09-06](../../../legacy/README.md#consolidação-de-2026-09-06), [Preparação do commit de 2026-09-06](../../../legacy/README.md#preparação-do-commit-de-2026-09-06).

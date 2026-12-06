@@ -34,6 +34,7 @@
       Execução: `LocalTranslationReaderPage.test.tsx` (aba Aparência e botão "Ver original" → folha única e alternador) e `ReaderPage.test.tsx` (texto "Página p de T" → rótulo acessível, já que o texto visível virou "p / T").
 - [ ] TASK-010 — Verificar fonte ampliada, RTL, redução de movimento, claro/escuro com capturas no iOS Simulator e Android físico (fica aberta se não for executada).
 - [x] TASK-011 — Mapear arquivos no `coverage.json`, rodar gates e registrar review e drift.
+- [ ] TASK-012 — Primeira tradução e retry no leitor. Código e regressões preparados. Validar em Android físico.
 
 `implemented` exige todos os checkboxes concluídos. Quando o código estiver pronto, mas uma verificação real ainda estiver aberta, usar `verification-pending` e manter a task correspondente desmarcada.
 
@@ -41,5 +42,3 @@
 
 - `ContentReader` é compartilhado por três leitores; os controles de obra só aparecem quando a página informa os capítulos.
 - A troca das abas pela folha única muda testes da 054; a review registra cada um.
-
-- [ ] TASK-012 — Primeira tradução e retry no leitor. Código e regressões preparados. Validar em Android físico.

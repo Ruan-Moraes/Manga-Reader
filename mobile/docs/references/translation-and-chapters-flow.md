@@ -1,7 +1,7 @@
 # Fluxo de tradução e de capítulos (mapa de 2026-11-10)
 
 Documento informativo. Descreve como o fluxo funciona no código depois dos ajustes de 2026-11-10 e lista os defeitos
-que motivaram cada ajuste. As regras normativas continuam nas specs 012–021, 045, 055, 056, 060 e 063.
+que motivaram cada ajuste. Consulte o [registry SDD](../specs/registry.md) para navegar pelas specs 012–024, 045, 055, 056, 060 e 063. A execução em segundo plano e a reconsulta de capabilities tiveram contratos próprios depois deste mapa, em MOB-FEAT-066 e MOB-FEAT-067.
 
 ## Mapa
 

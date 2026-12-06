@@ -1,5 +1,7 @@
 # Evidência — fundação server-side do gateway
 
+> A fundação abaixo é do transporte v1. Consulte a [spec do fluxo volátil](../spec.md) para as regras atuais de processamento e entrega.
+
 Data: 2026-09-02
 
 ## Escopo implementado

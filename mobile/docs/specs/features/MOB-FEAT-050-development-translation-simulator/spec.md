@@ -21,8 +21,9 @@ gerando resultados explicitamente simulados a partir das páginas importadas.
 ## Contexto e contratos relacionados
 
 - Depende do projeto privado de `MOB-FEAT-016`.
-- Não implementa nem desbloqueia `MOB-FEAT-018..021`.
-- Usa os mesmos contratos locais que poderão receber resultados remotos futuros.
+- A prova do simulador não libera os gates de `MOB-FEAT-018..021`.
+- Usa os contratos de persistência local também exercitados pelo resultado remoto.
+- A MOB-FEAT-065 condiciona a ação na interface ao modo desenvolvedor, além da restrição à build de desenvolvimento.
 
 ## Requisitos e regras
 
