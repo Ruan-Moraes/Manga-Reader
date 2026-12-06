@@ -31,24 +31,19 @@ const CommentInput = ({ placeholder, targetId, targetType, onCommentCreated }: C
             throw new Error('empty');
         }
 
-        try {
-            await createComment({
-                targetType,
-                targetId,
-                textContent: textContent ?? '',
-                imageContent,
-                parentCommentId: null,
-            });
+        await createComment({
+            targetType,
+            targetId,
+            textContent: textContent ?? '',
+            imageContent,
+            parentCommentId: null,
+        });
 
-            clearImages();
+        clearImages();
 
-            showSuccessToast(t('toast.created'), { toastId: 'create-comment-success' });
+        showSuccessToast(t('toast.created'), { toastId: 'create-comment-success' });
 
-            onCommentCreated?.();
-        } catch (error) {
-            // Toast de erro já disparado pelo interceptor Axios (httpInterceptors.ts).
-            throw error;
-        }
+        onCommentCreated?.();
     };
 
     return <Composer placeholder={placeholder} onSubmit={handleSubmit} images={images} onAddImage={addImage} onRemoveImage={removeImage} />;

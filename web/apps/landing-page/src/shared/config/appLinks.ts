@@ -47,3 +47,21 @@ export const APP_LINKS = {
     privacy: `${LEGAL_BASE_URL}/privacy`,
     cookies: `${LEGAL_BASE_URL}/privacy#cookies`,
 } as const;
+
+function storeHref(value: string | undefined, hostname: string): string | undefined {
+    if (!value) return undefined;
+
+    try {
+        const url = new URL(value.trim());
+        return url.protocol === 'https:' && url.hostname === hostname && !url.username && !url.password
+            ? url.href
+            : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+export const APP_STORE_LINKS = {
+    apple: storeHref(import.meta.env.VITE_APP_STORE_URL, 'apps.apple.com'),
+    play: storeHref(import.meta.env.VITE_GOOGLE_PLAY_URL, 'play.google.com'),
+} as const;

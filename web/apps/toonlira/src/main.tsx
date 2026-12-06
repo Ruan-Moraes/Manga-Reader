@@ -6,11 +6,10 @@ import '@fontsource-variable/nunito-sans/wght.css';
 import '@fontsource-variable/nunito-sans/wght-italic.css';
 import './styles/index.css';
 
-import i18n from './i18n/config';
+import i18n, { i18nReady } from './i18n/config';
 
 import { QueryClientProvider } from '@tanstack/react-query';
 
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 
 import { UserModalProvider, ProfileSettingsModalProvider, initAccessibilityFromStorage } from '@entities/user';
 import { CommentSortProvider } from '@entities/comment';
@@ -85,24 +84,25 @@ const routes = createBrowserRouter([
     },
 ]);
 
-createRoot(document.getElementById('root')!).render(
-    <StrictMode>
-        <ErrorBoundary>
-            <QueryClientProvider client={queryClient}>
-                <DSToastProvider>
-                    <AuthProvider>
-                        <UserSettingsHydrator />
-                        <UserModalProvider>
-                            <ProfileSettingsModalProvider>
-                                <CommentSortProvider>
-                                    <RouterProvider router={routes} />
-                                    {false && <ReactQueryDevtools initialIsOpen={false} />}
-                                </CommentSortProvider>
-                            </ProfileSettingsModalProvider>
-                        </UserModalProvider>
-                    </AuthProvider>
-                </DSToastProvider>
-            </QueryClientProvider>
-        </ErrorBoundary>
-    </StrictMode>,
-);
+void i18nReady.then(() => {
+    createRoot(document.getElementById('root')!).render(
+        <StrictMode>
+            <ErrorBoundary>
+                <QueryClientProvider client={queryClient}>
+                    <DSToastProvider>
+                        <AuthProvider>
+                            <UserSettingsHydrator />
+                            <UserModalProvider>
+                                <ProfileSettingsModalProvider>
+                                    <CommentSortProvider>
+                                        <RouterProvider router={routes} />
+                                    </CommentSortProvider>
+                                </ProfileSettingsModalProvider>
+                            </UserModalProvider>
+                        </AuthProvider>
+                    </DSToastProvider>
+                </QueryClientProvider>
+            </ErrorBoundary>
+        </StrictMode>,
+    );
+});

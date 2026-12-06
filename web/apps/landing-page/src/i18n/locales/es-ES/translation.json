@@ -252,6 +252,7 @@
             "Interfaz optimizada para el móvil"
         ],
         "appStore": "Descárgalo en",
+        "storeComingSoon": "Próximamente",
         "appStoreName": "App Store",
         "googlePlay": "Disponible en",
         "googlePlayName": "Google Play"
@@ -379,7 +380,7 @@
             },
             {
                 "q": "¿Funciona en iOS y Android?",
-                "a": "Sí. Tenemos app nativa en la App Store y Google Play, además de la versión web completa. Todo se sincroniza por tu cuenta."
+                "a": "Puedes usar la versión web en tu navegador. Consulta la disponibilidad para iPhone y Android en la sección de la aplicación."
             },
             {
                 "q": "¿Puedo leer sin conexión?",

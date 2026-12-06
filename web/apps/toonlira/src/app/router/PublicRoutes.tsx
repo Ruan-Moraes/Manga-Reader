@@ -1,7 +1,7 @@
 import { lazy } from 'react';
 import { Navigate } from 'react-router-dom';
 
-import NotFound from '@pages/error/ui/NotFound';
+import { NotFound } from '@pages/error';
 
 const Home = lazy(() => import('@pages/home/ui/Home'));
 const TitleDetailsPage = lazy(() => import('@pages/title/ui/TitleDetails'));

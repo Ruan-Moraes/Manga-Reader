@@ -252,6 +252,7 @@
             "Phone-optimized interface"
         ],
         "appStore": "Download on the",
+        "storeComingSoon": "Coming soon",
         "appStoreName": "App Store",
         "googlePlay": "Get it on",
         "googlePlayName": "Google Play"
@@ -372,7 +373,7 @@
             },
             {
                 "q": "Does it work on iOS and Android?",
-                "a": "Yes. We have native apps on the App Store and Google Play, plus the full web version. Everything syncs through your account."
+                "a": "You can use the web version in your browser. See the app section for iPhone and Android availability."
             },
             {
                 "q": "Can I read offline?",

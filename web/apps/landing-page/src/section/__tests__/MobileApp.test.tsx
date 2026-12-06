@@ -20,7 +20,7 @@ describe('MobileApp', () => {
         expect(screen.getByText('Leitura offline')).toBeInTheDocument();
     });
 
-    it('renders the store buttons', () => {
+    it('shows store availability when download URLs are unconfigured', () => {
         const { container } = render(
             <TestProviders>
                 <MobileApp />
@@ -29,6 +29,8 @@ describe('MobileApp', () => {
 
         expect(screen.getByText('App Store')).toBeInTheDocument();
         expect(screen.getByText('Google Play')).toBeInTheDocument();
+        expect(screen.getAllByText('Em breve')).toHaveLength(2);
+        expect(screen.queryByRole('link', { name: /App Store|Google Play/ })).not.toBeInTheDocument();
         expect(container.querySelector('#app')).toBeInTheDocument();
     });
 });

@@ -8,7 +8,10 @@
 import type { TestingLibraryMatchers } from '@testing-library/jest-dom/matchers';
 
 declare module 'vitest' {
+    // Module augmentation needs interfaces to merge with Vitest declarations.
+    /* eslint-disable @typescript-eslint/no-empty-object-type */
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     interface Assertion<T = any> extends TestingLibraryMatchers<typeof expect.stringContaining, T> {}
     interface AsymmetricMatchersContaining extends TestingLibraryMatchers<typeof expect.stringContaining, unknown> {}
+    /* eslint-enable @typescript-eslint/no-empty-object-type */
 }

@@ -8,6 +8,7 @@ import MarketingSection, {
 import { LibraryScreen, ReaderScreen } from '@/shared/component/mock-screen';
 import Reveal from '@/shared/component/Reveal';
 import StoreBadge from '@/shared/component/StoreBadge';
+import { APP_STORE_LINKS } from '@/shared/config/appLinks';
 
 export default function MobileApp() {
     const { t } = useTranslation();
@@ -74,12 +75,14 @@ export default function MobileApp() {
                     >
                         <StoreBadge
                             kind="apple"
-                            line1={t('mobile.appStore')}
+                            href={APP_STORE_LINKS.apple}
+                            line1={t(APP_STORE_LINKS.apple ? 'mobile.appStore' : 'mobile.storeComingSoon')}
                             line2={t('mobile.appStoreName')}
                         />
                         <StoreBadge
                             kind="play"
-                            line1={t('mobile.googlePlay')}
+                            href={APP_STORE_LINKS.play}
+                            line1={t(APP_STORE_LINKS.play ? 'mobile.googlePlay' : 'mobile.storeComingSoon')}
                             line2={t('mobile.googlePlayName')}
                         />
                     </Reveal>
