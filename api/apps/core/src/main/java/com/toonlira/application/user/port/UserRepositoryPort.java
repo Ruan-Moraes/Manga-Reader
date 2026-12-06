@@ -29,6 +29,10 @@ public interface UserRepositoryPort {
 
     User save(User user);
 
+    boolean acceptsAccessToken(UUID userId, UUID generation);
+
+    void revokeAccessTokens(UUID userId);
+
     void deleteById(UUID id);
 
     Page<User> findAll(Pageable pageable);

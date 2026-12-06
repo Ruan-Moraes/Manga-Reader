@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Base64;
 import java.util.Date;
+import java.util.Optional;
 import java.util.UUID;
 
 import javax.crypto.Mac;
@@ -65,13 +66,14 @@ public class JwtTokenProvider implements TokenPort {
     }
 
     @Override
-    public String generateAccessToken(UUID userId, String email, String role) {
+    public String generateAccessToken(UUID userId, String email, String role, UUID generation) {
         Instant now = clock.instant();
         return Jwts.builder()
                 .subject(userId.toString())
                 .claim("type", "access")
                 .claim("email", email)
                 .claim("role", role)
+                .claim("generation", generation.toString())
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plusMillis(accessTokenExpiration)))
                 .signWith(secretKey)
@@ -150,6 +152,21 @@ public class JwtTokenProvider implements TokenPort {
     @Override
     public String extractType(String token) {
         return extractClaims(token).get("type", String.class);
+    }
+
+    @Override
+    public Optional<AccessIdentity> readAccessToken(String token) {
+        try {
+            Claims claims = extractClaims(token);
+            String generation = claims.get("generation", String.class);
+            if (!"access".equals(claims.get("type", String.class)) || generation == null || claims.getSubject() == null) {
+                return Optional.empty();
+            }
+            return Optional.of(new AccessIdentity(UUID.fromString(claims.getSubject()), claims.get("email", String.class),
+                    claims.get("role", String.class), UUID.fromString(generation)));
+        } catch (JwtException | IllegalArgumentException exception) {
+            return Optional.empty();
+        }
     }
 
     @Override

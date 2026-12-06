@@ -1,9 +1,12 @@
 package com.toonlira.infrastructure.config;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.mongo.MongoConnectionDetails;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.event.ContextRefreshedEvent;
@@ -23,21 +26,23 @@ import com.mongodb.client.MongoClients;
 @Configuration
 @EnableMongoAuditing
 public class MongoConfiguration extends AbstractMongoClientConfiguration {
-    @Value("${spring.data.mongodb.uri}")
-    private String mongoUri;
+    private final ConnectionString connectionString;
+
+    public MongoConfiguration(@Value("${spring.data.mongodb.uri}") String mongoUri,
+                              ObjectProvider<MongoConnectionDetails> connectionDetails) {
+        this.connectionString = Optional.ofNullable(connectionDetails.getIfAvailable())
+                .map(MongoConnectionDetails::getConnectionString)
+                .orElseGet(() -> new ConnectionString(mongoUri));
+    }
 
     @Override
     protected String getDatabaseName() {
-        ConnectionString connectionString = new ConnectionString(mongoUri);
-
         return connectionString.getDatabase();
     }
 
     @Override
     @Bean
     public MongoClient mongoClient() {
-        ConnectionString connectionString = new ConnectionString(mongoUri);
-
         MongoClientSettings mongoClientSettings = MongoClientSettings.builder()
                 .applyConnectionString(connectionString)
                 .applyToSocketSettings(builder -> builder

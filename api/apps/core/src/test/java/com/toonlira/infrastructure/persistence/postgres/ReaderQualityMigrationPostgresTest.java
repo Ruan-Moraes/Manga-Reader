@@ -39,6 +39,8 @@ class ReaderQualityMigrationPostgresTest {
             flyway.target("latest").load().migrate();
 
             assertThat(jdbc.queryForMap("SELECT * FROM user_system_settings")).isEqualTo(previous);
+            assertThat(jdbc.queryForObject("SELECT access_token_generation::text FROM users", String.class))
+                    .isEqualTo("00000000-0000-0000-0000-000000000000");
         }
     }
 }

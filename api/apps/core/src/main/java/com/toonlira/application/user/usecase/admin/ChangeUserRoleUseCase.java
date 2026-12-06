@@ -29,8 +29,12 @@ public class ChangeUserRoleUseCase {
         User user = userRepository.findById(targetUserId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", targetUserId));
 
+        boolean roleChanged = user.getRole() != newRole;
         user.setRole(newRole);
+        User saved = userRepository.save(user);
 
-        return userRepository.save(user);
+        if (roleChanged) userRepository.revokeAccessTokens(targetUserId);
+
+        return saved;
     }
 }

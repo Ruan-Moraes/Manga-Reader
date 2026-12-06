@@ -79,7 +79,7 @@ public class RefreshTokenUseCase {
         }
 
         String newAccessToken = tokenPort.generateAccessToken(
-                user.getId(), user.getEmail(), user.getRole().name()
+                user.getId(), user.getEmail(), user.getRole().name(), user.getAccessTokenGeneration()
         );
 
         String newRefreshToken = tokenPort.generateRefreshToken(user.getId());

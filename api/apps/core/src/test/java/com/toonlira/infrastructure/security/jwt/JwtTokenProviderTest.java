@@ -17,6 +17,7 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
+import com.toonlira.domain.user.entity.User;
 import org.junit.jupiter.api.Test;
 
 @DisplayName("JwtTokenProvider")
@@ -42,7 +43,7 @@ class JwtTokenProviderTest {
         @Test
         @DisplayName("Deve gerar token não nulo e não vazio")
         void deveGerarTokenValido() {
-            String token = provider.generateAccessToken(USER_ID, "ruan@email.com", "MEMBER");
+            String token = provider.generateAccessToken(USER_ID, "ruan@email.com", "MEMBER", User.INITIAL_ACCESS_TOKEN_GENERATION);
 
             assertThat(token).isNotNull().isNotBlank();
         }
@@ -50,7 +51,7 @@ class JwtTokenProviderTest {
         @Test
         @DisplayName("Token gerado deve conter 3 partes separadas por ponto (formato JWT)")
         void deveGerarTokenNoFormatoJwt() {
-            String token = provider.generateAccessToken(USER_ID, "ruan@email.com", "MEMBER");
+            String token = provider.generateAccessToken(USER_ID, "ruan@email.com", "MEMBER", User.INITIAL_ACCESS_TOKEN_GENERATION);
 
             assertThat(token.split("\\.")).hasSize(3);
         }
@@ -58,7 +59,7 @@ class JwtTokenProviderTest {
         @Test
         @DisplayName("Access token deve declarar type=access")
         void deveDeclararTipoAccess() {
-            String token = provider.generateAccessToken(USER_ID, "ruan@email.com", "MEMBER");
+            String token = provider.generateAccessToken(USER_ID, "ruan@email.com", "MEMBER", User.INITIAL_ACCESS_TOKEN_GENERATION);
 
             assertThat(provider.extractType(token)).isEqualTo("access");
         }
@@ -139,7 +140,7 @@ class JwtTokenProviderTest {
         @Test
         @DisplayName("Deve extrair o userId corretamente do token de acesso")
         void deveExtrairUserIdDoToken() {
-            String token = provider.generateAccessToken(USER_ID, "ruan@email.com", "MEMBER");
+            String token = provider.generateAccessToken(USER_ID, "ruan@email.com", "MEMBER", User.INITIAL_ACCESS_TOKEN_GENERATION);
 
             UUID extracted = provider.extractUserId(token);
 
@@ -164,7 +165,7 @@ class JwtTokenProviderTest {
         @Test
         @DisplayName("Deve extrair o email corretamente do token de acesso")
         void deveExtrairEmailDoToken() {
-            String token = provider.generateAccessToken(USER_ID, "ruan@email.com", "MEMBER");
+            String token = provider.generateAccessToken(USER_ID, "ruan@email.com", "MEMBER", User.INITIAL_ACCESS_TOKEN_GENERATION);
 
             String email = provider.extractEmail(token);
 
@@ -179,7 +180,7 @@ class JwtTokenProviderTest {
         @Test
         @DisplayName("Deve extrair o role corretamente do token de acesso")
         void deveExtrairRoleDoToken() {
-            String token = provider.generateAccessToken(USER_ID, "ruan@email.com", "ADMIN");
+            String token = provider.generateAccessToken(USER_ID, "ruan@email.com", "ADMIN", User.INITIAL_ACCESS_TOKEN_GENERATION);
 
             String role = provider.extractRole(token);
 
@@ -210,7 +211,7 @@ class JwtTokenProviderTest {
         @Test
         @DisplayName("Deve retornar 'access' para access token")
         void deveRetornarAccessParaAccessToken() {
-            String token = provider.generateAccessToken(USER_ID, "ruan@email.com", "MEMBER");
+            String token = provider.generateAccessToken(USER_ID, "ruan@email.com", "MEMBER", User.INITIAL_ACCESS_TOKEN_GENERATION);
 
             assertThat(provider.extractType(token)).isEqualTo("access");
         }
@@ -223,7 +224,7 @@ class JwtTokenProviderTest {
         @Test
         @DisplayName("Deve retornar true para token de acesso válido")
         void deveRetornarTrueParaTokenValido() {
-            String token = provider.generateAccessToken(USER_ID, "ruan@email.com", "MEMBER");
+            String token = provider.generateAccessToken(USER_ID, "ruan@email.com", "MEMBER", User.INITIAL_ACCESS_TOKEN_GENERATION);
 
             assertThat(provider.isTokenValid(token)).isTrue();
         }
@@ -239,7 +240,7 @@ class JwtTokenProviderTest {
         @Test
         @DisplayName("Deve retornar false para token com assinatura inválida")
         void deveRetornarFalseParaAssinaturaInvalida() {
-            String token = provider.generateAccessToken(USER_ID, "ruan@email.com", "MEMBER");
+            String token = provider.generateAccessToken(USER_ID, "ruan@email.com", "MEMBER", User.INITIAL_ACCESS_TOKEN_GENERATION);
             String tampered = token.substring(0, token.lastIndexOf('.') + 1) + "assinaturaInvalida";
 
             assertThat(provider.isTokenValid(tampered)).isFalse();
@@ -262,7 +263,7 @@ class JwtTokenProviderTest {
         void deveRetornarFalseParaTokenExpirado() {
             // Cria um provider com expiração de -1ms (já expirado)
             JwtTokenProvider expiredProvider = new JwtTokenProvider(SECRET, -1L, -1L);
-            String token = expiredProvider.generateAccessToken(USER_ID, "ruan@email.com", "MEMBER");
+            String token = expiredProvider.generateAccessToken(USER_ID, "ruan@email.com", "MEMBER", User.INITIAL_ACCESS_TOKEN_GENERATION);
 
             assertThat(provider.isTokenValid(token)).isFalse();
         }

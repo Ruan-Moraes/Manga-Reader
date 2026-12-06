@@ -40,6 +40,8 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class User {
+    public static final UUID INITIAL_ACCESS_TOKEN_GENERATION = new UUID(0, 0);
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
@@ -65,6 +67,10 @@ public class User {
 
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
+
+    @Column(name = "access_token_generation", nullable = false, updatable = false)
+    @Builder.Default
+    private UUID accessTokenGeneration = INITIAL_ACCESS_TOKEN_GENERATION;
 
     @Column(length = 500)
     private String bio;

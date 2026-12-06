@@ -31,7 +31,10 @@ import org.springframework.test.web.servlet.MvcResult;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.toonlira.application.auth.port.TokenPort;
+import com.toonlira.application.auth.usecase.ResetPasswordUseCase;
 import com.toonlira.application.user.port.UserRepositoryPort;
+import com.toonlira.application.user.usecase.admin.BanUserUseCase;
+import com.toonlira.application.user.usecase.admin.UnbanUserUseCase;
 import com.toonlira.domain.user.entity.User;
 import com.toonlira.domain.user.valueobject.UserRole;
 import com.toonlira.infrastructure.persistence.mongo.MongoTestContainerConfig;
@@ -63,6 +66,15 @@ class AuthSecurityIntegrationTest {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private ResetPasswordUseCase resetPassword;
+
+    @Autowired
+    private BanUserUseCase banUser;
+
+    @Autowired
+    private UnbanUserUseCase unbanUser;
+
     private static final String SIGN_UP_URL = "/api/auth/sign-up";
     private static final String SIGN_IN_URL = "/api/auth/sign-in";
     private static final String REFRESH_URL = "/api/auth/refresh";
@@ -89,6 +101,48 @@ class AuthSecurityIntegrationTest {
     private JsonNode extractData(MvcResult result) throws Exception {
         JsonNode root = objectMapper.readTree(result.getResponse().getContentAsString());
         return root.get("data");
+    }
+
+    @Test
+    void passwordResetRevokesAccessTokenAndNewSignInCanAuthenticate() throws Exception {
+        String email = "reset-access@test.com";
+        String oldToken = registerAndGetAccessToken(email);
+        User user = userRepository.findByEmail(email).orElseThrow();
+        String resetToken = tokenPort.generatePasswordResetToken(user.getId(), email, user.getPasswordHash());
+
+        resetPassword.execute(resetToken, "novaSenha123");
+
+        mockMvc.perform(get(ME_URL).header("Authorization", "Bearer " + oldToken))
+                .andExpect(status().isUnauthorized());
+        MvcResult login = mockMvc.perform(post(SIGN_IN_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(signInJson(email, "novaSenha123")))
+                .andExpect(status().isOk()).andReturn();
+        String newToken = extractData(login).get("accessToken").asText();
+        mockMvc.perform(get(ME_URL).header("Authorization", "Bearer " + newToken))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void accessTokenIssuedBeforeBanStaysRevokedAfterUnban() throws Exception {
+        String email = "banned-access@test.com";
+        String token = registerAndGetAccessToken(email);
+        User user = userRepository.findByEmail(email).orElseThrow();
+
+        banUser.execute(user.getId(), "test", null);
+        mockMvc.perform(get(ME_URL).header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized());
+        unbanUser.execute(user.getId());
+        mockMvc.perform(get(ME_URL).header("Authorization", "Bearer " + token))
+                .andExpect(status().isUnauthorized());
+    }
+
+    private String registerAndGetAccessToken(String email) throws Exception {
+        MvcResult result = mockMvc.perform(post(SIGN_UP_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(signUpJson("Access Generation Test", email, "senha123")))
+                .andExpect(status().isCreated()).andReturn();
+        return extractData(result).get("accessToken").asText();
     }
 
     @Nested

@@ -56,6 +56,7 @@ public class DeleteAccountUseCase {
 
         user.deactivate();
         userRepository.save(user);
+        userRepository.revokeAccessTokens(userId);
         refreshTokens.revokeAllForUser(userId);
     }
 }

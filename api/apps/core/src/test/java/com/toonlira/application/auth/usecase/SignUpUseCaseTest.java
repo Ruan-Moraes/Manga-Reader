@@ -86,7 +86,7 @@ class SignUpUseCaseTest {
                 user.setId(USER_ID);
                 return user;
             });
-            when(tokenPort.generateAccessToken(USER_ID, EMAIL, "MEMBER")).thenReturn(ACCESS_TOKEN);
+            when(tokenPort.generateAccessToken(USER_ID, EMAIL, "MEMBER", User.INITIAL_ACCESS_TOKEN_GENERATION)).thenReturn(ACCESS_TOKEN);
             when(tokenPort.generateRefreshToken(USER_ID)).thenReturn(REFRESH_TOKEN);
             when(tokenPort.extractExpiration(REFRESH_TOKEN)).thenReturn(EXPIRES_AT);
 
@@ -118,7 +118,7 @@ class SignUpUseCaseTest {
                 user.setId(USER_ID);
                 return user;
             });
-            when(tokenPort.generateAccessToken(any(), any(), any())).thenReturn(ACCESS_TOKEN);
+            when(tokenPort.generateAccessToken(any(), any(), any(), any())).thenReturn(ACCESS_TOKEN);
             when(tokenPort.generateRefreshToken(any())).thenReturn(REFRESH_TOKEN);
             when(tokenPort.extractExpiration(REFRESH_TOKEN)).thenReturn(EXPIRES_AT);
 
@@ -158,7 +158,7 @@ class SignUpUseCaseTest {
             verify(userRepository, never()).save(any());
             verify(profileSettingsRepository, never()).save(any());
             verify(systemSettingsRepository, never()).save(any());
-            verify(tokenPort, never()).generateAccessToken(any(), any(), any());
+            verify(tokenPort, never()).generateAccessToken(any(), any(), any(), any());
         }
     }
 }

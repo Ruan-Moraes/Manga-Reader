@@ -55,6 +55,16 @@ public class UserRepositoryAdapter implements UserRepositoryPort {
     }
 
     @Override
+    public boolean acceptsAccessToken(UUID userId, UUID generation) {
+        return jpaRepository.existsByIdAndAccessTokenGenerationAndBannedFalseAndDeactivatedFalse(userId, generation);
+    }
+
+    @Override
+    public void revokeAccessTokens(UUID userId) {
+        jpaRepository.updateAccessTokenGeneration(userId, UUID.randomUUID());
+    }
+
+    @Override
     public void deleteById(UUID id) {
         jpaRepository.deleteById(id);
     }

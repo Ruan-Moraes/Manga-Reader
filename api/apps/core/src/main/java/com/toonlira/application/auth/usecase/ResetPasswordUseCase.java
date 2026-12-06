@@ -53,6 +53,7 @@ public class ResetPasswordUseCase {
         user.setPasswordHash(passwordEncoder.encode(newPassword));
 
         userRepository.save(user);
+        userRepository.revokeAccessTokens(userId);
         refreshTokens.revokeAllForUser(userId);
     }
 }

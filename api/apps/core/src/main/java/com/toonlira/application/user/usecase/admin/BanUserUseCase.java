@@ -39,6 +39,8 @@ public class BanUserUseCase {
         user.setBannedReason(reason);
         user.setBannedUntil(bannedUntil);
 
-        return userRepository.save(user);
+        User saved = userRepository.save(user);
+        userRepository.revokeAccessTokens(targetUserId);
+        return saved;
     }
 }

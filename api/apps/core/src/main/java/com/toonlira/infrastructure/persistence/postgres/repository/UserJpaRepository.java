@@ -6,6 +6,9 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import com.toonlira.domain.user.entity.User;
 import com.toonlira.domain.user.valueobject.UserRole;
@@ -19,6 +22,12 @@ public interface UserJpaRepository extends JpaRepository<User, UUID> {
     boolean existsByEmail(String email);
 
     boolean existsByUsernameIgnoreCase(String username);
+
+    boolean existsByIdAndAccessTokenGenerationAndBannedFalseAndDeactivatedFalse(UUID id, UUID generation);
+
+    @Modifying(flushAutomatically = true)
+    @Query(value = "UPDATE users SET access_token_generation = :generation WHERE id = :userId", nativeQuery = true)
+    void updateAccessTokenGeneration(@Param("userId") UUID userId, @Param("generation") UUID generation);
 
     Page<User> findByNameContainingIgnoreCaseOrEmailContainingIgnoreCase(
             String name, String email, Pageable pageable);

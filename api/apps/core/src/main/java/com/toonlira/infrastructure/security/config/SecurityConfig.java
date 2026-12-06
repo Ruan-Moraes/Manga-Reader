@@ -14,6 +14,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import com.toonlira.application.auth.port.TokenPort;
+import com.toonlira.application.user.port.UserRepositoryPort;
 import com.toonlira.infrastructure.security.jwt.JwtAuthenticationFilter;
 import com.toonlira.infrastructure.security.ratelimit.RateLimitFilter;
 
@@ -30,12 +32,12 @@ import lombok.RequiredArgsConstructor;
 @EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
-    private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final SecurityExceptionHandler securityExceptionHandler;
     private final RateLimitFilter rateLimitFilter;
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, TokenPort tokenPort, UserRepositoryPort users) throws Exception {
+        var jwtAuthenticationFilter = new JwtAuthenticationFilter(tokenPort, users);
         return http
                 .cors(cors -> {})
                 .csrf(csrf -> csrf.disable())

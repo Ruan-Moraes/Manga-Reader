@@ -97,7 +97,7 @@ class RefreshTokenUseCaseTest {
             when(refreshTokenRepository.revokeIfActive(stored)).thenReturn(true);
             when(tokenPort.extractUserId(OLD_REFRESH)).thenReturn(USER_ID);
             when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
-            when(tokenPort.generateAccessToken(USER_ID, "ruan@email.com", "MEMBER")).thenReturn(NEW_ACCESS);
+            when(tokenPort.generateAccessToken(USER_ID, "ruan@email.com", "MEMBER", User.INITIAL_ACCESS_TOKEN_GENERATION)).thenReturn(NEW_ACCESS);
             when(tokenPort.generateRefreshToken(USER_ID)).thenReturn(NEW_REFRESH);
             when(tokenPort.extractExpiration(NEW_REFRESH)).thenReturn(EXPIRES_AT);
 
@@ -147,7 +147,7 @@ class RefreshTokenUseCaseTest {
                     .isEqualTo(401);
 
             verify(refreshTokenRepository, never()).findByToken(any());
-            verify(tokenPort, never()).generateAccessToken(any(), any(), any());
+            verify(tokenPort, never()).generateAccessToken(any(), any(), any(), any());
         }
 
         @Test
@@ -193,7 +193,7 @@ class RefreshTokenUseCaseTest {
                     .extracting("statusCode")
                     .isEqualTo(401);
 
-            verify(tokenPort, never()).generateAccessToken(any(), any(), any());
+            verify(tokenPort, never()).generateAccessToken(any(), any(), any(), any());
         }
 
         @Test
@@ -212,7 +212,7 @@ class RefreshTokenUseCaseTest {
                     .isEqualTo(401);
 
             verify(refreshTokenRepository).revokeFamily(FAMILY_ID);
-            verify(tokenPort, never()).generateAccessToken(any(), any(), any());
+            verify(tokenPort, never()).generateAccessToken(any(), any(), any(), any());
         }
 
         @Test
@@ -232,7 +232,7 @@ class RefreshTokenUseCaseTest {
                     .containsExactly(401, ApiErrorCode.AUTH_REFRESH_TOKEN_EXPIRED);
 
             verify(refreshTokenRepository).revokeFamily(FAMILY_ID);
-            verify(tokenPort, never()).generateAccessToken(any(), any(), any());
+            verify(tokenPort, never()).generateAccessToken(any(), any(), any(), any());
             verify(refreshTokenRepository, never()).store(any(), any(), any(), any());
         }
 
@@ -255,7 +255,7 @@ class RefreshTokenUseCaseTest {
 
             verify(refreshTokenRepository).revokeFamily(FAMILY_ID);
             verify(refreshTokenRepository, never()).revokeIfActive(any());
-            verify(tokenPort, never()).generateAccessToken(any(), any(), any());
+            verify(tokenPort, never()).generateAccessToken(any(), any(), any(), any());
         }
 
         @Test
@@ -277,7 +277,7 @@ class RefreshTokenUseCaseTest {
 
             verify(refreshTokenRepository).revokeFamily(FAMILY_ID);
             verify(refreshTokenRepository, never()).revokeIfActive(any());
-            verify(tokenPort, never()).generateAccessToken(any(), any(), any());
+            verify(tokenPort, never()).generateAccessToken(any(), any(), any(), any());
         }
 
         @Test
@@ -295,7 +295,7 @@ class RefreshTokenUseCaseTest {
                     .isEqualTo(401);
 
             verify(refreshTokenRepository, never()).revokeFamily(any());
-            verify(tokenPort, never()).generateAccessToken(any(), any(), any());
+            verify(tokenPort, never()).generateAccessToken(any(), any(), any(), any());
         }
 
         @Test
@@ -313,7 +313,7 @@ class RefreshTokenUseCaseTest {
                     .isInstanceOf(ResourceNotFoundException.class)
                     .hasMessageContaining("User");
 
-            verify(tokenPort, never()).generateAccessToken(any(), any(), any());
+            verify(tokenPort, never()).generateAccessToken(any(), any(), any(), any());
         }
     }
 }

@@ -2,13 +2,18 @@ package com.toonlira.application.auth.port;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
  * Port de saída — geração e validação de tokens JWT.
  */
 public interface TokenPort {
-    String generateAccessToken(UUID userId, String email, String role);
+    record AccessIdentity(UUID userId, String email, String role, UUID generation) {}
+
+    String generateAccessToken(UUID userId, String email, String role, UUID generation);
+
+    Optional<AccessIdentity> readAccessToken(String token);
 
     String generateRefreshToken(UUID userId);
 

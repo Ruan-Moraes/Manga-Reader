@@ -60,7 +60,7 @@ public class SignInUseCase {
         }
 
         String accessToken = tokenPort.generateAccessToken(
-                user.getId(), user.getEmail(), user.getRole().name()
+                user.getId(), user.getEmail(), user.getRole().name(), user.getAccessTokenGeneration()
         );
 
         String refreshToken = tokenPort.generateRefreshToken(user.getId());

@@ -89,7 +89,7 @@ class SignInUseCaseTest {
 
             when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
             when(passwordEncoder.matches(PASSWORD, PASSWORD_HASH)).thenReturn(true);
-            when(tokenPort.generateAccessToken(USER_ID, EMAIL, "MEMBER")).thenReturn(ACCESS_TOKEN);
+            when(tokenPort.generateAccessToken(USER_ID, EMAIL, "MEMBER", User.INITIAL_ACCESS_TOKEN_GENERATION)).thenReturn(ACCESS_TOKEN);
             when(tokenPort.generateRefreshToken(USER_ID)).thenReturn(REFRESH_TOKEN);
             when(tokenPort.extractExpiration(REFRESH_TOKEN)).thenReturn(EXPIRES_AT);
 
@@ -115,7 +115,7 @@ class SignInUseCaseTest {
 
             when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
             when(passwordEncoder.matches(PASSWORD, PASSWORD_HASH)).thenReturn(true);
-            when(tokenPort.generateAccessToken(USER_ID, EMAIL, "MEMBER")).thenReturn(ACCESS_TOKEN);
+            when(tokenPort.generateAccessToken(USER_ID, EMAIL, "MEMBER", User.INITIAL_ACCESS_TOKEN_GENERATION)).thenReturn(ACCESS_TOKEN);
             when(tokenPort.generateRefreshToken(USER_ID)).thenReturn(REFRESH_TOKEN);
             when(tokenPort.extractExpiration(REFRESH_TOKEN)).thenReturn(EXPIRES_AT);
 
@@ -221,7 +221,7 @@ class SignInUseCaseTest {
                     .hasMessage("E-mail ou senha incorretos.");
 
             verify(passwordEncoder, never()).matches(any(), any());
-            verify(tokenPort, never()).generateAccessToken(any(), any(), any());
+            verify(tokenPort, never()).generateAccessToken(any(), any(), any(), any());
         }
 
         @Test
@@ -239,7 +239,7 @@ class SignInUseCaseTest {
                     .isInstanceOf(BusinessRuleException.class)
                     .hasMessage("E-mail ou senha incorretos.");
 
-            verify(tokenPort, never()).generateAccessToken(any(), any(), any());
+            verify(tokenPort, never()).generateAccessToken(any(), any(), any(), any());
         }
 
         @Test
@@ -269,7 +269,7 @@ class SignInUseCaseTest {
                     .extracting("statusCode", "errorCode")
                     .containsExactly(403, ApiErrorCode.AUTH_ACCESS_DENIED);
 
-            verify(tokenPort, never()).generateAccessToken(any(), any(), any());
+            verify(tokenPort, never()).generateAccessToken(any(), any(), any(), any());
             verify(refreshTokenRepository, never()).store(any(), any(), any(), any());
         }
     }
