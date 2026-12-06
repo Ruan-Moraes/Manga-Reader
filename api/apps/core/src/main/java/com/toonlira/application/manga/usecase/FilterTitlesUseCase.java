@@ -64,9 +64,9 @@ public class FilterTitlesUseCase {
 
         List<Title> sorted = applySort(titles, sort);
 
-        int start = (int) pageable.getOffset();
-        int end = Math.min(start + pageable.getPageSize(), sorted.size());
-        var content = start < sorted.size() ? sorted.subList(start, end) : List.<Title>of();
+        int start = (int) Math.min(pageable.getOffset(), sorted.size());
+        int end = start + Math.min(pageable.getPageSize(), sorted.size() - start);
+        var content = sorted.subList(start, end);
 
         return new PageImpl<>(content, pageable, sorted.size());
     }

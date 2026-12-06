@@ -9,6 +9,8 @@ import java.lang.reflect.Method;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
@@ -98,6 +100,23 @@ class PageableArgumentResolverTest {
         var order = p.getSort().getOrderFor("rating");
         assertThat(order).isNotNull();
         assertThat(order.getDirection()).isEqualTo(Sort.Direction.ASC);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"-1,20", "0,0", "0,1001"})
+    void rejectsPageOrSizeOutsideSupportedRange(String page, String size) {
+        when(request.getParameter("page")).thenReturn(page);
+        when(request.getParameter("size")).thenReturn(size);
+
+        assertThatThrownBy(() -> resolve("configured", Pageable.class))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
+    @Test
+    void preservesPageSizeUsedByExistingClients() throws Exception {
+        when(request.getParameter("size")).thenReturn("1000");
+
+        assertThat(resolve("configured", Pageable.class).getPageSize()).isEqualTo(1000);
     }
 
     @Test

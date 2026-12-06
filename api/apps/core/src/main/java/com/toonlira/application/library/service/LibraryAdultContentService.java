@@ -32,8 +32,8 @@ public class LibraryAdultContentService {
         List<SavedManga> visible = policy.mustExcludeAdult(viewerId)
                 ? all.stream().filter(saved -> !saved.isAdult()).toList()
                 : all;
-        int start = Math.min((int) pageable.getOffset(), visible.size());
-        int end = Math.min(start + pageable.getPageSize(), visible.size());
+        int start = (int) Math.min(pageable.getOffset(), visible.size());
+        int end = start + Math.min(pageable.getPageSize(), visible.size() - start);
         return new PageImpl<>(visible.subList(start, end), pageable, visible.size());
     }
 

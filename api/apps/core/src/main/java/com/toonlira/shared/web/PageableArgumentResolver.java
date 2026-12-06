@@ -12,6 +12,8 @@ import org.springframework.web.context.request.NativeWebRequest;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
 
+import com.toonlira.shared.exception.BusinessRuleException;
+
 /**
  * Resolve parâmetros {@link Pageable} a partir dos query params
  * {@code page}/{@code size}/{@code sort}/{@code direction}, preservando o
@@ -25,6 +27,7 @@ public class PageableArgumentResolver implements HandlerMethodArgumentResolver {
 
     private static final int DEFAULT_PAGE = 0;
     private static final int DEFAULT_SIZE = 20;
+    private static final int MAX_SIZE = 1000;
 
     @Override
     public boolean supportsParameter(MethodParameter parameter) {
@@ -46,6 +49,9 @@ public class PageableArgumentResolver implements HandlerMethodArgumentResolver {
 
         int page = parseInt(webRequest.getParameter("page"), DEFAULT_PAGE);
         int size = parseInt(webRequest.getParameter("size"), defaultSize);
+        if (page < 0 || size < 1 || size > MAX_SIZE) {
+            throw new BusinessRuleException("Page must be non-negative and size must be between 1 and " + MAX_SIZE, 400);
+        }
 
         String sortField = defaultSort;
         String direction = defaultDirection;
