@@ -26,7 +26,7 @@ public class ChangeUserRoleUseCase {
             throw new IllegalArgumentException("Admin não pode alterar o próprio role");
         }
 
-        User user = userRepository.findById(targetUserId)
+        User user = userRepository.findByIdForUpdate(targetUserId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", targetUserId));
 
         boolean roleChanged = user.getRole() != newRole;

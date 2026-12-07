@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.toonlira.application.auth.port.RefreshTokenRepositoryPort;
+import com.toonlira.application.user.port.UserRepositoryPort;
 
 import lombok.RequiredArgsConstructor;
 
@@ -19,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class LogoutUseCase {
     private final RefreshTokenRepositoryPort refreshTokenRepository;
+    private final UserRepositoryPort userRepository;
 
     public void execute(String refreshToken) {
         if (refreshToken == null || refreshToken.isBlank()) {
@@ -26,6 +28,7 @@ public class LogoutUseCase {
         }
 
         refreshTokenRepository.findByToken(refreshToken)
-                .ifPresent(stored -> refreshTokenRepository.revokeFamily(stored.getFamilyId()));
+                .ifPresent(stored -> userRepository.findByIdForUpdate(stored.getUserId())
+                        .ifPresent(user -> refreshTokenRepository.revokeFamily(stored.getFamilyId())));
     }
 }

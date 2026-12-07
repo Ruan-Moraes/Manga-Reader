@@ -44,7 +44,8 @@ public class UpdateUserProfileUseCase {
     public record SocialLinkInput(String platform, String url) {}
 
     public User execute(UpdateProfileInput input) {
-        User user = userRepository.findById(input.userId())
+        User user = userRepository.findByIdForUpdate(input.userId())
+                .filter(account -> !account.isDeactivated())
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", input.userId()));
 
         if (input.name() != null) {

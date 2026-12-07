@@ -54,7 +54,7 @@ class BanUserUseCaseTest {
         void deveBanirComDuracao() {
             User user = buildUser(TARGET_ID, UserRole.MEMBER);
             LocalDateTime until = LocalDateTime.now().plusDays(7);
-            when(userRepository.findById(TARGET_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(TARGET_ID)).thenReturn(Optional.of(user));
             when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
             User result = banUserUseCase.execute(TARGET_ID, "Spam", until);
@@ -70,7 +70,7 @@ class BanUserUseCaseTest {
         @DisplayName("Deve banir usuário permanentemente quando bannedUntil é null")
         void deveBanirPermanentemente() {
             User user = buildUser(TARGET_ID, UserRole.MEMBER);
-            when(userRepository.findById(TARGET_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(TARGET_ID)).thenReturn(Optional.of(user));
             when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
             User result = banUserUseCase.execute(TARGET_ID, "Violação grave", null);
@@ -83,7 +83,7 @@ class BanUserUseCaseTest {
         @DisplayName("Deve banir MODERATOR com sucesso")
         void deveBanirModerador() {
             User user = buildUser(TARGET_ID, UserRole.MODERATOR);
-            when(userRepository.findById(TARGET_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(TARGET_ID)).thenReturn(Optional.of(user));
             when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
             User result = banUserUseCase.execute(TARGET_ID, "Abuso de poder", null);
@@ -100,7 +100,7 @@ class BanUserUseCaseTest {
         @DisplayName("Deve lançar exceção ao tentar banir ADMIN")
         void deveLancarExcecaoAoBanirAdmin() {
             User admin = buildUser(TARGET_ID, UserRole.ADMIN);
-            when(userRepository.findById(TARGET_ID)).thenReturn(Optional.of(admin));
+            when(userRepository.findByIdForUpdate(TARGET_ID)).thenReturn(Optional.of(admin));
 
             assertThatThrownBy(() -> banUserUseCase.execute(TARGET_ID, "Teste", null))
                     .isInstanceOf(IllegalArgumentException.class)
@@ -112,7 +112,7 @@ class BanUserUseCaseTest {
         void deveLancarExcecaoQuandoJaBanido() {
             User user = buildUser(TARGET_ID, UserRole.MEMBER);
             user.setBanned(true);
-            when(userRepository.findById(TARGET_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(TARGET_ID)).thenReturn(Optional.of(user));
 
             assertThatThrownBy(() -> banUserUseCase.execute(TARGET_ID, "Duplo ban", null))
                     .isInstanceOf(IllegalStateException.class)
@@ -122,7 +122,7 @@ class BanUserUseCaseTest {
         @Test
         @DisplayName("Deve lançar exceção quando usuário não existe")
         void deveLancarExcecaoQuandoNaoExiste() {
-            when(userRepository.findById(TARGET_ID)).thenReturn(Optional.empty());
+            when(userRepository.findByIdForUpdate(TARGET_ID)).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> banUserUseCase.execute(TARGET_ID, "Teste", null))
                     .isInstanceOf(ResourceNotFoundException.class)

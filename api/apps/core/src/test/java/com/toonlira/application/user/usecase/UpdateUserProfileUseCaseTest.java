@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -70,6 +71,18 @@ class UpdateUserProfileUseCaseTest {
                 .build();
     }
 
+    @Test
+    void rejectsUpdatesAfterTheAccountIsDeactivated() {
+        User user = buildUser();
+        user.setDeactivated(true);
+        when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(user));
+
+        var input = new UpdateProfileInput(USER_ID, "novo nome", null, null, null, null, null);
+        assertThatThrownBy(() -> updateUserProfileUseCase.execute(input))
+                .isInstanceOf(ResourceNotFoundException.class);
+        verify(userRepository, never()).save(any());
+    }
+
     @Nested
     @DisplayName("Username (DT-48)")
     class Username {
@@ -78,7 +91,7 @@ class UpdateUserProfileUseCaseTest {
         @DisplayName("Deve normalizar (trim + lowercase), validar e salvar username disponível")
         void deveClaimarUsernameDisponivel() {
             User user = buildUser();
-            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(user));
             when(userRepository.existsByUsernameIgnoreCase("leitor_br")).thenReturn(false);
             when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
@@ -92,7 +105,7 @@ class UpdateUserProfileUseCaseTest {
         @DisplayName("Deve lançar 409 quando username já está em uso por outro usuário")
         void deveLancar409QuandoDuplicado() {
             User user = buildUser();
-            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(user));
             when(userRepository.existsByUsernameIgnoreCase("ocupado")).thenReturn(true);
 
             var input = new UpdateProfileInput(USER_ID, null, "ocupado", null, null, null, null);
@@ -107,7 +120,7 @@ class UpdateUserProfileUseCaseTest {
         void reenvioDoProprioUsernameEIdempotente() {
             User user = buildUser();
             user.setUsername("leitor_br");
-            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(user));
             when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
             var input = new UpdateProfileInput(USER_ID, null, "LEITOR_BR", null, null, null, null);
@@ -121,7 +134,7 @@ class UpdateUserProfileUseCaseTest {
         @DisplayName("Deve rejeitar formato inválido (400)")
         void deveRejeitarFormatoInvalido() {
             User user = buildUser();
-            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(user));
 
             var input = new UpdateProfileInput(USER_ID, null, "ab", null, null, null, null);
 
@@ -133,7 +146,7 @@ class UpdateUserProfileUseCaseTest {
         @DisplayName("Deve rejeitar username reservado (400)")
         void deveRejeitarReservado() {
             User user = buildUser();
-            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(user));
 
             var input = new UpdateProfileInput(USER_ID, null, "admin", null, null, null, null);
 
@@ -152,7 +165,7 @@ class UpdateUserProfileUseCaseTest {
         void deveAtualizarApenasNome() {
             // Arrange
             User user = buildUser();
-            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(user));
             when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
             UpdateProfileInput input = new UpdateProfileInput(USER_ID, "Novo Nome", null, null, null, null, null);
@@ -171,7 +184,7 @@ class UpdateUserProfileUseCaseTest {
         void deveAtualizarApenasBio() {
             // Arrange
             User user = buildUser();
-            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(user));
             when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
             UpdateProfileInput input = new UpdateProfileInput(USER_ID, null, null, "Nova bio", null, null, null);
@@ -189,7 +202,7 @@ class UpdateUserProfileUseCaseTest {
         void deveAtualizarTodosCampos() {
             // Arrange
             User user = buildUser();
-            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(user));
             when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
             List<SocialLinkInput> links = List.of(
@@ -228,7 +241,7 @@ class UpdateUserProfileUseCaseTest {
                     .build();
             user.getSocialLinks().add(oldLink);
 
-            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(user));
             when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
             List<SocialLinkInput> newLinks = List.of(
@@ -257,7 +270,7 @@ class UpdateUserProfileUseCaseTest {
                     .build();
             user.getSocialLinks().add(existingLink);
 
-            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(user));
             when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
             UpdateProfileInput input = new UpdateProfileInput(USER_ID, "Novo Nome", null, null, null, null, null);
@@ -280,7 +293,7 @@ class UpdateUserProfileUseCaseTest {
         void devePublicarEventoAposSalvar() {
             // Arrange
             User user = buildUser();
-            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(user));
             when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
             UpdateProfileInput input = new UpdateProfileInput(
@@ -302,7 +315,7 @@ class UpdateUserProfileUseCaseTest {
         void devePersistirAntesDePublicarEvento() {
             // Arrange
             User user = buildUser();
-            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(user));
             when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
             UpdateProfileInput input = new UpdateProfileInput(USER_ID, "Novo", null, null, null, null, null);
@@ -325,7 +338,7 @@ class UpdateUserProfileUseCaseTest {
         @DisplayName("Deve lançar ResourceNotFoundException quando usuário não existe")
         void deveLancarExcecaoQuandoUsuarioNaoExiste() {
             // Arrange
-            when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
+            when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.empty());
 
             UpdateProfileInput input = new UpdateProfileInput(USER_ID, "Nome", null, null, null, null, null);
 

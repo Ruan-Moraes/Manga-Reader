@@ -76,7 +76,7 @@ class ResetPasswordUseCaseTest {
             when(tokenPort.isTokenValid(VALID_TOKEN)).thenReturn(true);
             when(tokenPort.extractType(VALID_TOKEN)).thenReturn("password_reset");
             when(tokenPort.extractUserId(VALID_TOKEN)).thenReturn(USER_ID);
-            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(user));
             when(tokenPort.matchesPasswordState(VALID_TOKEN, "old_hash")).thenReturn(true);
             when(passwordEncoder.encode(NEW_PASSWORD)).thenReturn(ENCODED_NEW_PASSWORD);
 
@@ -140,7 +140,7 @@ class ResetPasswordUseCaseTest {
             when(tokenPort.isTokenValid(VALID_TOKEN)).thenReturn(true);
             when(tokenPort.extractType(VALID_TOKEN)).thenReturn("password_reset");
             when(tokenPort.extractUserId(VALID_TOKEN)).thenReturn(missingId);
-            when(userRepository.findById(missingId)).thenReturn(Optional.empty());
+            when(userRepository.findByIdForUpdate(missingId)).thenReturn(Optional.empty());
 
             // Act & Assert
             assertThatThrownBy(() -> resetPasswordUseCase.execute(VALID_TOKEN, NEW_PASSWORD))
@@ -157,7 +157,7 @@ class ResetPasswordUseCaseTest {
             when(tokenPort.isTokenValid(VALID_TOKEN)).thenReturn(true);
             when(tokenPort.extractType(VALID_TOKEN)).thenReturn("password_reset");
             when(tokenPort.extractUserId(VALID_TOKEN)).thenReturn(USER_ID);
-            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(user));
             when(tokenPort.matchesPasswordState(VALID_TOKEN, "old_hash")).thenReturn(false);
 
             assertThatThrownBy(() -> resetPasswordUseCase.execute(VALID_TOKEN, NEW_PASSWORD))

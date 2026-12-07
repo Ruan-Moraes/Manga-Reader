@@ -44,7 +44,7 @@ public class SignInUseCase {
     ) {}
 
     public SignInOutput execute(SignInInput input) {
-        User user = userRepository.findByEmail(input.email())
+        User user = userRepository.findByEmailForUpdate(input.email())
                 .orElseThrow(() -> new BusinessRuleException(
                         "E-mail ou senha incorretos.", 401
                 ));

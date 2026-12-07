@@ -44,7 +44,7 @@ class UpdateFavoriteGenresUseCaseTest {
     void deveAtualizar() {
         UUID userId = UUID.randomUUID();
         User user = UserMock.withId(userId);
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(userRepository.findByIdForUpdate(userId)).thenReturn(Optional.of(user));
         when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
         User result = useCase.execute(userId, List.of(" acao ", "aventura", "acao"));
@@ -57,7 +57,7 @@ class UpdateFavoriteGenresUseCaseTest {
     @DisplayName("Deve lançar ResourceNotFoundException quando usuário não existe")
     void deveLancarQuandoUsuarioNaoExiste() {
         UUID userId = UUID.randomUUID();
-        when(userRepository.findById(userId)).thenReturn(Optional.empty());
+        when(userRepository.findByIdForUpdate(userId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> useCase.execute(userId, List.of("acao")))
                 .isInstanceOf(ResourceNotFoundException.class);
@@ -68,7 +68,7 @@ class UpdateFavoriteGenresUseCaseTest {
     void deveRejeitarGeneroInvalido() {
         UUID userId = UUID.randomUUID();
         User user = UserMock.withId(userId);
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(userRepository.findByIdForUpdate(userId)).thenReturn(Optional.of(user));
         doThrow(new IllegalArgumentException("Gênero(s) inválido(s): nope")).when(genreValidator).validate(anyList());
 
         assertThatThrownBy(() -> useCase.execute(userId, List.of("nope")))

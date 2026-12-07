@@ -1,6 +1,7 @@
 package com.toonlira.application.auth.usecase;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -17,13 +18,18 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.toonlira.application.auth.port.RefreshTokenRepositoryPort;
+import com.toonlira.application.user.port.UserRepositoryPort;
 import com.toonlira.domain.auth.entity.RefreshToken;
+import com.toonlira.domain.user.entity.User;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("LogoutUseCase")
 class LogoutUseCaseTest {
     @Mock
     private RefreshTokenRepositoryPort refreshTokenRepository;
+
+    @Mock
+    private UserRepositoryPort userRepository;
 
     @InjectMocks
     private LogoutUseCase logoutUseCase;
@@ -42,10 +48,13 @@ class LogoutUseCaseTest {
                 .build();
 
         when(refreshTokenRepository.findByToken(REFRESH_TOKEN)).thenReturn(Optional.of(stored));
+        when(userRepository.findByIdForUpdate(stored.getUserId())).thenReturn(Optional.of(User.builder().build()));
 
         logoutUseCase.execute(REFRESH_TOKEN);
 
-        verify(refreshTokenRepository).revokeFamily(FAMILY_ID);
+        var order = inOrder(userRepository, refreshTokenRepository);
+        order.verify(userRepository).findByIdForUpdate(stored.getUserId());
+        order.verify(refreshTokenRepository).revokeFamily(FAMILY_ID);
     }
 
     @Test

@@ -53,7 +53,7 @@ class ChangeUserRoleUseCaseTest {
         @DisplayName("Deve alterar role de MEMBER para MODERATOR")
         void deveAlterarRole() {
             User user = buildUser(TARGET_ID, UserRole.MEMBER);
-            when(userRepository.findById(TARGET_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(TARGET_ID)).thenReturn(Optional.of(user));
             when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
             User result = changeUserRoleUseCase.execute(ADMIN_ID, TARGET_ID, UserRole.MODERATOR);
@@ -66,7 +66,7 @@ class ChangeUserRoleUseCaseTest {
         @DisplayName("Deve alterar role de MODERATOR para ADMIN")
         void devePromoverParaAdmin() {
             User user = buildUser(TARGET_ID, UserRole.MODERATOR);
-            when(userRepository.findById(TARGET_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(TARGET_ID)).thenReturn(Optional.of(user));
             when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
             User result = changeUserRoleUseCase.execute(ADMIN_ID, TARGET_ID, UserRole.ADMIN);
@@ -90,7 +90,7 @@ class ChangeUserRoleUseCaseTest {
         @Test
         @DisplayName("Deve lançar exceção quando usuário não existe")
         void deveLancarExcecaoQuandoNaoExiste() {
-            when(userRepository.findById(TARGET_ID)).thenReturn(Optional.empty());
+            when(userRepository.findByIdForUpdate(TARGET_ID)).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> changeUserRoleUseCase.execute(ADMIN_ID, TARGET_ID, UserRole.MODERATOR))
                     .isInstanceOf(ResourceNotFoundException.class)

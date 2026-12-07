@@ -87,7 +87,7 @@ class SignInUseCaseTest {
             SignInInput input = new SignInInput(EMAIL, PASSWORD);
             User user = buildUser();
 
-            when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
+            when(userRepository.findByEmailForUpdate(EMAIL)).thenReturn(Optional.of(user));
             when(passwordEncoder.matches(PASSWORD, PASSWORD_HASH)).thenReturn(true);
             when(tokenPort.generateAccessToken(USER_ID, EMAIL, "MEMBER", User.INITIAL_ACCESS_TOKEN_GENERATION)).thenReturn(ACCESS_TOKEN);
             when(tokenPort.generateRefreshToken(USER_ID)).thenReturn(REFRESH_TOKEN);
@@ -113,7 +113,7 @@ class SignInUseCaseTest {
             SignInInput input = new SignInInput(EMAIL, PASSWORD);
             User user = buildUser();
 
-            when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
+            when(userRepository.findByEmailForUpdate(EMAIL)).thenReturn(Optional.of(user));
             when(passwordEncoder.matches(PASSWORD, PASSWORD_HASH)).thenReturn(true);
             when(tokenPort.generateAccessToken(USER_ID, EMAIL, "MEMBER", User.INITIAL_ACCESS_TOKEN_GENERATION)).thenReturn(ACCESS_TOKEN);
             when(tokenPort.generateRefreshToken(USER_ID)).thenReturn(REFRESH_TOKEN);
@@ -199,7 +199,7 @@ class SignInUseCaseTest {
         }
 
         private void stubCredentials() {
-            when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(buildUser()));
+            when(userRepository.findByEmailForUpdate(EMAIL)).thenReturn(Optional.of(buildUser()));
             when(passwordEncoder.matches(PASSWORD, PASSWORD_HASH)).thenReturn(true);
         }
     }
@@ -213,7 +213,7 @@ class SignInUseCaseTest {
         void deveLancarExcecaoQuandoEmailNaoExiste() {
             // Arrange
             SignInInput input = new SignInInput("naoexiste@email.com", PASSWORD);
-            when(userRepository.findByEmail("naoexiste@email.com")).thenReturn(Optional.empty());
+            when(userRepository.findByEmailForUpdate("naoexiste@email.com")).thenReturn(Optional.empty());
 
             // Act & Assert
             assertThatThrownBy(() -> signInUseCase.execute(input))
@@ -231,7 +231,7 @@ class SignInUseCaseTest {
             SignInInput input = new SignInInput(EMAIL, "senhaErrada");
             User user = buildUser();
 
-            when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
+            when(userRepository.findByEmailForUpdate(EMAIL)).thenReturn(Optional.of(user));
             when(passwordEncoder.matches("senhaErrada", PASSWORD_HASH)).thenReturn(false);
 
             // Act & Assert
@@ -247,7 +247,7 @@ class SignInUseCaseTest {
         void deveRetornarStatus401ParaCredenciaisInvalidas() {
             // Arrange
             SignInInput input = new SignInInput("naoexiste@email.com", PASSWORD);
-            when(userRepository.findByEmail("naoexiste@email.com")).thenReturn(Optional.empty());
+            when(userRepository.findByEmailForUpdate("naoexiste@email.com")).thenReturn(Optional.empty());
 
             // Act & Assert
             assertThatThrownBy(() -> signInUseCase.execute(input))
@@ -261,7 +261,7 @@ class SignInUseCaseTest {
         void deveRejeitarUsuarioBanido() {
             User user = buildUser();
             user.setBanned(true);
-            when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
+            when(userRepository.findByEmailForUpdate(EMAIL)).thenReturn(Optional.of(user));
             when(passwordEncoder.matches(PASSWORD, PASSWORD_HASH)).thenReturn(true);
 
             assertThatThrownBy(() -> signInUseCase.execute(new SignInInput(EMAIL, PASSWORD)))

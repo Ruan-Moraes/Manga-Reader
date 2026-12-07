@@ -19,7 +19,8 @@ public class UpdateLanguagePreferencesUseCase {
 
     @Transactional
     public User execute(UUID userId, List<String> contentLocales) {
-        User user = userRepository.findById(userId)
+        User user = userRepository.findByIdForUpdate(userId)
+                .filter(account -> !account.isDeactivated())
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
 
         user.updateContentLocales(contentLocales);

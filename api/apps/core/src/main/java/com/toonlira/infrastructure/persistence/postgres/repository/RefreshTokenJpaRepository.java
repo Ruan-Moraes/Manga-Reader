@@ -5,19 +5,13 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.toonlira.domain.auth.entity.RefreshToken;
 
-import jakarta.persistence.LockModeType;
-
 public interface RefreshTokenJpaRepository extends JpaRepository<RefreshToken, UUID> {
-    // Serializa refresh e logout para que nenhum sucessor seja inserido após
-    // uma revogação concorrente da família.
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<RefreshToken> findByTokenHash(String tokenHash);
 
     @Modifying

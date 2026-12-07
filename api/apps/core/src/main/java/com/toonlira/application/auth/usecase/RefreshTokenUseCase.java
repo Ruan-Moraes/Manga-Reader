@@ -47,6 +47,10 @@ public class RefreshTokenUseCase {
             throw unauthorized();
         }
 
+        UUID userId = tokenPort.extractUserId(token);
+        // Mesma ordem da redefinição e exclusão: conta antes das linhas de tokens.
+        var account = userRepository.findByIdForUpdate(userId);
+
         RefreshToken stored = refreshTokenRepository.findByToken(token)
                 .orElseThrow(RefreshTokenUseCase::unauthorized);
 
@@ -61,9 +65,7 @@ public class RefreshTokenUseCase {
             throw unauthorized();
         }
 
-        UUID userId = tokenPort.extractUserId(token);
-
-        User user = userRepository.findById(userId)
+        User user = account
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
 
         if (user.isBanned() || user.isDeactivated()) {

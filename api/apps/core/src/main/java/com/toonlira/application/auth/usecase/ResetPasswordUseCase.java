@@ -43,7 +43,7 @@ public class ResetPasswordUseCase {
 
         UUID userId = tokenPort.extractUserId(token);
 
-        User user = userRepository.findById(userId)
+        User user = userRepository.findByIdForUpdate(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
 
         if (!tokenPort.matchesPasswordState(token, user.getPasswordHash())) {

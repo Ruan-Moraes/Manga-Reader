@@ -36,7 +36,7 @@ class UpdateLanguagePreferencesUseCaseTest {
     void deveAtualizarPreferencias() {
         UUID userId = UUID.randomUUID();
         User user = UserMock.withId(userId);
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(userRepository.findByIdForUpdate(userId)).thenReturn(Optional.of(user));
         when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
         User result = useCase.execute(userId, List.of("en-US", "pt-BR"));
@@ -48,7 +48,7 @@ class UpdateLanguagePreferencesUseCaseTest {
     @DisplayName("Deve lançar ResourceNotFoundException quando usuário não existe")
     void deveLancarQuandoUsuarioNaoExiste() {
         UUID userId = UUID.randomUUID();
-        when(userRepository.findById(userId)).thenReturn(Optional.empty());
+        when(userRepository.findByIdForUpdate(userId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> useCase.execute(userId, List.of("pt-BR")))
                 .isInstanceOf(ResourceNotFoundException.class);
@@ -59,7 +59,7 @@ class UpdateLanguagePreferencesUseCaseTest {
     void deveRejeitarTagInvalida() {
         UUID userId = UUID.randomUUID();
         User user = UserMock.withId(userId);
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(userRepository.findByIdForUpdate(userId)).thenReturn(Optional.of(user));
 
         assertThatThrownBy(() -> useCase.execute(userId, List.of("not_a_locale!!!")))
                 .isInstanceOf(IllegalArgumentException.class);

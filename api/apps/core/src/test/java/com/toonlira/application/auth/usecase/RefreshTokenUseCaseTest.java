@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -96,7 +97,7 @@ class RefreshTokenUseCaseTest {
             when(refreshTokenRepository.findByToken(OLD_REFRESH)).thenReturn(Optional.of(stored));
             when(refreshTokenRepository.revokeIfActive(stored)).thenReturn(true);
             when(tokenPort.extractUserId(OLD_REFRESH)).thenReturn(USER_ID);
-            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(user));
             when(tokenPort.generateAccessToken(USER_ID, "ruan@email.com", "MEMBER", User.INITIAL_ACCESS_TOKEN_GENERATION)).thenReturn(NEW_ACCESS);
             when(tokenPort.generateRefreshToken(USER_ID)).thenReturn(NEW_REFRESH);
             when(tokenPort.extractExpiration(NEW_REFRESH)).thenReturn(EXPIRES_AT);
@@ -107,7 +108,10 @@ class RefreshTokenUseCaseTest {
             // Assert
             assertThat(output.accessToken()).isEqualTo(NEW_ACCESS);
             assertThat(output.refreshToken()).isEqualTo(NEW_REFRESH);
-            verify(refreshTokenRepository).revokeIfActive(stored);
+            var order = inOrder(userRepository, refreshTokenRepository);
+            order.verify(userRepository).findByIdForUpdate(USER_ID);
+            order.verify(refreshTokenRepository).findByToken(OLD_REFRESH);
+            order.verify(refreshTokenRepository).revokeIfActive(stored);
             verify(refreshTokenRepository).store(
                     eq(NEW_REFRESH), eq(USER_ID), eq(FAMILY_ID), eq(EXPIRES_AT)
             );
@@ -223,7 +227,7 @@ class RefreshTokenUseCaseTest {
             stubValidRefreshJwt();
             when(refreshTokenRepository.findByToken(OLD_REFRESH)).thenReturn(Optional.of(stored));
             when(tokenPort.extractUserId(OLD_REFRESH)).thenReturn(USER_ID);
-            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(buildUser()));
+            when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(buildUser()));
             when(refreshTokenRepository.revokeIfActive(stored)).thenReturn(false);
 
             assertThatThrownBy(() -> refreshTokenUseCase.execute(new RefreshInput(OLD_REFRESH)))
@@ -246,7 +250,7 @@ class RefreshTokenUseCaseTest {
             stubValidRefreshJwt();
             when(refreshTokenRepository.findByToken(OLD_REFRESH)).thenReturn(Optional.of(stored));
             when(tokenPort.extractUserId(OLD_REFRESH)).thenReturn(USER_ID);
-            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(user));
 
             assertThatThrownBy(() -> refreshTokenUseCase.execute(new RefreshInput(OLD_REFRESH)))
                     .isInstanceOf(BusinessRuleException.class)
@@ -268,7 +272,7 @@ class RefreshTokenUseCaseTest {
             stubValidRefreshJwt();
             when(refreshTokenRepository.findByToken(OLD_REFRESH)).thenReturn(Optional.of(stored));
             when(tokenPort.extractUserId(OLD_REFRESH)).thenReturn(USER_ID);
-            when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(user));
 
             assertThatThrownBy(() -> refreshTokenUseCase.execute(new RefreshInput(OLD_REFRESH)))
                     .isInstanceOf(BusinessRuleException.class)
@@ -307,7 +311,7 @@ class RefreshTokenUseCaseTest {
             stubValidRefreshJwt();
             when(refreshTokenRepository.findByToken(OLD_REFRESH)).thenReturn(Optional.of(stored));
             when(tokenPort.extractUserId(OLD_REFRESH)).thenReturn(USER_ID);
-            when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
+            when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> refreshTokenUseCase.execute(input))
                     .isInstanceOf(ResourceNotFoundException.class)

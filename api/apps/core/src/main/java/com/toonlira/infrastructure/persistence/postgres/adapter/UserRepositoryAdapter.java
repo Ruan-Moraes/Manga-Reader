@@ -30,6 +30,16 @@ public class UserRepositoryAdapter implements UserRepositoryPort {
     }
 
     @Override
+    public Optional<User> findByIdForUpdate(UUID id) {
+        return jpaRepository.findByIdForUpdate(id);
+    }
+
+    @Override
+    public Optional<User> findByEmailForUpdate(String email) {
+        return jpaRepository.findByEmailForUpdate(email);
+    }
+
+    @Override
     public List<User> findAllById(Collection<UUID> ids) {
         return jpaRepository.findAllById(ids);
     }

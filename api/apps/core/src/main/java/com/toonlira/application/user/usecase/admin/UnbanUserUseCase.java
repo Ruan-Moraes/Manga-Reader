@@ -21,7 +21,7 @@ public class UnbanUserUseCase {
 
     @Transactional
     public User execute(UUID targetUserId) {
-        User user = userRepository.findById(targetUserId)
+        User user = userRepository.findByIdForUpdate(targetUserId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", targetUserId));
 
         if (!user.isBanned()) {

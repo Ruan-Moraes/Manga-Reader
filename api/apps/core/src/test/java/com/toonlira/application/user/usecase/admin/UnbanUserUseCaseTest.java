@@ -53,7 +53,7 @@ class UnbanUserUseCaseTest {
                     .bannedReason("Spam")
                     .bannedUntil(LocalDateTime.now().plusDays(6))
                     .build();
-            when(userRepository.findById(TARGET_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(TARGET_ID)).thenReturn(Optional.of(user));
             when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
 
             User result = unbanUserUseCase.execute(TARGET_ID);
@@ -80,7 +80,7 @@ class UnbanUserUseCaseTest {
                     .passwordHash("hash")
                     .role(UserRole.MEMBER)
                     .build();
-            when(userRepository.findById(TARGET_ID)).thenReturn(Optional.of(user));
+            when(userRepository.findByIdForUpdate(TARGET_ID)).thenReturn(Optional.of(user));
 
             assertThatThrownBy(() -> unbanUserUseCase.execute(TARGET_ID))
                     .isInstanceOf(IllegalStateException.class)
@@ -90,7 +90,7 @@ class UnbanUserUseCaseTest {
         @Test
         @DisplayName("Deve lançar exceção quando usuário não existe")
         void deveLancarExcecaoQuandoNaoExiste() {
-            when(userRepository.findById(TARGET_ID)).thenReturn(Optional.empty());
+            when(userRepository.findByIdForUpdate(TARGET_ID)).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> unbanUserUseCase.execute(TARGET_ID))
                     .isInstanceOf(ResourceNotFoundException.class)

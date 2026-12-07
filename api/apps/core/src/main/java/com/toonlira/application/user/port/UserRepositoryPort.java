@@ -17,6 +17,11 @@ import com.toonlira.domain.user.valueobject.UserRole;
 public interface UserRepositoryPort {
     Optional<User> findById(UUID id);
 
+    /** Carrega e bloqueia a conta até o fim da transação que altera suas sessões. */
+    Optional<User> findByIdForUpdate(UUID id);
+
+    Optional<User> findByEmailForUpdate(String email);
+
     /** Busca em lote — resolve autores de uma página de UGC numa única query (sem N+1). */
     List<User> findAllById(Collection<UUID> ids);
 
