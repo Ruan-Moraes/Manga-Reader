@@ -20,8 +20,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -253,11 +256,22 @@ class TitleControllerTest {
     @DisplayName("GET /api/titles/filter")
     class Filter {
         @Test
+        void forwardsTheRandomSeedAcrossPages() throws Exception {
+            when(filterTitlesUseCase.execute(any(), any(), any(), any(), eq(SortCriteria.RANDOM),
+                    eq(PageRequest.of(1, 20, Sort.by("name"))), org.mockito.ArgumentMatchers.isNull(), eq(42L)))
+                    .thenReturn(Page.empty(PageRequest.of(1, 20)));
+
+            mockMvc.perform(get("/api/titles/filter")
+                            .param("sort", "RANDOM").param("page", "1").param("randomSeed", "42"))
+                    .andExpect(status().isOk());
+        }
+
+        @Test
         @DisplayName("Deve retornar 200 com filtro por gêneros")
         void deveRetornar200ComFiltro() throws Exception {
             var titles = List.of(buildTitle("t1"));
 
-            when(filterTitlesUseCase.execute(any(), any(), any(), any(), eq(SortCriteria.MOST_READ), any(Pageable.class), org.mockito.ArgumentMatchers.isNull()))
+            when(filterTitlesUseCase.execute(any(), any(), any(), any(), eq(SortCriteria.MOST_READ), any(Pageable.class), org.mockito.ArgumentMatchers.isNull(), eq(0L)))
                     .thenReturn(new PageImpl<>(titles));
 
             mockMvc.perform(get("/api/titles/filter")
@@ -271,7 +285,7 @@ class TitleControllerTest {
         @Test
         @DisplayName("Deve usar MOST_READ como fallback para sort inválido")
         void deveUsarFallbackParaSortInvalido() throws Exception {
-            when(filterTitlesUseCase.execute(any(), any(), any(), any(), eq(SortCriteria.MOST_READ), any(Pageable.class), org.mockito.ArgumentMatchers.isNull()))
+            when(filterTitlesUseCase.execute(any(), any(), any(), any(), eq(SortCriteria.MOST_READ), any(Pageable.class), org.mockito.ArgumentMatchers.isNull(), eq(0L)))
                     .thenReturn(new PageImpl<>(List.of()));
 
             mockMvc.perform(get("/api/titles/filter").param("sort", "INVALIDO"))
@@ -284,7 +298,7 @@ class TitleControllerTest {
         void deveFiltrarPorStatusEAdult() throws Exception {
             var titles = List.of(buildTitle("t1"));
 
-            when(filterTitlesUseCase.execute(any(), eq("ONGOING"), eq(false), any(), eq(SortCriteria.MOST_READ), any(Pageable.class), org.mockito.ArgumentMatchers.isNull()))
+            when(filterTitlesUseCase.execute(any(), eq("ONGOING"), eq(false), any(), eq(SortCriteria.MOST_READ), any(Pageable.class), org.mockito.ArgumentMatchers.isNull(), eq(0L)))
                     .thenReturn(new PageImpl<>(titles));
 
             mockMvc.perform(get("/api/titles/filter")

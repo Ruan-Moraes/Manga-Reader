@@ -1,10 +1,11 @@
 package com.toonlira.presentation.user.controller;
 
+import static com.toonlira.shared.web.PageableArgumentResolver.pageRequest;
+
 import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -131,7 +132,8 @@ public class UserController {
     }
 
     @DeleteMapping("/me")
-    @Operation(summary = "Excluir conta", description = "Desativa e anonimiza a conta do usuário autenticado (irreversível)")
+    @Operation(summary = "Excluir conta", description = "Desativa e anonimiza a conta do usuário autenticado "
+            + "e revoga as sessões. A limpeza do histórico e do grafo social ocorre em segundo plano.")
     public ResponseEntity<Void> deleteMyAccount(Authentication auth) {
         UUID userId = (UUID) auth.getPrincipal();
 
@@ -343,7 +345,7 @@ public class UserController {
         UUID viewerUserId = auth != null ? (UUID) auth.getPrincipal() : null;
 
         Page<Comment> comments = getUserCommentsUseCase.execute(id, viewerUserId,
-                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt")));
+                pageRequest(page, size, Sort.by(Sort.Direction.DESC, "createdAt")));
 
         Page<EnrichedProfileResponse.CommentSummaryResponse> response = comments.map(c ->
                 new EnrichedProfileResponse.CommentSummaryResponse(
@@ -364,7 +366,7 @@ public class UserController {
         UUID viewerUserId = auth != null ? (UUID) auth.getPrincipal() : null;
 
         Page<ViewHistory> history = getUserViewHistoryUseCase.execute(
-                id, viewerUserId, PageRequest.of(page, size));
+                id, viewerUserId, pageRequest(page, size));
 
         Page<EnrichedProfileResponse.ViewHistoryItemResponse> response = history.map(vh ->
                 new EnrichedProfileResponse.ViewHistoryItemResponse(

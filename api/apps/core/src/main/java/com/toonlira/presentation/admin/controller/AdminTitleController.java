@@ -1,6 +1,7 @@
 package com.toonlira.presentation.admin.controller;
 
-import org.springframework.data.domain.PageRequest;
+import static com.toonlira.shared.web.PageableArgumentResolver.pageRequest;
+
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -72,7 +73,7 @@ public class AdminTitleController {
     ) {
         var dir = "asc".equalsIgnoreCase(direction) ? Sort.Direction.ASC : Sort.Direction.DESC;
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by(dir, sort));
+        Pageable pageable = pageRequest(page, size, Sort.by(dir, sort));
 
         var result = listAdminTitlesUseCase.execute(search, pageable);
 

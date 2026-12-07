@@ -4,10 +4,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import org.bson.Document;
+import org.bson.types.ObjectId;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +25,9 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.test.context.ActiveProfiles;
 
 import com.toonlira.application.manga.port.TitleRepositoryPort;
+import com.toonlira.application.manga.port.TitleRepositoryPort.TitleFilters;
+import com.toonlira.domain.category.valueobject.SortCriteria;
+import com.toonlira.shared.domain.i18n.LocalizedString;
 import com.toonlira.domain.manga.entity.Title;
 import com.toonlira.infrastructure.persistence.mongo.MongoTestContainerConfig;
 
@@ -67,6 +77,80 @@ class TitleRepositoryAdapterTest {
                 .createdAt(LocalDateTime.of(2024, 3, 1, 0, 0))
                 .updatedAt(LocalDateTime.of(2024, 3, 1, 0, 0))
                 .build());
+    }
+
+    @Nested
+    @DisplayName("findByFilters com paginação")
+    class FilterPage {
+        private final TitleFilters noFilters = new TitleFilters(null, null, null, null);
+        private final List<Locale> locales = List.of(Locale.US, Locale.forLanguageTag("pt-BR"));
+
+        @ParameterizedTest
+        @CsvSource({
+                "MOST_READ, One Piece, Naruto, Death Note",
+                "ASCENSION, Death Note, Naruto, One Piece",
+                "MOST_RECENT, Death Note, One Piece, Naruto",
+                "MOST_RATED, Naruto, One Piece, Death Note",
+                "ALPHABETICAL, One Piece, Death Note, Naruto"
+        })
+        void ordersUsingLegacyValuesAndPaginates(
+                SortCriteria sort, String first, String second, String third) {
+            naruto.setPopularity("900 views");
+            onePiece.setPopularity("1,250.5");
+            deathNote.setPopularity("2..4");
+            naruto.setName(LocalizedString.of(Map.of("pt-BR", "Naruto", "en-US", "zulu")));
+            onePiece.setName(LocalizedString.of(Map.of("pt-BR", "One Piece", "en-US", "alpha")));
+            mongoTemplate.save(naruto);
+            mongoTemplate.save(onePiece);
+            mongoTemplate.save(deathNote);
+            mongoTemplate.dropCollection("reviews_aggregate");
+            var reviews = mongoTemplate.getCollection("reviews_aggregate");
+            reviews.insertOne(new Document("_id", new ObjectId(naruto.getId())).append("ratingAverage", 4.5));
+            reviews.insertOne(new Document("_id", new ObjectId(onePiece.getId())).append("ratingAverage", 3.0));
+
+            var pageOne = titleRepository.findByFilters(noFilters, sort, 0, locales, PageRequest.of(0, 2));
+            var pageTwo = titleRepository.findByFilters(noFilters, sort, 0, locales, PageRequest.of(1, 2));
+            var beyond = titleRepository.findByFilters(noFilters, sort, 0, locales, PageRequest.of(2, 2));
+
+            assertThat(pageOne.getContent()).extracting(t -> t.getName().resolve(Locale.forLanguageTag("pt-BR")))
+                    .containsExactly(first, second);
+            assertThat(pageTwo.getContent()).extracting(t -> t.getName().resolve(Locale.forLanguageTag("pt-BR")))
+                    .containsExactly(third);
+            assertThat(beyond.getContent()).isEmpty();
+            assertThat(beyond.getTotalElements()).isEqualTo(3);
+        }
+
+        @Test
+        void combinesFiltersAndMatchesObjectIds() {
+            naruto.setStatus("ONGOING");
+            onePiece.setStatus("ONGOING");
+            onePiece.setAdult(true);
+            mongoTemplate.save(naruto);
+            mongoTemplate.save(onePiece);
+
+            var filters = new TitleFilters(List.of("Action", "Adventure"), "ongoing", false,
+                    List.of(naruto.getId(), onePiece.getId(), deathNote.getId()));
+            var result = titleRepository.findByFilters(filters, null, 0, locales, PageRequest.of(0, 5));
+
+            assertThat(result.getContent()).extracting(Title::getId).containsExactly(naruto.getId());
+            assertThat(result.getTotalElements()).isEqualTo(1);
+        }
+
+        @Test
+        void randomOrderIsRepeatableWithoutOverlappingPages() {
+            for (int index = 0; index < 20; index++) {
+                mongoTemplate.save(Title.builder().build());
+            }
+            var first = titleRepository.findByFilters(noFilters, SortCriteria.RANDOM, 42, locales, PageRequest.of(0, 12));
+            var second = titleRepository.findByFilters(noFilters, SortCriteria.RANDOM, 42, locales, PageRequest.of(1, 12));
+            var repeat = titleRepository.findByFilters(noFilters, SortCriteria.RANDOM, 42, locales, PageRequest.of(0, 12));
+            var differentSeed = titleRepository.findByFilters(noFilters, SortCriteria.RANDOM, 43, locales, PageRequest.of(0, 12));
+
+            var firstIds = first.getContent().stream().map(Title::getId).toList();
+            assertThat(second.getContent()).extracting(Title::getId).hasSize(11).doesNotContainAnyElementsOf(firstIds);
+            assertThat(repeat.getContent()).extracting(Title::getId).containsExactlyElementsOf(firstIds);
+            assertThat(differentSeed.getContent().stream().map(Title::getId).toList()).isNotEqualTo(firstIds);
+        }
     }
 
     @Nested

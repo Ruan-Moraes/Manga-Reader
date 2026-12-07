@@ -49,9 +49,6 @@ public class PageableArgumentResolver implements HandlerMethodArgumentResolver {
 
         int page = parseInt(webRequest.getParameter("page"), DEFAULT_PAGE);
         int size = parseInt(webRequest.getParameter("size"), defaultSize);
-        if (page < 0 || size < 1 || size > MAX_SIZE) {
-            throw new BusinessRuleException("Page must be non-negative and size must be between 1 and " + MAX_SIZE, 400);
-        }
 
         String sortField = defaultSort;
         String direction = defaultDirection;
@@ -74,7 +71,22 @@ public class PageableArgumentResolver implements HandlerMethodArgumentResolver {
                 ? Sort.Direction.ASC
                 : Sort.Direction.DESC;
 
-        return PageRequest.of(page, size, Sort.by(dir, sortField));
+        return pageRequest(page, size, Sort.by(dir, sortField));
+    }
+
+    public static PageRequest pageRequest(int page, int size) {
+        return pageRequest(page, size, Sort.unsorted());
+    }
+
+    public static PageRequest pageRequest(int page, int size, Sort sort) {
+        validatePageSize(page, size);
+        return PageRequest.of(page, size, sort);
+    }
+
+    public static void validatePageSize(int page, int size) {
+        if (page < 0 || size < 1 || size > MAX_SIZE) {
+            throw new BusinessRuleException("Page must be non-negative and size must be between 1 and " + MAX_SIZE, 400);
+        }
     }
 
     private static int parseInt(String value, int fallback) {

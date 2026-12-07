@@ -1,11 +1,12 @@
 package com.toonlira.presentation.admin.controller;
 
+import static com.toonlira.shared.web.PageableArgumentResolver.pageRequest;
+
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.time.Instant;
 
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -55,7 +56,7 @@ public class AdminChapterController {
         String field = switch (sort) { case "publishedAt", "updatedAt", "displayOrder", "number" -> sort; default -> "number"; };
         Sort.Direction dir = "desc".equalsIgnoreCase(direction) ? Sort.Direction.DESC : Sort.Direction.ASC;
         var result = useCase.list(titleId, status, search, publishedFrom, publishedTo, includeDeleted,
-                PageRequest.of(page, Math.min(size, 1000), Sort.by(dir, field)));
+                pageRequest(page, size, Sort.by(dir, field)));
         var content = enrichment.execute(result.getContent()).stream().map(mapper::toResponse).toList();
         var response = new org.springframework.data.domain.PageImpl<>(
                 content, result.getPageable(), result.getTotalElements());

@@ -32,6 +32,13 @@ class PageableArgumentResolverTest {
     @Mock
     private NativeWebRequest request;
 
+    @ParameterizedTest
+    @CsvSource({"-1,20", "0,0", "0,1001"})
+    void manualPageRequestsUseTheSameLimits(int page, int size) {
+        assertThatThrownBy(() -> PageableArgumentResolver.pageRequest(page, size))
+                .isInstanceOf(BusinessRuleException.class);
+    }
+
     @SuppressWarnings("unused")
     static class Sample {
         void plain(Pageable p) {

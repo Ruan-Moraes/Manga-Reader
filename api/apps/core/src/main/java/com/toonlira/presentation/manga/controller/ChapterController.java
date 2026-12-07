@@ -1,6 +1,7 @@
 package com.toonlira.presentation.manga.controller;
 
-import org.springframework.data.domain.PageRequest;
+import static com.toonlira.shared.web.PageableArgumentResolver.pageRequest;
+
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
@@ -52,7 +53,7 @@ public class ChapterController {
     ) {
         var dir = "desc".equalsIgnoreCase(direction)
                 ? Sort.Direction.DESC : Sort.Direction.ASC;
-        Pageable pageable = PageRequest.of(page, size, Sort.by(dir, "number"));
+        Pageable pageable = pageRequest(page, size, Sort.by(dir, "number"));
 
         UUID userId = currentUserId(authentication);
         var result = getChaptersByTitleUseCase.execute(titleId, pageable, userId)

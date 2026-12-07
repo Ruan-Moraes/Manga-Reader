@@ -1,8 +1,9 @@
 package com.toonlira.presentation.admin.controller;
 
+import static com.toonlira.shared.web.PageableArgumentResolver.pageRequest;
+
 import java.util.UUID;
 
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
@@ -71,7 +72,7 @@ public class AdminSubscriptionController {
     ) {
         var dir = "asc".equalsIgnoreCase(direction) ? Sort.Direction.ASC : Sort.Direction.DESC;
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by(dir, sort));
+        Pageable pageable = pageRequest(page, size, Sort.by(dir, sort));
 
         SubscriptionStatus statusFilter = (status != null && !status.isBlank())
                 ? SubscriptionStatus.valueOf(status.toUpperCase())
@@ -125,7 +126,7 @@ public class AdminSubscriptionController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size
     ) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "period"));
+        Pageable pageable = pageRequest(page, size, Sort.by(Sort.Direction.ASC, "period"));
 
         var result = listPlansUseCase.execute(pageable);
 
@@ -165,7 +166,7 @@ public class AdminSubscriptionController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size
     ) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        Pageable pageable = pageRequest(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
 
         var result = auditLogsUseCase.executeBySubscription(id, pageable);
 

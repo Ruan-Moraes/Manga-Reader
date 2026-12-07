@@ -121,13 +121,15 @@ public class TitleController {
     }
 
     @GetMapping("/filter")
-    @Operation(summary = "Busca avançada", description = "Filtra títulos por gêneros, status, conteúdo adulto e critério de ordenação")
+    @Operation(summary = "Busca avançada", description = "Filtra títulos por gêneros, status, conteúdo adulto e critério de ordenação. "
+            + "Para RANDOM, envie o mesmo randomSeed em todas as páginas; o padrão é 0.")
     public ResponseEntity<ApiResponse<PageResponse<TitleResponse>>> filter(
             @RequestParam(required = false) List<String> genres,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) Boolean adult,
             @RequestParam(required = false) Long authorId,
-            @RequestParam(required = false, defaultValue = "MOST_READ") String sort,
+            @RequestParam(defaultValue = "MOST_READ") String sort,
+            @RequestParam(defaultValue = "0") long randomSeed,
             @PageParams(defaultSort = "name", defaultDirection = "asc",
                     ignoreRequestSort = true)
             Pageable pageable,
@@ -141,7 +143,7 @@ public class TitleController {
             sortCriteria = SortCriteria.MOST_READ;
         }
 
-        var result = filterTitlesUseCase.execute(genres, status, adult, authorId, sortCriteria, pageable, userId);
+        var result = filterTitlesUseCase.execute(genres, status, adult, authorId, sortCriteria, pageable, userId, randomSeed);
 
         return ResponseEntity.ok(ApiResponse.success(PageResponse.from(mapWithStats(result))));
     }

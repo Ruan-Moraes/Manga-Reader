@@ -107,15 +107,7 @@ public class LocaleResolutionService {
             return "";
         }
 
-        for (Locale loc : currentContentLocales()) {
-            String hit = field.resolveOrNull(loc);
-
-            if (hit != null) {
-                return hit;
-            }
-        }
-
-        return field.resolve(currentLocale());
+        return field.resolvePreferred(currentContentLocales());
     }
 
     public List<String> resolve(LocalizedStringList field) {

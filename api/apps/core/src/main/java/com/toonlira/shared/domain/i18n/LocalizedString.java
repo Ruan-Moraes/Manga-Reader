@@ -2,6 +2,7 @@ package com.toonlira.shared.domain.i18n;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -90,6 +91,16 @@ public final class LocalizedString {
                 .filter(v -> v != null && !v.isBlank())
                 .findFirst()
                 .orElse("");
+    }
+
+    public String resolvePreferred(List<Locale> locales) {
+        for (Locale locale : locales) {
+            String hit = resolveOrNull(locale);
+            if (hit != null) {
+                return hit;
+            }
+        }
+        return resolve(null);
     }
 
     public String resolveOrNull(Locale locale) {

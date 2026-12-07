@@ -1,6 +1,7 @@
 package com.toonlira.presentation.publisher.controller;
 
-import org.springframework.data.domain.PageRequest;
+import static com.toonlira.shared.web.PageableArgumentResolver.pageRequest;
+
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
@@ -42,7 +43,7 @@ public class PublisherController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size
     ) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "name"));
+        Pageable pageable = pageRequest(page, size, Sort.by(Sort.Direction.ASC, "name"));
 
         var result = listPublishersUseCase.execute(name, pageable);
         var mapped = result.map(PublisherMapper::toResponse);

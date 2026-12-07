@@ -61,6 +61,21 @@ PostgreSQL, MongoDB e Neo4j possuem transações independentes. Operações entr
 tecnologias não são atomicamente distribuídas; use cases, eventos e jobs de
 reconciliação tratam as janelas de divergência conhecidas.
 
+### Encerramento de conta e sessões
+
+A exclusão desativa e anonimiza a conta, revoga suas sessões e grava a
+pendência de limpeza em `account_cleanup_queue` na mesma transação PostgreSQL.
+A chave primária `user_id` garante uma tarefa por conta e referencia `users.id`
+com `ON DELETE CASCADE`. Um índice em `(next_attempt_at, user_id)` atende a
+seleção do próximo lote. O job limpa as projeções privadas no MongoDB e remove
+o nó social no Neo4j. A tarefa só é removida após o sucesso dos dois bancos e
+pode ser repetida após falhas ou reinício. As remoções são idempotentes.
+As consultas ocultam histórico e conexões sociais assim que a conta é desativada.
+
+Login, rotação, logout, redefinição de senha e exclusão coordenam a emissão e
+a revogação de sessões pelo bloqueio da linha do usuário. A redefinição valida
+o estado da senha com esse bloqueio já adquirido.
+
 ### Feed de últimos lançamentos
 
 `GET /api/releases` consulta capítulos públicos no MongoDB por janela de
@@ -212,6 +227,14 @@ de obras, enquanto `entities/author`, `entities/publisher` e `entities/group`
 mantêm seus contratos de leitura. `widgets/header` apenas compõe a mesma feature
 nas disposições desktop e mobile. O histórico contém no máximo seis termos e
 permanece local ao navegador.
+
+### Filtros do catálogo
+
+Na busca avançada (`/api/titles/filter`), data, popularidade, nota e ordem
+aleatória são paginadas no MongoDB. A ordem alfabética lê uma projeção de IDs
+e nomes, resolve as traduções com uma única lista de idiomas e carrega os
+documentos completos da página solicitada. Em `RANDOM`, mantenha `randomSeed`
+igual entre páginas para conservar a ordem (padrão `0`).
 
 ### API Response Patterns
 

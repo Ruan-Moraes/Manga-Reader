@@ -1,9 +1,10 @@
 package com.toonlira.presentation.author.controller;
 
+import static com.toonlira.shared.web.PageableArgumentResolver.pageRequest;
+
 import java.util.List;
 import java.util.UUID;
 
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
@@ -47,7 +48,7 @@ public class AuthorController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size
     ) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.ASC, "name"));
+        Pageable pageable = pageRequest(page, size, Sort.by(Sort.Direction.ASC, "name"));
 
         var result = listAuthorsUseCase.execute(name, pageable);
         var mapped = result.map(AuthorMapper::toResponse);

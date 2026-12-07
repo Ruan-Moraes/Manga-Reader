@@ -2,12 +2,14 @@ package com.toonlira.application.manga.port;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Map;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import com.toonlira.domain.category.valueobject.SortCriteria;
 import com.toonlira.domain.manga.entity.Title;
 
 /**
@@ -29,14 +31,10 @@ public interface TitleRepositoryPort {
 
     List<Title> findByGenresContainingAll(List<String> genres);
 
-    List<Title> findByFilters(List<String> genres, String status, Boolean adult);
+    record TitleFilters(List<String> genres, String status, Boolean adult, Collection<String> authorTitleIds) {}
 
-    /**
-     * Como {@link #findByFilters(List, String, Boolean)}, mas restringe o resultado
-     * aos {@code restrictIds} ({@code _id $in}). {@code null} = sem restrição.
-     */
-    List<Title> findByFilters(List<String> genres, String status, Boolean adult,
-                              Collection<String> restrictIds);
+    Page<Title> findByFilters(TitleFilters filters, SortCriteria sort, long randomSeed,
+                              List<Locale> contentLocales, Pageable pageable);
 
     Title save(Title title);
 

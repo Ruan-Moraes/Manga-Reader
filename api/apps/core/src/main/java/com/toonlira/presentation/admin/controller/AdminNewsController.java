@@ -1,6 +1,8 @@
 package com.toonlira.presentation.admin.controller;
 
-import org.springframework.data.domain.PageRequest;
+import static com.toonlira.shared.web.PageableArgumentResolver.pageRequest;
+import static com.toonlira.shared.web.PageableArgumentResolver.validatePageSize;
+
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -67,8 +69,9 @@ public class AdminNewsController {
             case "title", "category", "views", "status", "publishedAt", "scheduledAt", "updatedAt" -> sort;
             default -> throw new IllegalArgumentException("Ordenação de notícias inválida: " + sort);
         };
+        validatePageSize(page, size);
 
-        Pageable pageable = PageRequest.of(page, Math.min(Math.max(size, 1), 100), Sort.by(dir, sortField));
+        Pageable pageable = pageRequest(page, Math.min(size, 100), Sort.by(dir, sortField));
 
         var result = listAdminNewsUseCase.execute(search, NewsStatus.fromValue(status),
                 category == null || category.isBlank() ? null : NewsCategory.fromValue(category), pageable);
