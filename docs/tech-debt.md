@@ -148,8 +148,8 @@ do antigo `pending-tasks.md` (cuja maior parte já estava resolvida/stale). Todo
 - **Grafo**: `SocialGraphPort` (application/social) + `SocialGraphNeo4jAdapter`
   (`Neo4jClient` + Cypher explícito, sem OGM): nó mínimo `(:UserNode {userId})` lazy
   via MERGE, aresta `[:FOLLOWS {since}]`, contagens+`isFollowing` em 1 round-trip,
-  listas paginadas `r.since DESC`, `DETACH DELETE` no delete de conta (chamado antes
-  do save JPA no `DeleteAccountUseCase`).
+  listas paginadas `r.since DESC` e `DETACH DELETE` pelo job de limpeza após a
+  desativação da conta no PostgreSQL.
 - **Seguidores/seguindo**: `Follow/Unfollow/GetFollowers/GetFollowingUseCase`
   (self-follow 409, alvo ativo, hidratação batch do Postgres preservando ordem,
   desativados filtrados) + `FollowController` (`POST/DELETE /api/users/{id}/follow`,

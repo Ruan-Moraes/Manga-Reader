@@ -54,6 +54,10 @@ public class RecordViewHistoryUseCase {
     public void execute(UUID userId, String titleId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
+        if (user.isDeactivated()) {
+            return;
+        }
+
         UserProfileSettings settings = profileSettingsResolver.getOrDefault(user);
 
         if (settings.getViewHistoryVisibility() == VisibilitySetting.DO_NOT_TRACK) {

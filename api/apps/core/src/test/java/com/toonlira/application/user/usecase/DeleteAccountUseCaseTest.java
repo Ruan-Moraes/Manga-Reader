@@ -22,13 +22,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.toonlira.application.group.port.GroupRepositoryPort;
 import com.toonlira.application.auth.port.RefreshTokenRepositoryPort;
-import com.toonlira.application.user.port.ReadingProgressRepositoryPort;
+import com.toonlira.application.user.port.AccountCleanupQueue;
 import com.toonlira.application.user.port.UserRepositoryPort;
-import com.toonlira.application.user.port.ReleaseFeedViewRepositoryPort;
 import com.toonlira.domain.group.entity.Group;
 import com.toonlira.domain.group.entity.GroupUser;
 import com.toonlira.domain.group.valueobject.GroupUserType;
-import com.toonlira.application.social.port.SocialGraphPort;
 import com.toonlira.domain.user.entity.User;
 import com.toonlira.shared.exception.ResourceNotFoundException;
 
@@ -40,19 +38,10 @@ class DeleteAccountUseCaseTest {
     private UserRepositoryPort userRepository;
 
     @Mock
-    private ClearTrackedHistoryUseCase clearTrackedHistoryUseCase;
-
-    @Mock
-    private ReadingProgressRepositoryPort readingProgressRepository;
-
-    @Mock
-    private ReleaseFeedViewRepositoryPort releaseFeedViews;
+    private AccountCleanupQueue cleanupQueue;
 
     @Mock
     private GroupRepositoryPort groupRepository;
-
-    @Mock
-    private SocialGraphPort socialGraph;
 
     @Mock
     private RefreshTokenRepositoryPort refreshTokens;
@@ -72,7 +61,7 @@ class DeleteAccountUseCaseTest {
     }
 
     @Test
-    @DisplayName("Deve remover vínculos, apagar histórico e desativar conta")
+    @DisplayName("Deve remover vínculos, desativar conta e enfileirar limpeza")
     void deveExcluirConta() {
         User user = user();
 
@@ -80,32 +69,30 @@ class DeleteAccountUseCaseTest {
         group.getGroupUsers().add(GroupUser.builder()
                 .group(group).user(user).type(GroupUserType.MEMBER).build());
 
-        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+        when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.of(user));
         when(groupRepository.findGroupsByMemberUserId(USER_ID)).thenReturn(new ArrayList<>(List.of(group)));
 
         useCase.execute(USER_ID);
 
         assertThat(group.getGroupUsers()).isEmpty();
         verify(groupRepository).save(group);
-        verify(clearTrackedHistoryUseCase).execute(USER_ID.toString());
-        verify(readingProgressRepository).deleteAllByUserId(USER_ID.toString());
-        verify(releaseFeedViews).deleteAllByUserId(USER_ID.toString());
 
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(captor.capture());
         assertThat(captor.getValue().isDeactivated()).isTrue();
         verify(refreshTokens).revokeAllForUser(USER_ID);
+        verify(cleanupQueue).enqueue(USER_ID);
     }
 
     @Test
     @DisplayName("Deve lançar exceção quando usuário não existe")
     void deveLancarQuandoUsuarioInexistente() {
-        when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
+        when(userRepository.findByIdForUpdate(USER_ID)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> useCase.execute(USER_ID))
                 .isInstanceOf(ResourceNotFoundException.class);
 
         verify(userRepository, never()).save(any());
-        verify(clearTrackedHistoryUseCase, never()).execute(any());
+        verify(cleanupQueue, never()).enqueue(any());
     }
 }

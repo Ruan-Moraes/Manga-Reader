@@ -81,6 +81,17 @@ class RecordViewHistoryUseCaseTest {
         return user;
     }
 
+    @Test
+    void skipsHistoryWritesForDeactivatedAccounts() {
+        User user = buildUser(VisibilitySetting.PUBLIC);
+        user.setDeactivated(true);
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+
+        recordViewHistoryUseCase.execute(USER_ID, TITLE_ID);
+
+        verify(viewHistoryRepository, never()).save(any());
+    }
+
     @Nested
     @DisplayName("Criação de nova entrada")
     class NovaEntrada {

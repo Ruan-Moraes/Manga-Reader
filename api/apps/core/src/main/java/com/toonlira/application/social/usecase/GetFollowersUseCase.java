@@ -30,6 +30,10 @@ public class GetFollowersUseCase {
     private final UserRepositoryPort userRepository;
 
     public Page<UserSummary> execute(UUID userId, Pageable pageable) {
+        if (userRepository.findById(userId).filter(User::isDeactivated).isPresent()) {
+            return Page.empty(pageable);
+        }
+
         Page<UUID> ids = socialGraph.listFollowers(userId, pageable);
 
         return new PageImpl<>(hydrate(ids.getContent(), userRepository), pageable, ids.getTotalElements());

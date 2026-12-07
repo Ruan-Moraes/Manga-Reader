@@ -113,7 +113,8 @@ public class GetEnrichedProfileUseCase {
 
         List<ViewHistory> recentHistory = null;
 
-        if (settings.getViewHistoryVisibility() != VisibilitySetting.DO_NOT_TRACK
+        if (!user.isDeactivated()
+                && settings.getViewHistoryVisibility() != VisibilitySetting.DO_NOT_TRACK
                 && (isOwner || settings.getViewHistoryVisibility() == VisibilitySetting.PUBLIC)) {
             var page = viewHistoryRepository.findByUserIdOrderByViewedAtDesc(userIdStr,
                     PageRequest.of(0, 10));
@@ -135,7 +136,8 @@ public class GetEnrichedProfileUseCase {
         }
 
         // DT-48: contagens + isFollowedByMe em 1 round-trip no grafo
-        ProfileSocial social = socialGraph.getProfileSocial(targetUserId, viewerUserId);
+        ProfileSocial social = user.isDeactivated()
+                ? ProfileSocial.empty() : socialGraph.getProfileSocial(targetUserId, viewerUserId);
 
         return new EnrichedProfile(
                 user, stats, recommendations, recentComments, recentHistory,

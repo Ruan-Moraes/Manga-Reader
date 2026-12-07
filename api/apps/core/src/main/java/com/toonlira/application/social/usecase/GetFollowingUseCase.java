@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import com.toonlira.application.social.model.UserSummary;
 import com.toonlira.application.social.port.SocialGraphPort;
 import com.toonlira.application.user.port.UserRepositoryPort;
+import com.toonlira.domain.user.entity.User;
 
 import lombok.RequiredArgsConstructor;
 
@@ -24,6 +25,10 @@ public class GetFollowingUseCase {
     private final UserRepositoryPort userRepository;
 
     public Page<UserSummary> execute(UUID userId, Pageable pageable) {
+        if (userRepository.findById(userId).filter(User::isDeactivated).isPresent()) {
+            return Page.empty(pageable);
+        }
+
         Page<UUID> ids = socialGraph.listFollowing(userId, pageable);
 
         return new PageImpl<>(GetFollowersUseCase.hydrate(ids.getContent(), userRepository), pageable, ids.getTotalElements());

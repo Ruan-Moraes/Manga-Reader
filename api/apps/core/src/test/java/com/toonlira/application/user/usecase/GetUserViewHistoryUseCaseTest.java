@@ -130,6 +130,17 @@ class GetUserViewHistoryUseCaseTest {
     }
 
     @Test
+    void hidesHistoryFromDeactivatedAccountsWhileCleanupIsPending() {
+        UUID targetId = UUID.randomUUID();
+        User user = buildUser(targetId);
+        user.setDeactivated(true);
+        when(getUserProfileUseCase.execute(targetId)).thenReturn(user);
+
+        assertThat(useCase.execute(targetId, null, pageable)).isEmpty();
+        verify(viewHistoryRepository, never()).findByUserIdOrderByViewedAtDesc(any(), any());
+    }
+
+    @Test
     @DisplayName("Propaga ResourceNotFoundException quando usuário não existe")
     void propagaQuandoUsuarioNaoExiste() {
         UUID targetId = UUID.randomUUID();

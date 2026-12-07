@@ -30,6 +30,10 @@ public class GetUserViewHistoryUseCase {
     public Page<ViewHistory> execute(UUID targetUserId, UUID viewerUserId, Pageable pageable) {
         User user = getUserProfileUseCase.execute(targetUserId);
 
+        if (user.isDeactivated()) {
+            return Page.empty(pageable);
+        }
+
         boolean isOwner = viewerUserId != null && viewerUserId.equals(targetUserId);
         UserProfileSettings settings = profileSettingsResolver.getOrDefault(user);
 

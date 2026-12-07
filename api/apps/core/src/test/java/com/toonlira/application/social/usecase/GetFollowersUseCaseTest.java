@@ -2,10 +2,13 @@ package com.toonlira.application.social.usecase;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
@@ -76,7 +79,7 @@ class GetFollowersUseCaseTest {
     }
 
     @Test
-    @DisplayName("Página vazia do grafo não consulta o Postgres")
+    @DisplayName("Página vazia do grafo não hidrata contas no Postgres")
     void paginaVaziaSemHidratacao() {
         Pageable pageable = PageRequest.of(0, 10);
         when(socialGraph.listFollowers(any(), any())).thenReturn(Page.empty(pageable));
@@ -84,6 +87,17 @@ class GetFollowersUseCaseTest {
         Page<UserSummary> result = useCase.execute(TARGET, pageable);
 
         assertThat(result.getContent()).isEmpty();
-        verifyNoInteractions(userRepository);
+        verify(userRepository, never()).findAllById(any());
+    }
+
+    @Test
+    void hidesFollowersAndFollowingForDeactivatedAccounts() {
+        Pageable pageable = PageRequest.of(0, 10);
+        when(userRepository.findById(TARGET))
+                .thenReturn(Optional.of(buildUser(TARGET, "removed", true)));
+
+        assertThat(useCase.execute(TARGET, pageable)).isEmpty();
+        assertThat(new GetFollowingUseCase(socialGraph, userRepository).execute(TARGET, pageable)).isEmpty();
+        verifyNoInteractions(socialGraph);
     }
 }

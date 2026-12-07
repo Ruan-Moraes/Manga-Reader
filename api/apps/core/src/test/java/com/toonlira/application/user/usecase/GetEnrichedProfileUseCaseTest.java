@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -112,6 +113,21 @@ class GetEnrichedProfileUseCaseTest {
         when(reviewRepository.countByUserId(USER_ID.toString())).thenReturn(3L);
         when(libraryRepository.countByUserIdAndList(eq(USER_ID), any(ReadingListType.class))).thenReturn(2L);
         when(recommendationRepository.findByUserIdOrderByPosition(USER_ID)).thenReturn(List.of());
+    }
+
+    @Test
+    void hidesHistoryAndSocialGraphForDeactivatedProfiles() {
+        User user = buildUser(VisibilitySetting.PRIVATE, VisibilitySetting.PUBLIC);
+        user.setDeactivated(true);
+        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+        stubStats();
+
+        EnrichedProfile result = getEnrichedProfileUseCase.execute(USER_ID, VIEWER_ID);
+
+        assertThat(result.recentHistory()).isNull();
+        assertThat(result.social().following()).isZero();
+        assertThat(result.social().followers()).isZero();
+        verifyNoInteractions(viewHistoryRepository, socialGraph);
     }
 
     @Nested
