@@ -154,6 +154,8 @@ Consulte [`docs/deployment-plan.md`](docs/deployment-plan.md) e as pendências e
 
 ## Documentação
 
+- [Por onde retomar o Toonlira — diagnóstico e plano de execução](relatorios/README.md)
+
 Os guias em `docs/` são normativos. Antes de modificar uma área, consulte o
 [índice da documentação](docs/README.md) e o README do módulo correspondente.
 
