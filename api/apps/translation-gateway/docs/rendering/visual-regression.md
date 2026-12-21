@@ -543,3 +543,43 @@ Há apenas uma ocorrência positiva confirmada no corpus. Um desenho que se
 pareça com o glifo e satisfaça as condições geométricas ainda pode causar
 um falso positivo. Os dois sinais mais abaixo, fora da leitura confirmada,
 permanecem visíveis. A limpeza não confirma o sentido de “Ah, ah!”.
+
+### Conferência de sinais fora da leitura
+
+Abaixo da segunda linha da p06 há dois arcos de tamanho decrescente.
+A posição sugere uma continuação da reação, mas também é compatível com
+um recurso gráfico de expressão. A caixa ampla do detector inclui
+outras inscrições e parte da ilustração. Ela cobre só 55,6% e 55,0%
+da tinta dos dois arcos, respectivamente. Nenhum dos dois intercepta
+as caixas do replay de OCR. Na prova alternativa, os 117 e 40 pixels
+escuros permaneceram com os mesmos níveis de cinza do original.
+A decisão foi preservar ambos.
+
+Para comparar outro par, escolha um ponto de tinta de cada componente no
+original. Execute em `api/apps/translation-gateway` com NumPy, Pillow e
+OpenCV para Python. A opção `--rendered` é facultativa e recebe o PNG da
+mesma página, nas dimensões originais. Neste exemplo, `revised` é o
+diretório absoluto da prova de entradas revisadas.
+
+```bash
+review="$(mktemp -d)"
+python3 scripts/regression/paired_marks.py ubunchu-ja-ch01/p06.png 840 175 843 199 \
+  --rendered "$revised/p06.png" --output "$review"
+python3 -m unittest discover -s scripts/regression -p 'test_*.py'
+```
+
+O arquivo `matches.png` mostra até dez recortes por sinal em ordem de
+semelhança. `matches.json` registra a cobertura, as comparações individuais
+e os pares com deslocamento e escala relativa semelhantes. As caixas usam
+x, y, largura e altura em pixels. A busca inclui os próprios exemplos.
+O script considera componentes de oito vizinhos abaixo de 128 em escala
+de cinza e compara suas máscaras normalizadas para 24 × 24 pelo coeficiente
+de Dice. Não tenta reconhecer caracteres, girar formas ou separar tinta
+unida a outra linha.
+
+Nas 50 páginas, com Dice mínimo de 0,65, houve 29 e 473 candidatos
+individuais, incluindo kana, letras latinas, pontuação e detalhes de arte.
+O único par foi a própria referência. A análise de sensibilidade com
+`--minimum-dice 0.55` retornou 239 e 1.455 candidatos e o mesmo par único.
+Esse parâmetro só afeta a busca local. A falta de outro exemplo não
+estabelece a função dos sinais e não autoriza estender a máscara.
