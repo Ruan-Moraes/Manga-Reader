@@ -846,3 +846,36 @@ da tradução foi alterado. A suavização fora da caixa pode deixar pontos
 claros. Os 49 outros PNGs e os 50 pares de métricas e geometria ficaram
 idênticos. Os alertas com componente inteiro passaram de 30 para 29.
 Ainda há 91 alertas de tinta porque o recorte inclui o contorno do balão.
+
+### Inicial vazada de legenda impressa
+
+Em digitalizações, a suavização de uma letra grande pode alcançar a
+moldura. A limpeza plana conserva então a inicial junto com a borda.
+Depois da limpeza e antes da composição, `OutlinedInitial` verifica a
+extremidade esquerda de linhas únicas com pelo menos oito maiúsculas,
+sem minúsculas, altura de 16 a 64 px e largura mínima de seis alturas.
+
+A busca exige um componente escuro intacto (luminância abaixo de 130,
+oito vizinhos) que ocupe pelo menos 75% da altura, com inclinação para
+a direita, miolo claro e pelo menos 90% dos pixels no polígono. O espaço
+interno precisa estar fechado para percursos de quatro vizinhos e não
+pode conter outra forma escura. Duas faixas consecutivas à direita
+precisam mostrar que a limpeza já removeu tinta na altura da linha.
+A cor de reposição vem do papel claro à direita em cada linha de pixels.
+Uma vizinhança de um pixel protege outros traços escuros.
+
+Os testes sintéticos cobrem a inicial com miolo de outra tonalidade,
+forma sólida, contato direto com a moldura, letra sem inclinação, falta
+de tinta removida ao lado, mistura de maiúsculas e minúsculas, amostra
+escura, contorno aberto e desenho interno. Essas verificações geométricas
+não reconhecem caracteres e ainda podem confundir um emblema vazado e
+inclinado com uma letra. A revisão visual continua necessária.
+
+Na comparação por mediana com 71b1ded2, apenas Wings Comics 61 página 4
+#1 mudou. A alteração atingiu 285 pixels em 18 × 23 px, entre eles os
+112 pixels do componente original abaixo de 130. Nenhum outro pixel
+abaixo desse limiar mudou. Na auditoria, que usa luminância abaixo de
+110, a tinta sinalizada caiu de 244 para 157 px. Restaram 115 px ligados
+ao exterior e 42 em componentes inteiros. O alerta permanece. As outras
+49 imagens e os 50 pares de arquivos de métricas e geometria ficaram
+idênticos.
