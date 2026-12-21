@@ -47,4 +47,21 @@ class FrameLinesTest {
             assertThat(image.getRGB(40, 53)).isEqualTo((gap < 0 ? Color.BLACK : Color.WHITE).getRGB());
         }
     }
+
+    @Test
+    void shortBoxRequiresFullRuleBeyondItsMarginsAndRestoresOnlyTheOriginalStrip() {
+        var image = new BufferedImage(160, 160, BufferedImage.TYPE_INT_RGB);
+        for (int y = 0; y < 160; y++) for (int x = 0; x < 160; x++) {
+            boolean full = x >= 40 && x < 120 && y >= 32 && y < 35;
+            boolean shortRun = x >= 40 && x < 119 && y >= 124 && y < 127;
+            image.setRGB(x, y, full || shortRun ? Color.BLACK.getRGB() : Color.WHITE.getRGB());
+        }
+        var frames = FrameLines.capture(image, new int[]{60, 30, 100, 130});
+        for (int x : new int[]{45, 80}) for (int y : new int[]{33, 125})
+            image.setRGB(x, y, Color.WHITE.getRGB());
+        frames.restore(image);
+        assertThat(image.getRGB(80, 33)).isEqualTo(Color.BLACK.getRGB());
+        assertThat(image.getRGB(80, 125)).isEqualTo(Color.WHITE.getRGB());
+        assertThat(image.getRGB(45, 33)).isEqualTo(Color.WHITE.getRGB());
+    }
 }

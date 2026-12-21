@@ -683,3 +683,24 @@ A revisão do recorte confirmou que a mudança não trouxe letras de volta.
 As outras 49 páginas, as métricas e a geometria do texto ficaram idênticas.
 Ainda há cortes à esquerda e na parte superior da mesma região. O teste
 com mediana não avalia a reconstrução pelo LaMa.
+
+### Divisórias longas em caixas curtas
+
+Para verificar uma reta, a busca começa com o comprimento da caixa de
+limpeza mais 6 px em cada ponta. Se essa janela tiver menos de 80 px,
+o leitor distribui a diferença entre as duas pontas, com o pixel ímpar
+no fim. Exige a reta contínua em toda a janela e aplica a mesma proporção
+mínima de papel claro ao percurso completo. Se a janela sair da página,
+descarta a candidata. Os pixels adicionais servem apenas para leitura.
+
+O teste sintético compara uma reta de 80 px com outra de 79 px que também
+atravessa a caixa. Ele verifica que a segunda continua descartada e que a
+restauração da primeira não alcança o contexto adicional.
+
+Em relação a ac8b0033, a única mudança nas 50 páginas foi a recuperação de
+268 pixels originais da divisória esquerda em Ubunchu p03 (4 × 67 px).
+O trecho recebeu uma verificação de igualdade exata em `.frames`. A janela
+anterior tinha 79 px. Os alertas de perda de traço passaram de 26 para 24
+porque os recortes das regiões 25 e 4 incluíam a mesma divisória. As
+métricas e a geometria do texto permaneceram idênticas. A curva superior
+que entra e sai pelo mesmo lado da caixa continua parcialmente apagada.

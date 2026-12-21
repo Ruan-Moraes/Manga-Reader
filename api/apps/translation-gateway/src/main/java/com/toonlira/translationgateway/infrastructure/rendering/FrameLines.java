@@ -23,7 +23,7 @@ record FrameLines(List<Strip> strips) {
         for (int dx : new int[]{1, -1}) for (int dy : new int[]{1, -1})
             corner(image, box, vertical, axis, dx, dy, strips);
         int from = box[axis] - EXTENSION, to = box[axis + 2] + EXTENSION;
-        if (from < 0 || to > (vertical ? image.getHeight() : image.getWidth()) || to - from < MIN_RUN) return;
+        if (from < 0 || to > (vertical ? image.getHeight() : image.getWidth())) return;
         int low = box[1 - axis], high = box[3 - axis];
         int edge = Math.min(20, (high - low) / 10);
         for (int offset = 0; offset < edge; offset++) {
@@ -78,9 +78,13 @@ record FrameLines(List<Strip> strips) {
 
     private static void captureRule(BufferedImage image, boolean vertical, int from, int to, int cross, List<Strip> strips) {
         if (cross < 6 || cross + 6 >= (vertical ? image.getWidth() : image.getHeight())) return;
+        // Small OCR boxes can cross long rules. Extend only the evidence window, never the restored strip.
+        int extra = Math.max(0, MIN_RUN - (to - from));
+        int first = from - extra / 2, limit = to + extra - extra / 2;
+        if (first < 0 || limit > (vertical ? image.getHeight() : image.getWidth())) return;
         int paper = 0;
         boolean previous = true, next = true;
-        for (int p = from; p < to; p++) {
+        for (int p = first; p < limit; p++) {
             if (light(image, vertical, p, cross) >= 110) return;
             // Require a second continuous parallel row or column. A fine grid also crosses the box.
             previous &= light(image, vertical, p, cross - 1) < 110;
@@ -88,7 +92,7 @@ record FrameLines(List<Strip> strips) {
             if (!previous && !next) return;
             if (light(image, vertical, p, cross - 6) > 200 && light(image, vertical, p, cross + 6) > 200) paper++;
         }
-        if (paper * 4 < (to - from) * 3) return;
+        if (paper * 4 < (limit - first) * 3) return;
         int x = vertical ? cross : from, y = vertical ? from : cross;
         int w = vertical ? 1 : to - from, h = vertical ? to - from : 1;
         strips.add(new Strip(x, y, w, h, image.getRGB(x, y, w, h, null, 0, w)));
