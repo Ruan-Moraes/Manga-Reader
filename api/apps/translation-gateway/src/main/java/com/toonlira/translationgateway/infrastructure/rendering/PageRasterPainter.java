@@ -239,8 +239,11 @@ public final class PageRasterPainter {
                 quad[2 * v] = vertices.get(v).x() * image.getWidth();
                 quad[2 * v + 1] = vertices.get(v).y() * image.getHeight();
             }
-            if (!inpainter.inpaint(image, new int[]{bounds.left() - INPAINT_MARGIN, bounds.top() - INPAINT_MARGIN,
-                bounds.right() + INPAINT_MARGIN, bounds.bottom() + INPAINT_MARGIN}, quad)) plans[i] = null;
+            int[] box = {bounds.left() - INPAINT_MARGIN, bounds.top() - INPAINT_MARGIN,
+                bounds.right() + INPAINT_MARGIN, bounds.bottom() + INPAINT_MARGIN};
+            var frames = FrameLines.capture(image, box);
+            if (!inpainter.inpaint(image, box, quad)) plans[i] = null;
+            else frames.restore(image);
         }
         for (int i = 0; i < plans.length; i++) {
             CleanBoxPainter.checkInterrupted();

@@ -121,10 +121,21 @@ class RealPageRegressionTest {
             var grown = new Rectangle(box); grown.grow(14, 14); allowed.add(grown);
         }
         int outside = RegionChecks.changedOutside(before, image, allowed);
+        // Independently annotated frame pixels must survive exactly, even inside OCR boxes.
+        var verifiedArt = new ArrayList<Rectangle>();
+        var frames = Path.of(fixture + ".frames");
+        if (Files.exists(frames)) {
+            for (var rect : mapper.readTree(Files.readAllBytes(frames))) {
+                var frame = new Rectangle(rect.get(0).asInt(), rect.get(1).asInt(), rect.get(2).asInt(), rect.get(3).asInt());
+                assertThat(frame.isEmpty()).isFalse();
+                assertThat(RegionChecks.identical(before, image, frame)).as("frame %s", frame).isTrue();
+                verifiedArt.add(frame);
+            }
+        }
         var observed = new ArrayList<int[]>();
         for (int i = 0; i < placements.size(); i++) {
             var placement = placements.get(i);
-            int residual = placement.overflow() ? 0 : RegionChecks.residualInk(before, image, regionBoxes.get(i));
+            int residual = placement.overflow() ? 0 : RegionChecks.residualInk(before, image, regionBoxes.get(i), verifiedArt);
             observed.add(new int[]{placement.overflow() ? 1 : 0, placement.fontSizePx(), residual});
         }
 

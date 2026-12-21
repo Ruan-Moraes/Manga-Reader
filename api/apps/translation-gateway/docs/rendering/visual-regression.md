@@ -626,3 +626,35 @@ tinta e um corte vizinho pode aparecer em mais de um recorte. Curvas,
 diagonais e resíduos sob o texto novo podem passar despercebidos.
 A razão de larguras requer atenção em créditos inclinados ou compostos
 por palavra. Mantenha a prova de entradas revisadas fora desta contagem.
+
+### Retas de moldura que atravessam a área de reconstrução
+
+A caixa de OCR pode incluir uma divisória inteira, mesmo quando a tradução
+cabe ao lado dela. Antes de chamar o reconstrutor, `FrameLines` guarda as
+retas escuras contínuas que atravessam a caixa já ampliada e avançam mais
+6 px em cada ponta. Após uma reconstrução bem-sucedida, restitui esses
+pixels antes da composição do texto. A máscara enviada ao modelo permanece
+igual. A proteção também vale para o preenchimento por mediana do replay.
+
+A busca cobre os 10% externos de cada lado, até 20 px. Exige pelo menos
+duas linhas paralelas adjacentes de 80 px contínuos com luminância
+abaixo de 110 e fundo claro (acima de 200)
+a 6 px dos dois lados em pelo menos 75% do percurso. A extensão reduz a
+chance de preservar uma haste contida no OCR. A verificação do fundo
+exclui faixas escuras largas. Curvas, linhas inclinadas, molduras em degrau
+e linhas sem contexto suficiente nas duas pontas ficam fora dessa regra.
+
+Os arquivos de teste `*.json.frames` contêm retângulos de arte verificados
+visualmente, em pixels (x, y, largura, altura). O teste exige igualdade
+exata com a imagem original em cada retângulo antes de separar esses pixels
+da contagem de resíduos de letras. Os limites de resíduos e as entradas
+congeladas não mudaram. Essas anotações não participam da renderização.
+
+Comparando com 5ecfe91f, 48 PNGs ficaram idênticos. Em Ubunchu p02 e p03,
+os 664 e 1.732 pixels alterados, respectivamente, voltaram à cor original.
+Além das três divisórias anotadas, houve recuperação de uma fileira da
+borda acima da legenda na p02. As métricas e as linhas desenhadas ficaram
+idênticas nas 50 páginas. Ainda há 26 regiões sinalizadas por perda de
+traços. Na p02 região 10 o indicador caiu de 540 para 135 pixels, e na p03
+regiões 0 e 16 caiu de 1.458 para 402 e de 883 para 207. A simulação por
+mediana ainda corta cabelo e traços inclinados.
