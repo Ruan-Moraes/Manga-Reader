@@ -334,6 +334,8 @@ public final class PageRasterPainter {
                 if (plan.grown()) fillBox(image, plan.clipBox(), region.argb());
                 // Letters of the source the mask kept as art (a stroke running out of the box) go with the others.
                 StrayLetters.erase(image, region, (x, y) -> before.pixel(image, x, y));
+                PairedPunctuation.erase(image, region.polygon(), region.region().sourceText(), region.argb(),
+                    (x, y) -> before.pixel(image, x, y));
                 // Never type over the source lettering: when the flat clean left too much of it where the new text goes
                 // (letters the mask took for art), the region is put back as it was and keeps its original.
                 if (leftover(before, image, region, plan.clipBox()) > MAX_LEFTOVER_INK) {

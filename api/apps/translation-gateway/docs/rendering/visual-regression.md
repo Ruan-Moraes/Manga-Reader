@@ -818,3 +818,31 @@ O próximo teste de limpeza deve separar pontuação isolada no papel de
 balões dos traços de borda e das ilustrações. Compare também com LaMa
 quando o modelo estiver disponível. As cores não alteram a renderização,
 os limites de alerta ou os recortes lado a lado.
+
+### Aspas junto ao contorno de um balão
+
+Na limpeza plana, a suavização pode unir uma aspa ao contorno mesmo
+quando os núcleos escuros estão separados. Antes de desenhar a tradução,
+`PairedPunctuation` verifica se uma linha do OCR começa com pontuação de
+abertura de citação e inclui uma de fechamento pelas categorias Unicode.
+A busca exige papel quase branco e pelo menos 96 px de largura.
+
+A candidata precisa estar intacta dentro do polígono, na faixa esquerda
+de 32 px, sem tocar o limite da busca. O componente de oito vizinhos é
+definido pela média RGB inferior a 128. Exige pelo menos 20 pixels,
+altura de 5 a 20 px e largura entre uma e duas vezes a altura. A máscara
+espelhada precisa alcançar Dice de pelo menos 0,90 com tinta original já
+removida na mesma altura na faixa direita. A limpeza se restringe à caixa
+da marca e preserva a suavização adjacente a outra tinta escura.
+
+Os testes cobrem o par confirmado, a falta de indicação no OCR, contato
+direto com o contorno, fechamento ainda presente, formas divergentes e
+fundo colorido. A regra não cobre aspas retas ou sinais sem par verificável.
+
+Contra dd675886, a comparação por mediana mudou 77 pixels em uma área
+de 13 × 9 px em Pepper & Carrot es ep24 p02 #11. Os 55 pixels do núcleo
+da abertura original foram limpos. Nenhum outro núcleo escuro ou pixel
+da tradução foi alterado. A suavização fora da caixa pode deixar pontos
+claros. Os 49 outros PNGs e os 50 pares de métricas e geometria ficaram
+idênticos. Os alertas com componente inteiro passaram de 30 para 29.
+Ainda há 91 alertas de tinta porque o recorte inclui o contorno do balão.
