@@ -439,3 +439,46 @@ da p06, sem atingir a borda. Contra a base 9fba6cc4, 44 PNGs ficaram
 idênticos. Os testes sintéticos em `PageRasterPainterTest` comparam título
 e fala na mesma geometria e verificam a borda de um balão oval. A revisão
 visual de linhas curtas, como na p03, continua necessária.
+
+## Prova separada das quatro ausências
+
+`RevisedInputsRenderTest` recompõe duas páginas inteiras sem editar as
+entradas ou as expectativas de `RealPageRegressionTest`. Para repetir a
+comparação em `api/`, com Java 25 e sem `UPDATE_VISUAL_FIXTURES`:
+
+```bash
+frozen="$(mktemp -d)"
+revised="$(mktemp -d)"
+DUMP_VISUAL="$frozen" DUMP_REVISED="$revised" ./mvnw -pl apps/translation-gateway -am test \
+  -Dtest=RealPageRegressionTest,CorpusOcrReplayTest,RevisedInputsRenderTest \
+  -Dsurefire.failIfNoSpecifiedTests=false &&
+  python3 apps/translation-gateway/scripts/regression/gallery.py "$frozen"
+echo "$frozen/index.html"
+echo "$revised/p04.png e $revised/p06.png"
+```
+
+| Entradas | Regiões | Texto contado | Ausências | Fontes pequenas |
+|---|---:|---:|---:|---:|
+| 50 páginas congeladas | 494 | 385 | 4 | 0 |
+| Apenas p04 com seleção de acepção | 26 | 18 | 0 | 0 |
+| Apenas p06 com OCR remontado e traduções de teste | 34 | 22 | 0 | 1 |
+
+A galeria e o arquivo de métricas cobrem apenas a primeira linha.
+A prova usa o mesmo preenchimento determinístico da galeria. Na p04,
+`JapaneseGlosses` recebe a resposta gravada inteira. O teste exige que
+só a tradução do índice 19 mude e que ela seja desenhada.
+
+Na p06, o teste lê a resposta binária e as detecções gravadas pelo mesmo
+caminho de `CorpusOcrReplayTest`. Usa os polígonos completos, calcula as
+classes com `LayoutInterpreter` e mantém os balões da página congelada.
+Reutiliza traduções por texto de origem único e completa os trechos
+alterados com exemplos em português e comandos literais. Verifica que
+os índices 8, 9, 13 e 18 recebem letras em vez de apenas desaparecerem
+da contagem. O encaixe não valida o sentido da inscrição junto ao rosto,
+as grafias do OCR ou uma futura resposta do provedor.
+
+O índice 25 da p06 passou de dois caracteres na entrada antiga (`おー`,
+índice 18) a um (`お`). A tradução continua igual. Com a nova geometria e
+contagem de caracteres, o critério de 40% exige 37 px e a mediana limita
+a fala a 33 px. O teste exige pelo menos 33 px e rejeita avisos novos em
+outras regiões. A prova histórica local usava outras entradas de teste.

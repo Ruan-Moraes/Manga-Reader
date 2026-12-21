@@ -12,11 +12,13 @@ import com.toonlira.translationgateway.domain.rendering.RenderedImage;
 import com.toonlira.translationgateway.infrastructure.json.GatewayJsonMapper;
 import com.toonlira.translationgateway.infrastructure.ocr.ClasspathLexicons;
 import java.awt.Rectangle;
+import java.awt.image.BufferedImage;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
 import javax.imageio.ImageIO;
@@ -71,25 +73,9 @@ class RealPageRegressionTest {
         var bubbles = new ArrayList<LayoutBox>();
         for (var box : root.path("bubbles")) bubbles.add(new LayoutBox(box.get(0).asDouble(), box.get(1).asDouble(), box.get(2).asDouble(), box.get(3).asDouble()));
         var language = root.path("sourceLanguage").asText();
-        var request = RegionChecks.request(image, language, texts).withBubbles(bubbles);
-        // Same hints as production: CaptionFilter on the detector classes (unknown never inpainted).
-        var lexicon = new ClasspathLexicons().forLanguage(language);
-        request = request.withCaptionHints(CaptionFilter.captions(request, lexicon, kinds))
-            .withLetteringHints(CaptionFilter.letterings(request, lexicon, kinds))
-            .withDrawnHints(CaptionFilter.drawn(request, lexicon, kinds));
-        // Deterministic stand-in for LaMa (the real model is not part of the regression): the box is filled with the
-        // median colour of the ring just outside it, as the model rebuilds plain paper.
-        Inpainter white = (raster, box, quad) -> {
-            int fill = RegionChecks.ringMedian(raster, box);
-            for (int y = Math.max(0, box[1]); y < Math.min(h, box[3]); y++)
-                for (int x = Math.max(0, box[0]); x < Math.min(w, box[2]); x++) raster.setRGB(x, y, fill);
-            return true;
-        };
         var before = RegionChecks.copy(original);
-        var placements = new PageRasterPainter(FONTS, white).paint(image, request);
-        // The worker turns the placements into the render manifest: what it rejects fails the page in production.
-        var manifest = RenderManifest.create(request,
-            new RenderedImage("image/webp", 1, w, h, "0".repeat(64)), placements);
+        var manifest = render(image, language, texts, bubbles, kinds);
+        var placements = manifest.regions();
         // DUMP_VISUAL=<dir>: save the render to look at it (diagnostics only).
         var dump = System.getenv("DUMP_VISUAL");
         if (dump != null) {
@@ -160,5 +146,28 @@ class RealPageRegressionTest {
             assertThat(values[2]).as(label + " source ink left")
                 .isLessThanOrEqualTo((int) Math.ceil(e.path("residualInk").asInt() * INK_TOLERANCE) + INK_SLACK);
         }
+    }
+
+    static RenderManifest render(BufferedImage image, String language, List<RegionChecks.Text> texts,
+                                 List<LayoutBox> bubbles, Map<UUID, String> kinds) {
+        int w = image.getWidth(), h = image.getHeight();
+        var request = RegionChecks.request(image, language, texts).withBubbles(bubbles);
+        // Same hints as production: CaptionFilter on the detector classes (unknown never inpainted).
+        var lexicon = new ClasspathLexicons().forLanguage(language);
+        request = request.withCaptionHints(CaptionFilter.captions(request, lexicon, kinds))
+            .withLetteringHints(CaptionFilter.letterings(request, lexicon, kinds))
+            .withDrawnHints(CaptionFilter.drawn(request, lexicon, kinds));
+        // Deterministic stand-in for LaMa (the real model is not part of the regression): the box is filled with the
+        // median colour of the ring just outside it, as the model rebuilds plain paper.
+        Inpainter white = (raster, box, quad) -> {
+            int fill = RegionChecks.ringMedian(raster, box);
+            for (int y = Math.max(0, box[1]); y < Math.min(h, box[3]); y++)
+                for (int x = Math.max(0, box[0]); x < Math.min(w, box[2]); x++) raster.setRGB(x, y, fill);
+            return true;
+        };
+        var placements = new PageRasterPainter(FONTS, white).paint(image, request);
+        // The worker turns the placements into the render manifest: what it rejects fails the page in production.
+        return RenderManifest.create(request,
+            new RenderedImage("image/webp", 1, w, h, "0".repeat(64)), placements);
     }
 }
