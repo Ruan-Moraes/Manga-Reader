@@ -20,6 +20,8 @@ record FrameLines(List<Strip> strips) {
 
     private static void scan(BufferedImage image, int[] box, boolean vertical, List<Strip> strips) {
         int axis = vertical ? 1 : 0;
+        arch(image, box, vertical, axis, 1, strips);
+        arch(image, box, vertical, axis, -1, strips);
         for (int dx : new int[]{1, -1}) for (int dy : new int[]{1, -1})
             corner(image, box, vertical, axis, dx, dy, strips);
         int from = box[axis] - EXTENSION, to = box[axis + 2] + EXTENSION;
@@ -30,6 +32,66 @@ record FrameLines(List<Strip> strips) {
             captureRule(image, vertical, from, to, low + offset, strips);
             captureRule(image, vertical, from, to, high - 1 - offset, strips);
         }
+    }
+
+    /** A shallow arc enters and leaves through the same edge. Each bit is one pixel of depth. */
+    private static void arch(BufferedImage image, int[] box, boolean vertical, int axis, int direction,
+                             List<Strip> strips) {
+        int start = box[axis], end = box[axis + 2];
+        int border = direction > 0 ? box[1 - axis] : box[3 - axis] - 1;
+        int outside = border - 3 * direction;
+        int depth = Math.min(14, (box[3 - axis] - box[1 - axis]) / 4);
+        int crossLimit = vertical ? image.getWidth() : image.getHeight();
+        if (end - start < MIN_RUN || start < 0 || end > (vertical ? image.getHeight() : image.getWidth())
+                || depth < 8 || outside < 0 || outside >= crossLimit) return;
+        int[] ink = new int[end - start];
+        for (int i = 0; i < ink.length; i++) {
+            // Ignore detached ink deeper in the box after three clear pixels.
+            int gap = 0;
+            for (int d = 0; d < depth + 3; d++) {
+                if (light(image, vertical, start + i, outside + direction * d) < 128) {
+                    ink[i] |= 1 << d;
+                    gap = 0;
+                } else if (ink[i] != 0 && ++gap == 3) break;
+            }
+        }
+        for (int i = 1; i + MIN_RUN < ink.length; i++) {
+            if ((ink[i] & 1) == 0 || (ink[i - 1] & 1) != 0) continue;
+            int last = traceArch(ink, i, depth);
+            if (last < 0) continue;
+            for (; i <= last; i++) {
+                int lo = Integer.numberOfTrailingZeros(ink[i]), hi = 31 - Integer.numberOfLeadingZeros(ink[i]);
+                if (hi < 3) continue;
+                lo = Math.max(3, lo);
+                int cross = direction > 0 ? outside + lo : outside - hi;
+                int x = vertical ? cross : start + i, y = vertical ? start + i : cross;
+                int w = vertical ? hi - lo + 1 : 1, h = vertical ? 1 : hi - lo + 1;
+                strips.add(new Strip(x, y, w, h, image.getRGB(x, y, w, h, null, 0, w)));
+            }
+        }
+    }
+
+    private static int traceArch(int[] ink, int first, int depth) {
+        int previous = 0, area = 0, peak = 0, contacts = 0;
+        for (int i = first; i < ink.length - 1; i++) {
+            int column = ink[i];
+            if (column == 0 || column >= (1 << (depth + 2))) return -1;
+            int band = column >>> Integer.numberOfTrailingZeros(column);
+            if ((band & (band + 1)) != 0) return -1; // branch or neighbouring lettering
+            if ((column & 1) != 0 && (previous & 1) == 0) contacts++;
+            if (contacts > 2 || contacts == 2 && (column & 1) == 0) return -1;
+            area += Integer.bitCount(column);
+            peak = Math.max(peak, 32 - Integer.numberOfLeadingZeros(column));
+            int adjacent = column | column << 1 | column >>> 1;
+            if (i == first && (ink[i - 1] & adjacent) != 0) return -1;
+            if ((ink[i + 1] & adjacent) == 0) {
+                int length = i - first + 1;
+                return contacts == 2 && length >= MIN_RUN && peak >= 8
+                    && area >= 2 * length && area <= 5 * length ? i : -1;
+            }
+            previous = column;
+        }
+        return -1;
     }
 
     /** Follow a thin stroke from outside one side of the box to outside an adjacent side. */

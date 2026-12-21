@@ -64,4 +64,34 @@ class FrameLinesTest {
         assertThat(image.getRGB(80, 125)).isEqualTo(Color.WHITE.getRGB());
         assertThat(image.getRGB(45, 33)).isEqualTo(Color.WHITE.getRGB());
     }
+
+    @Test
+    void shallowArcNeedsBothOutsideContactsAndRejectsGapsAndBranches() {
+        for (String variant : new String[]{"arc", "gap", "branch", "one-end"}) {
+            var image = new BufferedImage(180, 160, BufferedImage.TYPE_INT_RGB);
+            var g = image.createGraphics();
+            try {
+                g.setColor(Color.WHITE);
+                g.fillRect(0, 0, 180, 160);
+                g.setColor(Color.BLACK);
+                for (int x = 40; x <= 140; x++) {
+                    if (variant.equals("gap") && x == 100) continue;
+                    int y = 39 - Math.abs(x - 90) / 4;
+                    if (variant.equals("one-end") && x > 90) y = Math.max(y, 33);
+                    g.fillRect(x, y, 1, 3);
+                }
+                g.fillRect(88, 48, 5, 20);
+                if (variant.equals("branch")) g.fillRect(90, 40, 2, 12);
+                var frames = FrameLines.capture(image, new int[]{20, 30, 160, 130});
+                g.setColor(Color.WHITE);
+                g.fillRect(20, 30, 140, 100);
+                frames.restore(image);
+                assertThat(image.getRGB(90, 40)).as(variant)
+                    .isEqualTo((variant.equals("arc") ? Color.BLACK : Color.WHITE).getRGB());
+                assertThat(image.getRGB(90, 48)).isEqualTo(Color.WHITE.getRGB());
+            } finally {
+                g.dispose();
+            }
+        }
+    }
 }

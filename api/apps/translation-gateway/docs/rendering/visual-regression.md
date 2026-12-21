@@ -704,3 +704,24 @@ anterior tinha 79 px. Os alertas de perda de traço passaram de 26 para 24
 porque os recortes das regiões 25 e 4 incluíam a mesma divisória. As
 métricas e a geometria do texto permaneceram idênticas. A curva superior
 que entra e sai pelo mesmo lado da caixa continua parcialmente apagada.
+
+### Arcos rasos na mesma borda
+
+O pintor examina uma faixa de até 14 px dentro da caixa, com 3 px de
+contexto externo. Procura uma curva com dois contatos separados na margem
+externa e pelo menos 80 px de extensão. Cada coluna deve ter uma faixa
+contínua de tinta ligada à anterior por vizinhança de oito pixels. A
+espessura média precisa ficar entre 2 e 5 px. O mesmo exame vale para
+linhas, com os eixos trocados.
+
+Uma lacuna no percurso, um ramo que alcança o limite interno ou um
+terceiro contato invalidam a candidata. Tinta separada por pelo menos
+três pixels claros em profundidade fica fora do percurso. Isso evita
+copiar letras próximas. A restauração só escreve pixels originais dentro
+da caixa. A regra não reconstrói trechos ausentes no original.
+
+Em relação a 36fc40e3, a comparação por mediana recuperou os 269 pixels
+originais do arco superior de Ubunchu p03, região 25. Os retângulos em
+`.frames` cobrem o trecho verificado no recorte. Os outros 49 PNGs e os
+50 pares de arquivos de métricas e geometria permaneceram idênticos.
+O indicador de retas continuou em 24 alertas, pois não mede essa curva.
