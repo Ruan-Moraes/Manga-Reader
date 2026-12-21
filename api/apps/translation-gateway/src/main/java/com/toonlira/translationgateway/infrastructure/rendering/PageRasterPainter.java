@@ -24,9 +24,11 @@ import java.text.AttributedString;
 import java.text.BreakIterator;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.BitSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 
 /** Explicit local raster compositor, not a bean or worker entry point. Text is inert and fallback is never truncated. */
 public final class PageRasterPainter {
@@ -57,11 +59,22 @@ public final class PageRasterPainter {
     private final BundledRenderingFonts fonts;
     private final CleanBoxPainter boxes = new CleanBoxPainter();
     private final Inpainter inpainter;
+    private final LineObserver observer;
+
+    /** Optional offline diagnostics for the final drawing only. No source or translation text. */
+    interface LineObserver {
+        void record(UUID region, Rectangle2D bounds, boolean insertedHyphen);
+    }
 
     public PageRasterPainter(BundledRenderingFonts fonts) { this(fonts, null); }
 
     /** {@code inpainter} may be null: text over artwork then keeps its original lettering. */
     public PageRasterPainter(BundledRenderingFonts fonts, Inpainter inpainter) {
+        this(fonts, inpainter, null);
+    }
+
+    PageRasterPainter(BundledRenderingFonts fonts, Inpainter inpainter, LineObserver observer) {
+        this.observer = observer;
         if (fonts == null) throw new RenderPaintingException(INVALID_INPUT);
         this.fonts = fonts;
         this.inpainter = inpainter;
@@ -241,7 +254,7 @@ public final class PageRasterPainter {
                         caption.room(), policy, cap, caption.room(), false, false, readableMinimum(region), false, Spacing.INK_BOUNDS);
                     if (candidate != null && fitsPolygon(candidate, region.polygon())) {
                         caption.erase(image, region.polygon());
-                        draw(image, canvas, region.polygon(), candidate.clipBox(), candidate.lines(), BLACK, 0, 0);
+                        draw(image, canvas, region, candidate.clipBox(), candidate.lines(), BLACK, 0, 0);
                         placements.add(new RenderManifest.Placement(region.region().id(), false, candidate.size()));
                         continue;
                     }
@@ -263,7 +276,7 @@ public final class PageRasterPainter {
                             var area = RepeatedLettering.window(region.polygon().bounds(), strokes.rowHeight());
                             if (clearOfNeighbours(regions, plans, i, -1, area)) RepeatedLettering.erase(image, strokes, area);
                         }
-                        draw(image, canvas, region.polygon(), room, candidate.lines(), BLACK, 0, 0);
+                        draw(image, canvas, region, room, candidate.lines(), BLACK, 0, 0);
                         placements.add(new RenderManifest.Placement(region.region().id(), false, candidate.size()));
                         continue;
                     }
@@ -279,14 +292,14 @@ public final class PageRasterPainter {
                         room, policy, cap, room, false, false, readableMinimum(region), false, Spacing.INK_BOUNDS);
                     if (title != null) {
                         heading.erase(image);
-                        draw(image, canvas, region.polygon(), room, title.lines(), BLACK, 0, 0);
+                        draw(image, canvas, region, room, title.lines(), BLACK, 0, 0);
                         placements.add(new RenderManifest.Placement(region.region().id(), false, title.size()));
                         continue;
                     }
                 }
                 var candidate = planLettering(region, request, true);
                 if (candidate != null && fitsPolygon(candidate, region.polygon()) && IsolatedLettering.erase(image, region)) {
-                    draw(image, canvas, region.polygon(), candidate.clipBox(), candidate.lines(), BLACK, 0, 0);
+                    draw(image, canvas, region, candidate.clipBox(), candidate.lines(), BLACK, 0, 0);
                     placements.add(new RenderManifest.Placement(region.region().id(), false, candidate.size()));
                     continue;
                 }
@@ -303,14 +316,14 @@ public final class PageRasterPainter {
             }
             if (outlined[i] != null) {
                 outlined[i].erase(image);
-                draw(image, canvas, region.polygon(), plan.clipBox(), plan.lines(), BLACK, WHITE, 2);
+                draw(image, canvas, region, plan.clipBox(), plan.lines(), BLACK, WHITE, 2);
                 outlined[i].protect(image);
             } else if (divided[i] != null) {
                 divided[i].erase(image);
-                draw(image, canvas, region.polygon(), plan.clipBox(), plan.lines(), BLACK, 0, 0);
+                draw(image, canvas, region, plan.clipBox(), plan.lines(), BLACK, 0, 0);
             } else if (inpaint[i]) {
                 // Over reconstructed artwork: dark lettering with a light outline, readable on any drawing.
-                draw(image, canvas, region.polygon(), plan.clipBox(), plan.lines(), BLACK, WHITE,
+                draw(image, canvas, region, plan.clipBox(), plan.lines(), BLACK, WHITE,
                     lettering[i] ? letteringOutline(plan.size()) : outline(plan.size()));
             } else {
                 var before = snapshot(image, region, plan);
@@ -325,7 +338,7 @@ public final class PageRasterPainter {
                     placements.add(new RenderManifest.Placement(region.region().id(), true, 0, false));
                     continue;
                 }
-                draw(image, canvas, region.polygon(), plan.clipBox(), plan.lines(), contrast(region.argb()), 0, 0);
+                draw(image, canvas, region, plan.clipBox(), plan.lines(), contrast(region.argb()), 0, 0);
             }
             placements.add(new RenderManifest.Placement(region.region().id(), false, plan.size()));
         }
@@ -359,7 +372,7 @@ public final class PageRasterPainter {
             cap, room, false, mask.outlined(), readableMinimum(region), false, Spacing.INK_BOUNDS);
         if (label == null) return null;
         mask.erase(image);
-        draw(image, canvas, region.polygon(), room, label.lines(), BLACK, WHITE, mask.outlined() ? 2 : 0);
+        draw(image, canvas, region, room, label.lines(), BLACK, WHITE, mask.outlined() ? 2 : 0);
         return new RenderManifest.Placement(text.id(), false, label.size());
     }
 
@@ -431,7 +444,7 @@ public final class PageRasterPainter {
                     int x = rows.position(shape, room, start, last, dy);
                     if (x < 0) break;
                     var shifted = AffineTransform.getTranslateInstance(x - b.x, dy).createTransformedShape(shape);
-                    placed.add(new GlyphLine(shifted, shifted.getBounds2D()));
+                    placed.add(new GlyphLine(shifted, shifted.getBounds2D(), false));
                     start = x + b.width + Math.max(3, size / 3);
                 }
                 if (placed.size() == words.length) return new Plan(size, placed, room, false);
@@ -524,7 +537,7 @@ public final class PageRasterPainter {
         var lines = new ArrayList<GlyphLine>(upright.lines().size());
         for (var line : upright.lines()) {
             var shape = rotate.createTransformedShape(line.outline());
-            lines.add(new GlyphLine(shape, shape.getBounds2D()));
+            lines.add(new GlyphLine(shape, shape.getBounds2D(), line.insertedHyphen()));
         }
         return new Plan(upright.size(), List.copyOf(lines), clip, false);
     }
@@ -895,6 +908,7 @@ public final class PageRasterPainter {
             float lineHeight = spacing != Spacing.NORMAL ? (float) Math.ceil(COMPACT_LINE_SPACING * size)
                 : (float) Math.ceil(metrics.getAscent() + metrics.getDescent() + metrics.getLeading());
             var lines = new ArrayList<TextLayout>();
+            var hyphens = observer != null && hyphenate ? new BitSet() : null;
             boolean fits = true;
             for (String paragraph : text.split("\\r\\n|\\r|\\n", -1)) {
                 CleanBoxPainter.checkInterrupted();
@@ -925,6 +939,7 @@ public final class PageRasterPainter {
                     if (tight && previousHyphen && splitWord) { fits = false; break; }
                     previousHyphen = splitWord;
                     if (splitWord) {
+                        if (hyphens != null) hyphens.set(lines.size());
                         line = new TextLayout(attributed(paragraph.substring(before, after) + "-", font, heavy).getIterator(), FONT_CONTEXT);
                     }
                     if (line == null || after <= before || visualWidth(line) > box.right() - box.left()) {
@@ -946,7 +961,8 @@ public final class PageRasterPainter {
                 baseline = (float) (box.top() + (box.bottom() - box.top() - height) / 2 + ascent);
             }
             var outlines = new ArrayList<GlyphLine>();
-            for (var line : lines) {
+            for (int index = 0; index < lines.size(); index++) {
+                var line = lines.get(index);
                 if (line != null) {
                     double minX = Math.min(0, line.getBounds().getMinX());
                     double x = box.left() + (box.right() - box.left() - visualWidth(line)) / 2 - minX;
@@ -954,7 +970,7 @@ public final class PageRasterPainter {
                     var bounds = outline.getBounds2D();
                     if (tight && (bounds.getMinY() < box.top() || bounds.getMaxY() > box.bottom()
                         || bounds.getMinX() < box.left() || bounds.getMaxX() > box.right())) { fits = false; break; }
-                    outlines.add(new GlyphLine(outline, bounds));
+                    outlines.add(new GlyphLine(outline, bounds, hyphens != null && hyphens.get(index)));
                 }
                 baseline += lineHeight;
             }
@@ -984,8 +1000,11 @@ public final class PageRasterPainter {
         return Math.max(line.getAdvance(), bounds.getMaxX()) - Math.min(0, bounds.getMinX());
     }
 
-    private static void draw(BufferedImage image, BufferedImage canvas, RasterPolygon polygon, RasterPolygon.Bounds clipBox,
+    private void draw(BufferedImage image, BufferedImage canvas, CleanBoxPainter.CleanRegion region, RasterPolygon.Bounds clipBox,
                              List<GlyphLine> lines, int ink, int outlineColor, int outlineWidth) {
+        var polygon = region.polygon();
+        if (observer != null) for (var line : lines)
+            observer.record(region.region().id(), line.bounds().getBounds2D(), line.insertedHyphen());
         var row = ((DataBufferInt) canvas.getRaster().getDataBuffer()).getData();
         var graphics = canvas.createGraphics();
         try {
@@ -1111,7 +1130,7 @@ public final class PageRasterPainter {
     private static boolean unsupportedControl(String text) {
         return text.codePoints().anyMatch(point -> Character.isISOControl(point) && point != '\n' && point != '\r');
     }
-    private record GlyphLine(Shape outline, Rectangle2D bounds) { }
+    private record GlyphLine(Shape outline, Rectangle2D bounds, boolean insertedHyphen) { }
     /**
      * {@code clipBox} is the layout box, verified to lie on balloon interior (mask-fitted, or grown into flat
      * background when {@code grown}); glyphs are clipped to it, never to the raw OCR polygon.

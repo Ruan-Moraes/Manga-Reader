@@ -74,10 +74,13 @@ class RealPageRegressionTest {
         for (var box : root.path("bubbles")) bubbles.add(new LayoutBox(box.get(0).asDouble(), box.get(1).asDouble(), box.get(2).asDouble(), box.get(3).asDouble()));
         var language = root.path("sourceLanguage").asText();
         var before = RegionChecks.copy(original);
-        var manifest = render(image, language, texts, bubbles, kinds);
+        var dump = System.getenv("DUMP_VISUAL");
+        var lines = new HashMap<UUID, List<Line>>();
+        var manifest = render(image, language, texts, bubbles, kinds, dump == null ? null : (id, bounds, hyphen) ->
+            lines.computeIfAbsent(id, ignored -> new ArrayList<>()).add(new Line(bounds.getX(), bounds.getY(),
+                bounds.getWidth(), bounds.getHeight(), hyphen)));
         var placements = manifest.regions();
         // DUMP_VISUAL=<dir>: save the render to look at it (diagnostics only).
-        var dump = System.getenv("DUMP_VISUAL");
         if (dump != null) {
             var name = fixture.getFileName().toString();
             var png = name.replace(".json", ".png");
@@ -89,10 +92,18 @@ class RealPageRegressionTest {
                     .put("total", placements.size()).put("text", counts.textRegions())
                     .put("missing", counts.missing()).put("small", counts.small())
                     .put("state", manifest.quality().status().toString());
+                var audit = mapper.createArrayNode();
                 var missing = metrics.putArray("missingIndices");
                 for (int i = 0; i < manifest.regions().size(); i++) {
-                    if (RenderTextCounts.of(List.of(manifest.regions().get(i)), w, h).missing() > 0) missing.add(i);
+                    var region = placements.get(i);
+                    var countsHere = RenderTextCounts.of(List.of(region), w, h);
+                    if (countsHere.missing() > 0) missing.add(i);
+                    var drawn = lines.getOrDefault(region.id(), List.of());
+                    assertThat(!drawn.isEmpty()).as("line diagnostics for region %s", i).isEqualTo(!region.overflow());
+                    audit.addObject().put("index", i).put("text", countsHere.textRegions() == 1)
+                        .put("font", region.fontSizePx()).set("lines", mapper.valueToTree(drawn));
                 }
+                Files.write(Path.of(dump, name + ".audit.json"), mapper.writeValueAsBytes(audit));
                 Files.write(Path.of(dump, name + ".metrics.json"), mapper.writeValueAsBytes(metrics));
             }
         }
@@ -150,6 +161,13 @@ class RealPageRegressionTest {
 
     static RenderManifest render(BufferedImage image, String language, List<RegionChecks.Text> texts,
                                  List<LayoutBox> bubbles, Map<UUID, String> kinds) {
+        return render(image, language, texts, bubbles, kinds, null);
+    }
+
+    private record Line(double x, double y, double width, double height, boolean hyphen) { }
+
+    private static RenderManifest render(BufferedImage image, String language, List<RegionChecks.Text> texts,
+                                         List<LayoutBox> bubbles, Map<UUID, String> kinds, PageRasterPainter.LineObserver observer) {
         int w = image.getWidth(), h = image.getHeight();
         var request = RegionChecks.request(image, language, texts).withBubbles(bubbles);
         // Same hints as production: CaptionFilter on the detector classes (unknown never inpainted).
@@ -165,7 +183,7 @@ class RealPageRegressionTest {
                 for (int x = Math.max(0, box[0]); x < Math.min(w, box[2]); x++) raster.setRGB(x, y, fill);
             return true;
         };
-        var placements = new PageRasterPainter(FONTS, white).paint(image, request);
+        var placements = new PageRasterPainter(FONTS, white, observer).paint(image, request);
         // The worker turns the placements into the render manifest: what it rejects fails the page in production.
         return RenderManifest.create(request,
             new RenderedImage("image/webp", 1, w, h, "0".repeat(64)), placements);

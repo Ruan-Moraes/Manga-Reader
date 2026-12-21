@@ -1,0 +1,133 @@
+"""Review frozen renders using final glyph geometry and independent image comparisons."""
+import argparse
+from collections import Counter
+from html import escape
+import json
+from pathlib import Path
+
+import cv2
+import numpy as np
+from PIL import Image
+
+from semantic_review import CORPUS, FIXTURES
+
+
+def typography(lines):
+    widths = [line["width"] for line in lines if line["width"] > 0]
+    ratio = min(widths) / max(widths) if widths else 1
+    hyphens = sum(line["hyphen"] for line in lines)
+    consecutive = any(a["hyphen"] and b["hyphen"] for a, b in zip(lines, lines[1:]))
+    return ratio, hyphens, consecutive
+
+
+def long_strokes(gray):
+    ink = (gray < 110).astype(np.uint8)
+    horizontal = cv2.morphologyEx(ink, cv2.MORPH_OPEN, np.ones((1, 61), np.uint8), borderValue=0)
+    vertical = cv2.morphologyEx(ink, cv2.MORPH_OPEN, np.ones((61, 1), np.uint8), borderValue=0)
+    return (horizontal | vertical).astype(bool)
+
+
+def inspect(before, after, strokes, polygon, lines, font):
+    h, w = before.shape
+    points = np.rint(np.array(polygon) * [w, h]).astype(np.int32)
+    x, y, width, height = cv2.boundingRect(points)
+    pad = max(12, font)
+    left, top = max(0, x-pad), max(0, y-pad)
+    right, bottom = min(w, x+width+pad), min(h, y+height+pad)
+    roi = np.s_[top:bottom, left:right]
+    old, new = before[roi], after[roi]
+    inside = cv2.fillConvexPoly(np.zeros_like(old), points - np.array([left, top], dtype=np.int32), 1).astype(bool)
+    # Tolerance for differences between Java and Pillow JPEG decoding.
+    unchanged = (old < 110) & (cv2.absdiff(old, new) <= 8) & inside & ~strokes[roi]
+    for line in lines:
+        x0, y0 = line["x"] - left, line["y"] - top
+        x1, y1 = x0 + line["width"], y0 + line["height"]
+        unchanged[max(0, int(y0)-2):max(0, int(y1)+3), max(0, int(x0)-2):max(0, int(x1)+3)] = False
+    # Look for broken frame lines even outside the OCR polygon.
+    lost = int((strokes[roi] & (new > 200)).sum())
+    return int(unchanged.sum()), lost
+
+
+def crop_rect(polygon, lines, size, pad):
+    w, h = size
+    xs = [p[0] * w for p in polygon]
+    ys = [p[1] * h for p in polygon]
+    for line in lines:
+        xs.extend((line["x"], line["x"] + line["width"]))
+        ys.extend((line["y"], line["y"] + line["height"]))
+    return (max(0, int(min(xs))-pad), max(0, int(min(ys))-pad),
+            min(w, int(max(xs))+pad+1), min(h, int(max(ys))+pad+1))
+
+
+def audit(folder, output):
+    output.mkdir(parents=True, exist_ok=True)
+    rows = []
+    fixtures = sorted(FIXTURES.glob("*.json"))
+    if not fixtures:
+        raise ValueError("Corpus vazio")
+    for path in fixtures:
+        page = json.loads(path.read_text(encoding="utf-8"))
+        metrics = json.loads((folder / (path.name + ".metrics.json")).read_text())
+        records = json.loads((folder / (path.name + ".audit.json")).read_text())
+        if (metrics["page"] != page["page"] or len(records) != metrics["total"]
+                or sum(r["text"] for r in records) != metrics["text"]
+                or [r["index"] for r in records if r["text"] and not r["font"]] != metrics["missingIndices"]):
+            raise ValueError(path.name)
+        with Image.open(CORPUS / page["page"]) as src, Image.open(folder / metrics["file"]) as dst:
+            if src.size != dst.size or src.size != (page["width"], page["height"]):
+                raise ValueError(path.name)
+            before, after = np.asarray(src.convert("L")), np.asarray(dst.convert("L"))
+            strokes = long_strokes(before)
+            for i, (region, record) in enumerate(zip(page["regions"], records, strict=True)):
+                lines, font = record["lines"], record["font"]
+                if record["index"] != i or bool(font) != bool(lines):
+                    raise ValueError(f"{path.name} #{i}")
+                if not record["text"] or not font:
+                    continue
+                ratio, hyphens, consecutive = typography(lines)
+                residual, lost = inspect(before, after, strokes, region["polygon"], lines, font)
+                flags = []
+                if ratio < .30:
+                    flags.append("linha curta")
+                if hyphens >= 2 or consecutive:
+                    flags.append("hifenização")
+                if residual >= 40:
+                    flags.append("tinta")
+                if lost >= 8:
+                    flags.append("traço")
+                key = f"{path.stem}-{i}"
+                rect = crop_rect(region["polygon"], lines, src.size, max(20, font))
+                pair = Image.new("RGB", (2*(rect[2]-rect[0])+4, rect[3]-rect[1]), "#777777")
+                pair.paste(src.crop(rect), (0, 0))
+                pair.paste(dst.crop(rect), (rect[2]-rect[0]+4, 0))
+                pair.save(output / (key + ".png"))
+                rows.append(dict(key=key, font=font, ratio=round(ratio, 4), hyphens=hyphens,
+                                 consecutive=consecutive, residual=residual, lost=lost, flags=flags))
+    counts = Counter(flag for row in rows for flag in row["flags"])
+    summary = dict(pages=len(fixtures), drawn=len(rows), flagged=sum(bool(r["flags"]) for r in rows),
+                   counts=counts, inserted=sum(r["hyphens"] for r in rows))
+    rows.sort(key=lambda r: (-len(r["flags"]), -r["lost"], -r["residual"], r["ratio"]))
+    (output / "audit.json").write_text(json.dumps(dict(summary=summary, rows=rows), indent=2, ensure_ascii=False))
+    html = ['<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Revisão visual</title>',
+            '<style>body{font:16px system-ui;margin:2em;background:#eef2f3}article{padding:1em;background:white;margin:1em 0}img{display:block;max-width:100%;margin-top:1em}</style>',
+            '<h1>Revisão visual do corpus</h1>',
+            f'<p>{len(rows)} regiões desenhadas · {summary["flagged"]} para conferir · original à esquerda</p>',
+            '<p>Os alertas indicam candidatos para inspeção. A tinta pode pertencer ao desenho.</p>',
+            '<select onchange="document.querySelectorAll(\'article\').forEach(a=>a.hidden=!a.dataset.flags.includes(this.value))">',
+            '<option value="">Todas as regiões</option>', *[f'<option value="{f}">{f} ({n})</option>' for f, n in counts.items()], '</select>']
+    for row in rows:
+        key, flags = escape(row["key"]), ", ".join(row["flags"])
+        html.append(f'<article data-flags="{flags}"><b>{key}</b> · {flags} <br>'
+                    f'{row["font"]} px · proporção {row["ratio"]:.2f} · hífens {row["hyphens"]} · '
+                    f'tinta mantida {row["residual"]} px · traço clareado {row["lost"]} px'
+                    f'<img loading="lazy" alt="Original e tradução" src="{key}.png"></article>')
+    (output / "index.html").write_text("\n".join(html) + "</html>", encoding="utf-8")
+    return summary
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    print(audit(args.folder, args.output))

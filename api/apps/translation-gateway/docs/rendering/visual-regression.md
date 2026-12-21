@@ -583,3 +583,46 @@ O único par foi a própria referência. A análise de sensibilidade com
 `--minimum-dice 0.55` retornou 239 e 1.455 candidatos e o mesmo par único.
 Esse parâmetro só afeta a busca local. A falta de outro exemplo não
 estabelece a função dos sinais e não autoriza estender a máscara.
+
+### Triagem de linhas, tinta e contornos nas 50 páginas
+
+Com DUMP_VISUAL, RealPageRegressionTest grava também um arquivo
+`*.json.audit.json` por página com os limites das linhas desenhadas e os
+hífens inseridos pelo compositor. Gere novamente o dump congelado para
+obter esses arquivos. No diretório do módulo, com Python 3.10+, Pillow,
+NumPy e OpenCV, use o caminho absoluto do dump em `frozen`.
+
+```bash
+review="$(mktemp -d)"
+python3 scripts/regression/visual_audit.py "$frozen" "$review"
+python3 -m unittest discover -s scripts/regression -p 'test_*.py'
+```
+
+Abra `index.html` em `review` para comparar original e resultado lado a
+lado. O sufixo de cada chave é o índice da região a partir de zero.
+O arquivo `audit.json` inclui também os casos sem alerta.
+
+Na comparação com af068ef8, os 50 PNGs e os 50 arquivos de métricas
+permaneceram idênticos byte a byte. Das 494 regiões, 385 eram de texto,
+com quatro ausências e zero fontes pequenas. A triagem sinalizou 134 das
+381 regiões de texto desenhadas. Uma região pode aparecer em várias linhas.
+
+| Indicador | Critério de revisão | Regiões |
+| --- | --- | ---: |
+| Tinta | Pelo menos 40 pixels escuros quase inalterados no polígono OCR, fora das caixas de linha com folga e dos traços longos | 90 |
+| Linha curta | Largura mínima inferior a 30% da máxima | 29 |
+| Traço | Pelo menos 8 pixels clareados acima de 200 em retas escuras horizontais ou verticais de pelo menos 61 pixels na vizinhança | 26 |
+| Hifenização | Dois ou mais hífens inseridos na região | 0 |
+
+Houve quatro inserções isoladas. Em Ubunchu p03, a região 20 tem uma
+linha só com “e”. Nas regiões 0 e 16 há interrupções de bordas. Compare
+também o balão da p02, região 10, e a moldura em degrau de Jungle Comics 2,
+página 19, região 7. Esses casos ajudam a investigar o que a máscara cobre
+antes do preenchimento. O replay usa a mediana da borda e não permite
+concluir como o LaMa reconstruiria os mesmos contornos.
+
+Os sinais servem para revisão visual. Arte preservada pode contar como
+tinta e um corte vizinho pode aparecer em mais de um recorte. Curvas,
+diagonais e resíduos sob o texto novo podem passar despercebidos.
+A razão de larguras requer atenção em créditos inclinados ou compostos
+por palavra. Mantenha a prova de entradas revisadas fora desta contagem.
