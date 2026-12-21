@@ -43,6 +43,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.time.Clock;
+import com.toonlira.translationgateway.application.port.GcpBudget;
 import java.time.Duration;
 import java.util.HexFormat;
 import java.util.concurrent.CountDownLatch;
@@ -134,6 +135,53 @@ class GatewaySchemaMigrationTest {
     @Autowired private LifecycleCleanupPersistenceUseCase lifecyclePersistence;
     @Autowired
     private TransactionTemplate transactionTemplate;
+
+    @Autowired private GcpBudget budget;
+
+    @Test
+    void concurrentReservationsShareTheLastCentEvenWhenTheCallingTransactionRollsBack() throws Exception {
+        jdbcClient.sql("DELETE FROM gcp_monthly_budget").update();
+        jdbcClient.sql("INSERT INTO gcp_monthly_budget VALUES ('2001-01-01','BRL',10000)").update();
+        transactionTemplate.executeWithoutResult(tx -> {
+            budget.reserve(9_999);
+            tx.setRollbackOnly();
+        });
+        try (var pool = Executors.newFixedThreadPool(8)) {
+            Callable<Boolean> attempt = () -> {
+                try {
+                    budget.reserve(1);
+                    return true;
+                } catch (GatewayException failure) {
+                    assertThat(failure.code()).isEqualTo(GatewayErrorCode.QUOTA_EXCEEDED);
+                    assertThat(failure.status()).isEqualTo(429);
+                    return false;
+                }
+            };
+            int accepted = 0;
+            for (var result : pool.invokeAll(java.util.Collections.nCopies(16, attempt))) {
+                if (result.get()) accepted++;
+            }
+            assertThat(accepted).isOne();
+        }
+        assertThat(jdbcClient.sql("SELECT sum(reserved_cents) FROM gcp_monthly_budget").query(Long.class).single())
+            .isEqualTo(20_000L);
+    }
+
+    @Test
+    void settlementReleasesOnlyUnusedCreditOnceAndChargesUnexpectedExpansion() {
+        jdbcClient.sql("DELETE FROM gcp_monthly_budget").update();
+        var receipt = budget.reserve(300);
+        receipt.settle(100);
+        assertThatThrownBy(() -> receipt.settle(1)).isInstanceOf(IllegalStateException.class);
+        var pending = budget.reserve(100);
+        budget.reserve(9_800).settle(10_000);
+        pending.settle(10);
+        assertThat(jdbcClient.sql("SELECT excess_cents FROM gcp_monthly_budget").query(Long.class).single())
+            .isEqualTo(110L);
+        assertThatThrownBy(() -> budget.reserve(1)).isInstanceOf(GatewayException.class);
+        assertThat(jdbcClient.sql("SELECT reserved_cents FROM gcp_monthly_budget").query(Long.class).single())
+            .isEqualTo(10_000L);
+    }
 
     @BeforeEach
     void cleanDatabase() {
@@ -813,7 +861,7 @@ class GatewaySchemaMigrationTest {
         }
         try (var server = new FakeTranslationServer();
              var adapter = new CloudTranslationAdapter(server.client(scenario.equals("timeout")
-                 ? Duration.ofSeconds(1) : Duration.ofSeconds(5)), "test-project")) {
+                 ? Duration.ofSeconds(1) : Duration.ofSeconds(5)), "test-project", cents -> actual -> {})) {
             server.handler = (request, observer) -> {
                 if (scenario.equals("timeout")) return;
                 if (scenario.equals("unavailable")) {

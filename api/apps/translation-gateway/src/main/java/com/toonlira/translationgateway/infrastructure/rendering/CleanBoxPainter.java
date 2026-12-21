@@ -192,7 +192,7 @@ final class CleanBoxPainter {
     /** Quartile colours of the ring farther apart than this are two backgrounds (paper and art), not paper noise. */
     static final int RING_SPLIT_DISTANCE = 180;
 
-    private static int median(int[] colours, int count) {
+    static int median(int[] colours, int count) {
         if (count == 0) return NO_SURROUNDING_COLOR;
         int color = 0;
         var channel = new int[count];
@@ -204,7 +204,7 @@ final class CleanBoxPainter {
         return color;
     }
 
-    private static int luminance(int c) {
+    static int luminance(int c) {
         return (299 * ((c >>> 16) & 255) + 587 * ((c >>> 8) & 255) + 114 * (c & 255)) / 1000;
     }
 

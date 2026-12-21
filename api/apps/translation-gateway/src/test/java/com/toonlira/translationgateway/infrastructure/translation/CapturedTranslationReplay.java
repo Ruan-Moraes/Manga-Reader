@@ -45,7 +45,7 @@ public final class CapturedTranslationReplay {
         var response = TranslateTextResponse.parseFrom(responseBytes);
         try (var server = new FakeTranslationServer()) {
             server.handler = (ignored, observer) -> { observer.onNext(response); observer.onCompleted(); };
-            try (var adapter = new CloudTranslationAdapter(server.client(Duration.ofSeconds(5)), arguments[1])) {
+            try (var adapter = new CloudTranslationAdapter(server.client(Duration.ofSeconds(5)), arguments[1], cents -> actual -> {})) {
                 var translated = adapter.translate(request);
                 var result = new TranslationValidator(Set.of(request.pair())).validateResponse(request, translated);
                 var manifests = new TranslationManifestService(mapper);

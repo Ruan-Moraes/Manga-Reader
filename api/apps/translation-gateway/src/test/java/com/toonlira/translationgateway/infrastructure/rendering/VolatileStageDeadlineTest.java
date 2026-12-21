@@ -41,7 +41,7 @@ class VolatileStageDeadlineTest {
     void expiredSessionCannotBeginTheNextStageWhenBlockedPreparationReturns(String stage) throws Exception {
         var entered = new CountDownLatch(1); var release = new CountDownLatch(1); var closed = new CountDownLatch(1);
         var closedStatus = new AtomicReference<VolatileAttemptRepository.Status>();
-        var properties = properties(); var sessions = new SupervisedVolatileSession(Duration.ofMillis(500));
+        var properties = properties(); var sessions = new SupervisedVolatileSession(Duration.ofMillis(500), Duration.ZERO);
         var attempts = mock(VolatileAttemptUseCase.class); var ocr = mock(InlineOcrPort.class);
         var translation = mock(TranslationPort.class); var renderer = mock(VolatileRenderPort.class);
         var mapper = GatewayJsonMapper.create();

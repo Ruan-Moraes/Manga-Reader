@@ -19,7 +19,7 @@ public final class OcrAssembly {
                                                  int widthPx, int heightPx) {
         var kept = OcrParagraph.withoutGuesses(read);
         var paragraphs = bubbles == null ? kept.stream().map(OcrParagraph::region).toList()
-            : OcrRegionGrouper.splitByBubbles(kept, bubbles);
+            : OcrRegionGrouper.splitByBubbles(kept, bubbles, sourceLanguage, widthPx, heightPx);
         return OcrRegionGrouper.group(paragraphs, sourceLanguage, widthPx, heightPx, bubbles);
     }
 

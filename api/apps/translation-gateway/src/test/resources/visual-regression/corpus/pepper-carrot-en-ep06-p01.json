@@ -82,9 +82,9 @@
       "font" : 23,
       "residualInk" : 0
     }, {
-      "overflow" : true,
-      "font" : 0,
-      "residualInk" : 0
+      "overflow" : false,
+      "font" : 17,
+      "residualInk" : 9
     }, {
       "overflow" : false,
       "font" : 19,

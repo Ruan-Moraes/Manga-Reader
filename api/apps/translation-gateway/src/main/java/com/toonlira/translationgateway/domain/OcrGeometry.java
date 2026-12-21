@@ -7,6 +7,17 @@ public final class OcrGeometry {
 
     private OcrGeometry() { }
 
+    public static List<OcrManifest.Vertex> envelope(List<List<OcrManifest.Vertex>> polygons) {
+        if (polygons.isEmpty() || polygons.stream().anyMatch(p -> !valid(p))) return List.of();
+        double left = 1, top = 1, right = 0, bottom = 0;
+        for (var polygon : polygons) for (var vertex : polygon) {
+            left = Math.min(left, vertex.x()); right = Math.max(right, vertex.x());
+            top = Math.min(top, vertex.y()); bottom = Math.max(bottom, vertex.y());
+        }
+        return List.of(new OcrManifest.Vertex(left, top), new OcrManifest.Vertex(right, top),
+            new OcrManifest.Vertex(right, bottom), new OcrManifest.Vertex(left, bottom));
+    }
+
     public static boolean valid(List<OcrManifest.Vertex> polygon) {
         if (polygon == null || polygon.size() != 4) return false;
         for (var point : polygon) {

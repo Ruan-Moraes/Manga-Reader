@@ -88,7 +88,7 @@ public final class RealPageProviderProbe {
                 input.sourceBytes(), Storage.BlobTargetOption.doesNotExist());
             writePrivate(output.resolve("object-receipt.json"), mapper.writeValueAsBytes(Map.of("generation", blob.getGeneration())));
             try (var vision = new LegacyVisionOcrAdapter(EvaluationVisionCapture.client(credentials, visionCapture), input.project(), input.bucket());
-                 var translation = new CloudTranslationAdapter(EvaluationTranslationCapture.client(credentials, translationCapture), input.projectNumber())) {
+                 var translation = new CloudTranslationAdapter(EvaluationTranslationCapture.client(credentials, translationCapture), input.projectNumber(), cents -> actual -> {})) {
                 phase = "ocr"; result.put("ocrCallsStarted", 1);
                 var regions = vision.recognize(new OcrPort.Command(key, "en", jobRef, 900, 600));
                 if (!"captured".equals(visionCapture.metadata().get("status")) || regions.isEmpty()

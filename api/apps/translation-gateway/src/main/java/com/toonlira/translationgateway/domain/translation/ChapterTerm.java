@@ -7,7 +7,7 @@ import java.util.Map;
 
 /**
  * One name the chapter decided ("Coriander" -> "Coriander"), as the page's result reports it and as a client sends it
- * back with its next pages. Same bounds as the chapter memory columns.
+ * back with its next pages. The same bounds apply to chapter memory.
  */
 public record ChapterTerm(String source, String target) {
     /** Most terms one page reports. */

@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 
 class SupervisedVolatileSessionTest {
     @Test void interruptionPrecedesBlockingCloseAndCapacityWaitsForBothOwners() throws Exception {
-        var sessions = new SupervisedVolatileSession(Duration.ofMillis(100));
+        var sessions = new SupervisedVolatileSession(Duration.ofMillis(100), Duration.ZERO);
         var stopped = new CountDownLatch(1); var finishClose = new CountDownLatch(1);
         try {
             assertThatThrownBy(() -> sessions.execute(fence -> {
@@ -31,7 +31,7 @@ class SupervisedVolatileSessionTest {
     }
 
     @Test void lateOperationCannotStartNextStageAfterConsumingTheInterrupt() throws Exception {
-        var sessions = new SupervisedVolatileSession(Duration.ofMillis(100));
+        var sessions = new SupervisedVolatileSession(Duration.ofMillis(100), Duration.ZERO);
         var finish = new CountDownLatch(1);
         var ended = new CountDownLatch(1);
         var nextStage = new AtomicBoolean();
@@ -52,7 +52,7 @@ class SupervisedVolatileSessionTest {
     }
 
     @Test void timeoutDoesNotReleaseCapacityWhileOperationIgnoresInterruption() throws Exception {
-        var sessions = new SupervisedVolatileSession(Duration.ofMillis(100));
+        var sessions = new SupervisedVolatileSession(Duration.ofMillis(100), Duration.ZERO);
         var finish = new CountDownLatch(1);
         var cancelled = new CountDownLatch(1);
         var returned = new CountDownLatch(1);
@@ -75,7 +75,7 @@ class SupervisedVolatileSessionTest {
         assertThat(admitted).isTrue();
     }
     @Test void preservesSanitizedDomainFailureAndNeverRunsAnAutomaticRetry() {
-        var sessions = new SupervisedVolatileSession(Duration.ofSeconds(1));
+        var sessions = new SupervisedVolatileSession(Duration.ofSeconds(1), Duration.ZERO);
         var calls = new java.util.concurrent.atomic.AtomicInteger();
         assertThatThrownBy(() -> sessions.execute(fence -> {
             calls.incrementAndGet(); throw new IllegalStateException("controlled");

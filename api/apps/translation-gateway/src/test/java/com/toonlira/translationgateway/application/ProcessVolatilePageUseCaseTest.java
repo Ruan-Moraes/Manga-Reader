@@ -169,6 +169,17 @@ class ProcessVolatilePageUseCaseTest {
         order.verify(attempts).finish(operation, VolatileAttemptRepository.Status.FINISHED, null);
     }
 
+    @Test void budgetDenialAfterOcrPreservesQuotaCodeInTheReceipt() {
+        accepted();
+        validNonemptyProviders();
+        when(translation.translate(any())).thenThrow(new GatewayException(GatewayErrorCode.QUOTA_EXCEEDED, 429, false));
+        assertThatThrownBy(() -> useCase.execute(owner, key, command(), new ByteArrayInputStream(original),
+            (m, i, fence) -> fail("No delivery")))
+            .isInstanceOfSatisfying(GatewayException.class, error -> assertThat(error.status()).isEqualTo(429));
+        verify(renderer, never()).render(any(), any());
+        verify(attempts).finish(operation, VolatileAttemptRepository.Status.FAILED, "quota-exceeded");
+    }
+
     @Test void rejectsInvalidTranslationWithoutRenderingAndKeepsSanitizedReceipt() {
         accepted();
         var region = new OcrManifest.Region(UUID.randomUUID(), 0, "private-source", List.of(

@@ -53,3 +53,315 @@ Uma correção que muda regiões ou o render de propósito regrava as linhas de 
 o diff entra no commit. Uma mudança no OCR que altera as falas de uma página invalida a tradução congelada da sua
 fixture de render: rodar um lote novo e recapturar essa fixture. O lote pago (botão "Rodar pipeline" do
 gateway-tester) continua sendo o portão final; o leitor `#/resultados` compara cada página com o **lote anterior**.
+
+## Galeria local do corpus
+
+A partir de `api/`, exporte as imagens para uma pasta nova. O teste usa traduções gravadas e preenchimento determinístico. Não chama provedores. Deixe `UPDATE_VISUAL_FIXTURES` desativado para preservar as expectativas.
+
+```sh
+mkdir -p ../.local/bench
+gallery="$(mktemp -d "$PWD/../.local/bench/visual.XXXXXX")"
+DUMP_VISUAL="$gallery" ./mvnw -pl apps/translation-gateway test -Dtest=RealPageRegressionTest &&
+  python3 apps/translation-gateway/scripts/regression/gallery.py "$gallery"
+echo "$gallery/index.html"
+```
+
+Abra o HTML local para comparar original e tradução e filtrar os avisos. Mantenha a pasta no lugar porque as imagens originais são referenciadas por caminho relativo. O arquivo `metrics.json` consolida as regiões totais, avaliadas, ausentes e pequenas por página do corpus versionado. A galeria exige todas as páginas desse conjunto, mesmo que o JUnit tenha pulado uma por falta de arquivo. As amostras externas de `TOONLIRA_SAMPLES` não entram na galeria.
+
+## Diagnóstico dos 16 trechos ausentes em 19/12/2026
+
+Reprodução local em macOS, Java 25, com a [galeria do corpus](#galeria-local-do-corpus).
+Execute a receita em diretórios distintos antes e depois da mudança. Compare as imagens
+e as métricas por página. O teste usa OCR, tradução e detecções congelados e um
+preenchimento determinístico no lugar do LaMa. Nenhuma chamada a provedores é necessária.
+
+O índice abaixo começa em zero, na ordem de `regions` do JSON de regressão.
+Para separar as causas, confira no depurador de `PageRasterPainter` a decisão de
+preservação, a proteção contra sobreposição (`swallowed`), a área retornada por
+`mask.fit`, o plano de composição e a restauração por tinta residual. Os 16 casos
+chegaram à pintura sem plano. Nenhum foi revertido por tinta residual.
+
+| Página do corpus | Região | Diagnóstico e resultado |
+|---|---:|---|
+| golden-age-pd-en / jungle_comics_73_page_34 | 0 | Legenda com contorno irregular e arte no retângulo. Máscara sem área útil, reconstrução sem espaço suficiente. |
+| pepper-carrot-en-ep06 / p01 | 7 | Efeito inclinado sobre fundo colorido. A máscara isolou 0% da tinta. |
+| pepper-carrot-ja-ep06 / p01 | 7 | Efeito inclinado na mesma cena. Só 17% da tinta isolada. |
+| pepper-carrot-ko-ep11 / p01 | 6 | Nota horizontal baixa. Recuperada em duas linhas a 12 px usando a margem de papel. |
+| pepper-carrot-zh-ep19 / p01 | 9 | As pontas do balão impediam crescer em altura. Recuperada a 12 px a partir das colunas centrais. A pontuação inicial já consta da tradução gravada. |
+| ubunchu-ja-ch01 / p01 | 5 | Logotipo desenhado. Sem tinta isolada. |
+| ubunchu-ja-ch01 / p01 | 13 | Rótulo curto expandido na tradução. Recuperado em duas linhas a 11 px. |
+| ubunchu-ja-ch01 / p01 | 14 | Créditos e endereço sobre ilustração. Máscara sem retângulo útil. |
+| ubunchu-ja-ch01 / p03 | 15 | Identificação de personagem sobre desenho. Sem tinta isolada. |
+| ubunchu-ja-ch01 / p04 | 1 | Efeito desenhado sobre linhas. Sem tinta isolada. |
+| ubunchu-ja-ch01 / p04 | 13 | Efeito repetido junto à moldura. Só 8% da tinta isolada. |
+| ubunchu-ja-ch01 / p04 | 19 | Tradução de 83 caracteres para quatro caracteres de origem em efeito desenhado. Restam 36 × 102 px úteis. Exige revisão linguística. |
+| ubunchu-ja-ch01 / p06 | 4 | Coluna estreita junto à borda curva. Recuperada a 10 px usando a faixa central. |
+| ubunchu-ja-ch01 / p06 | 8 | Texto misto contorna um rosto. Sem tinta isolada. |
+| ubunchu-ja-ch01 / p06 | 12 | Cabeçalho desenhado junto à moldura. Sem tinta isolada. |
+| ubunchu-ja-ch01 / p06 | 15 | OCR reuniu elementos de tela de vários quadros. Reconstruir a caixa apagaria outras regiões. |
+
+A tentativa final considera a altura real das letras e mantém a distância entre linhas.
+Só entra após falharem os planos anteriores e exige pelo menos 90% da tinta isolada,
+o mesmo critério da composição comum de letras desenhadas. Mantém os pisos de fonte,
+a máscara, as reservas de regiões vizinhas e a verificação de resíduos. A comparação
+visual deve incluir bordas, acentos, pontuação e trechos vizinhos. A métrica de tinta
+residual também inclui traços da arte, como a borda do balão na p06.
+
+Nas mesmas 50 páginas, 494 regiões e 387 traduções avaliadas, as ausências passaram
+de 16 para 12 e as páginas com aviso de 11 para 10. Permaneceram sete fontes pequenas.
+Só quatro imagens mudaram. Os 12 casos restantes mantêm o original e continuam
+contados como ausências. Para investigá-los, separar efeitos sonoros de falas e
+segmentar as áreas sobre arte antes de tentar nova composição.
+
+## Segmentação de oito regiões sobre arte em 20/12/2026
+
+A rodada parte das 12 ausências de 19/12. Reproduza com a [galeria local](#galeria-local-do-corpus)
+antes e depois da mudança, em diretórios separados, no macOS com Java 25. Compare
+as imagens descomprimidas, as regiões por índice e os totais de `metrics.json`.
+A avaliação usa os dados congelados das mesmas 50 páginas e preenchimento determinístico.
+A nova segmentação roda no compositor Java e não solicita OCR, tradução ou inpainting.
+
+A máscara original procurava tinta cercada por uma única superfície de cor uniforme.
+Em papel aquarelado e letras com contorno branco, os espaços entre traços podem ter
+cor diferente do entorno da caixa. Quando a composição comum preservaria o original,
+`IsolatedLettering` testa componentes escuros conectados em oito direções. Exige
+núcleos pretos, fundo claro predominante e ao menos dois componentes significativos.
+Valida tamanho e contenção de cada traço antes de apagar qualquer pixel. Usa a
+mediana da cor entre as letras, preserva a inclinação do OCR e rejeita a troca se
+o texto não couber ou se outra região ocupar a margem. As regiões marcadas para
+preservação deliberada continuam fora dessa tentativa.
+
+| Página e índice a partir de zero | Resultado observado |
+|---|---|
+| Pepper & Carrot EN 06/01, 7 | Efeito inclinado recuperado em 17 px. |
+| Pepper & Carrot JA 06/01, 7 | Efeito inclinado recuperado em 14 px na mesma cena. |
+| Ubunchu! 01/03, 15 | Rótulo em duas linhas a 14 px. Amostrar fora do contorno deixava sobras brancas sobre cinza. A amostragem interna preservou o fundo branco. |
+| Ubunchu! 01/01, 5 | Logotipo colorido com sobreposição de créditos e ilustração. |
+| Ubunchu! 01/04, 1 | Efeito encostado em outra região de OCR e atravessado por linhas do desenho. |
+| Ubunchu! 01/04, 13 | Efeito repetido sobre arte e moldura. A tradução gravada também exige revisão linguística. |
+| Ubunchu! 01/06, 8 | Polígono inclui elementos de um rosto e traços conectados à ilustração. |
+| Ubunchu! 01/06, 12 | Cabeçalho com letras unidas à moldura. |
+
+Os últimos cinco originais continuam intactos e contabilizados como ausentes.
+Exigem separar contornos compartilhados ou rever a segmentação do OCR. Uma máscara
+retangular apagaria arte. O resultado não comprova a qualidade linguística nem a
+reconstrução por um modelo externo.
+
+Nas 387 traduções avaliadas, as ausências caíram de 12 para 9, as páginas com
+aviso de 10 para 8 e as fontes pequenas ficaram em 7. Apenas três páginas mudaram.
+A maior distância de um centro de pixel alterado ao polígono foi 3,31 px, na
+margem de limpeza. Nenhum pixel de outra região OCR foi alterado. A revisão
+deve conferir os acentos, a inclinação, o contorno branco e as bordas próximas.
+
+## Legendas com recorte no canto inferior direito em 20/12/2026
+
+Em impressos antigos, o polígono retangular do OCR pode incluir uma parte
+do desenho onde a segunda linha da legenda é mais curta. Letras encostadas
+na borda também ficam fora da máscara convencional. Na página 34 de Jungle
+Comics 73, a área útil estimada pelo compositor ficou pequena demais para
+a tradução em português.
+
+Quando as tentativas comuns falham, `SteppedCaption` procura uma legenda
+larga, quase horizontal, isolada de outros textos e delimitada pelo detector.
+Exige traços de moldura nos quatro lados, duas linhas perpendiculares no
+recorte e duas faixas de tinta sobre papel claro. Rejeita diferenças fortes
+de cor e traços horizontais longos no interior. O compositor verifica o encaixe
+na largura comum às faixas antes de limpar. Só modifica pixels do polígono,
+preserva o canto e mantém o grão claro entre letras. A heurística não cobre
+recortes em outras orientações, bordas curvas ou desenhos monocromáticos
+indistinguíveis das letras. Não usa modelos ou chamadas externas.
+
+Na regressão local, apenas a região 0 dessa página mudou. A tradução coube
+em três linhas de 8 px. A expectativa passa de ausência para fonte 8 com
+63 pixels escuros coincidentes, métrica que inclui o canto preservado.
+Dos 1.441 pixels alterados, todos estão no polígono da legenda e nenhum
+está no canto protegido ou em outro polígono. As outras 49 imagens
+permaneceram iguais. Nas 387 traduções, as ausências passaram de 9 para 8
+e as páginas com aviso de 8 para 7. Permaneceram sete fontes pequenas.
+A amostra real positiva ainda é de uma única obra. Os testes sintéticos
+cobrem a preservação da moldura e do canto, a falta da borda superior,
+uma ilustração colorida e outro texto na margem.
+
+### Pendências na bancada semântica
+
+As oito ausências atuais pertencem a Ubunchu!, capítulo 1. Para repetir,
+use o [roteamento híbrido](inpainting.md#roteamento-híbrido-na-bancada) com
+os índices abaixo, contando a partir de zero. Nenhuma prévia substitui o
+render normal.
+
+| Página e região | Observação |
+| --- | --- |
+| 1, 5 | A máscara parcial do logotipo colorido foi rejeitada. |
+| 1, 14 | Os créditos cabem na prova, mas a reconstrução suaviza os contornos do desenho. |
+| 4, 1 | A onomatopeia cabe. Verificar o encontro com as linhas e o efeito vizinho. |
+| 4, 13 | A faixa longa foi rejeitada. O sentido do efeito sonoro também requer revisão. |
+| 4, 19 | A máscara separa o texto. A tradução gravada contém várias alternativas e não cabe. |
+| 6, 8 | A máscara tem blocos distintos próximos ao cabelo. Separar as regiões de OCR. |
+| 6, 12 | A prova preserva a moldura. Validar no original o nome lido pelo OCR. |
+| 6, 15 | A caixa une duas vinhetas e envolve outros balões. Separar por quadrinho antes de compor. |
+
+## Segmentação de inscrições misturadas em 20/12/2026
+
+O replay das 50 respostas gravadas isolou dois problemas independentes.
+O agrupamento por proximidade em idiomas sem espaços concatenava rótulos
+latinos de linhas vizinhas. Em uma das linhas, o próprio Vision já havia
+atribuído uma palavra a letras situadas em lados opostos de uma divisória.
+
+- `VisionLineGaps` procura uma separação horizontal dentro de uma palavra
+  de uma linha, com pelo menos dois símbolos de cada lado. Exige lacuna
+  maior que 1,25 vezes a altura conjunta dos dois símbolos, sobreposição
+  vertical de pelo menos metade dessa altura, polígonos válidos e partes
+  disjuntas. A divisão conserva o texto, a confiança da palavra e os
+  separadores finais. Sem espaço para a região adicional, preserva a leitura.
+- `OcrRegionGrouper` evita colar rótulos horizontais latinos em linhas vizinhas
+  fora de balões nos idiomas com junção sem espaços. Repetições e caixas
+  sobrepostas em pelo menos metade da menor área mantêm a regra anterior.
+  Com detector disponível, uma inscrição de escrita mista sem espaços pode
+  ser dividida entre palavras CJK claramente externas aos balões se a
+  lacuna na mesma linha atingir 80% da altura da maior palavra adjacente.
+  A distância usa pixels da página, independentemente da proporção.
+
+Reprodução local a partir de `api/`, sem `UPDATE_VISUAL_FIXTURES` e sem provedores.
+
+```sh
+./mvnw -o -pl apps/translation-gateway test -Dtest=VisionResponseMapperTest,OcrRegionGrouperTest,CorpusOcrReplayTest
+```
+
+### Resultado e limites do replay
+
+Só mudou `corpus-replay/ubunchu-ja-ch01/p06.regions.json`. A página passou
+de 27 para 34 regiões. Os índices abaixo são os anteriores e começam em zero.
+O texto das partes na ordem original recompõe a leitura anterior após
+desconsiderar os espaços e quebras nas extremidades.
+
+| Índice | Partes | Redução da soma das áreas | Conferência |
+| --- | ---: | ---: | --- |
+| 8 | 4 | 44,2% | Separou os comandos e a inscrição ao lado do rosto. |
+| 15 | 5 | 70,6% | Separou a linha na divisória. Nenhuma das três caixas vizinhas antes totalmente cobertas permanece contida. |
+
+As áreas usam as coordenadas arredondadas do replay. Uma das novas caixas
+ainda intercepta cerca de 3% de uma vizinha. Com o detector desligado,
+a linha na divisória também se separa, mas a inscrição mista mantém o texto
+da primeira linha junto. As demais 49 páginas permaneceram iguais nos dois
+modos, comparando cada modo com seu resultado anterior.
+
+As letras compartilhadas ou mal lidas não são inferidas pela geometria.
+Revisar as grafias, os fragmentos isolados e o encaixe das novas traduções.
+A fixture de render de p06 continua com a segmentação e as traduções
+anteriores para comparação histórica. A medição de oito ausências continua
+sendo a do lote anterior. A nova segmentação precisa de uma nova tradução
+e composição da página antes de atualizar essa contagem. A releitura
+paga opcional não faz parte do replay.
+
+## Títulos apoiados na divisória em 21/12/2026
+
+Quando o pipeline já tem a página decodificada, a leitura de parágrafos
+do Vision pode conferir os pixels do primeiro símbolo de uma linha.
+`VisionFrameEdge` exige confiança conhecida abaixo de 70% nesse símbolo
+e média de pelo menos 85% nos restantes da palavra. A confiança sozinha
+não altera o texto. A caixa precisa conter dois ramos no topo, um intervalo
+branco antes da haste fina e uma linha horizontal contínua que se prolonga
+para os dois lados. Uma letra bifurcada contínua, uma barra transversal ou
+a falta de imagem mantêm o resultado original. A verificação reutiliza a
+resposta do provedor sem pedir releitura.
+
+Em p06, índice 13 após a segmentação, a lateral da revista foi lida como a
+primeira letra, com confiança de 64%. A exclusão desse símbolo moveu o
+início da caixa de 403 para 423 px. O identificador e a ordem da região
+permanecem iguais. O replay verifica a nova caixa e o texto reconstruído a
+partir dos símbolos. As respostas brutas do Vision permanecem inalteradas.
+
+No render, `FramedHeading` trata o caso em que a limpeza normal recusou
+um título horizontal isolado em papel branco. Rastreia os cantos ligados
+ao topo e exclui a divisória da máscara, mesmo quando as letras a tocam.
+A margem lateral respeita a distância reservada para regiões vizinhas.
+Somente depois de verificar o encaixe da tradução o compositor limpa a
+área. Fundos coloridos, linhas interrompidas e cantos que avançam sobre o
+centro do título ficam fora dessa regra.
+
+A prova local com a página segmentada usa traduções de teste em português.
+O título coube em 18 px na versão curta e em 13 px na longa. O manifesto
+dessa página registrou 22 regiões de texto, nenhuma ausência e duas fontes
+pequenas. Isso mede o encaixe das traduções disponíveis. A comparação
+histórica das 50 páginas continua usando as traduções e caixas congeladas.
+
+## Texto livre e efeitos repetidos em 21/12/2026
+
+Há três verificações independentes na página 4 de Ubunchu! em japonês.
+
+- Na região 1, a caixa inclinada se aproxima da inscrição seguinte. Para
+  rótulos curtos em hiragana sem encaixe legível, `FreeLettering` busca
+  componentes de tinta espessa em papel claro. Uma vizinhança de 3 × 3
+  preenchida distingue o centro do pincel das linhas finas. A máscara de
+  limpeza e a caixa da nova inscrição precisam respeitar os polígonos
+  vizinhos e as áreas já reservadas. O contorno branco pode avançar até
+  cinco pixels sobre o cinza uniforme. O resultado usa 32 px. O teste
+  visual ainda mede 270 pixels escuros fora das novas letras porque a
+  caixa inclui traços do quadro. O teste de preservação verifica a linha
+  escura e o efeito vizinho separadamente.
+- Na região 13, `CaptionFilter` conserva uma faixa de katakana como efeito
+  desenhado. A regra exige texto livre fora de balões, largura de pelo
+  menos cinco vezes a altura e quatro repetições completas de uma unidade
+  de dois ou três caracteres. Tolera um caractere final excedente do OCR.
+  O estado `kept` exclui a região do contador de ausências. O leitor
+  continua vendo o desenho japonês.
+- Na região 19, o provedor devolveu uma lista de acepções. Antes da revisão,
+  `JapaneseGlosses` seleciona a primeira para uma palavra de kana duplicada
+  em texto livre de ja para pt-BR, quando há de três a cinco alternativas
+  curtas separadas por ponto e vírgula. A ordem é a do provedor. A regra
+  não avalia o sentido em contexto e não se aplica a balões. O teste
+  `FreeLetteringTest` lê a resposta gravada, aplica a seleção e exige o
+  encaixe da alternativa com tamanho legível.
+
+O replay de renderização recebe a tradução gravada, sem passar pela
+seleção de acepções. Portanto a lista original permanece na fixture e
+continua sem caber nesse replay. A prova que passa pela seleção automática
+usa a mesma entrada e desenha a primeira alternativa a 20 px. As duas
+medições devem permanecer separadas.
+
+## Letras com contorno claro sobre ilustração em 21/12/2026
+
+Na página 1 de Ubunchu! em japonês, o retângulo do episódio intercepta
+o logotipo. A limpeza do retângulo apagava parte do desenho. Nos créditos,
+a caixa única inclui uma terceira linha com o endereço e traços da arte.
+A composição sobre fundo uniforme não conseguia separar esses elementos.
+
+`OutlinedRows` reconhece componentes escuros com contorno claro recorrente
+em duas faixas de uma caixa horizontal. Aceita uma terceira faixa quando
+o texto original e a tradução terminam com o mesmo endereço HTTP ou HTTPS.
+A posição da URL é inferida pela ordem das linhas. O compositor testa os
+glifos de cada palavra contra os pixels protegidos antes de limpar as
+duas primeiras faixas. A limpeza conserva os traços coloridos e o endereço.
+
+O logotipo exige uma grande região superior com cor saturada recorrente,
+sobreposição parcial e nome traduzido repetido como termo inteiro no
+subtítulo. Se a composição falhar, a área sobreposta fica fora da
+reconstrução retangular. O logotipo só recebe `kept` por essa regra
+quando o nome couber no subtítulo. O desenho permanece em japonês.
+
+Na capa, a fonte mínima do episódio passou de 32 para 29 px e a dos
+créditos ficou em 13 px. As medições de tinta residual (44 e 3.480 pixels)
+incluem a arte preservada e o endereço original. `OutlinedRowsTest`
+confere os pixels coloridos, a área do logotipo e a faixa da URL, além
+de testar nome parcial, endereço alterado ou omitido e falta de espaço.
+
+### Comparação local das 50 páginas
+
+| Entradas | Regiões | Texto contado | Ausências | Fontes pequenas |
+|---|---:|---:|---:|---:|
+| Caixas e traduções congeladas antes do ajuste da capa | 494 | 386 | 6 | 7 |
+| Mesmas entradas com o ajuste da capa | 494 | 385 | 4 | 7 |
+| Seleção de acepção na página 4 e nova segmentação com traduções de teste na página 6 | 501 | 386 | 0 | 7 |
+
+A primeira redução combina uma tradução visível nos créditos e um
+logotipo preservado. O contador exclui regiões mantidas como desenho
+e textos idênticos à origem. As quatro ausências do teste congelado
+são a lista de acepções da página 4 e três regiões da página 6.
+A última linha mede o encaixe em uma prova local com entradas diferentes.
+As duas caixas resegmentadas viraram nove. As traduções de teste não
+substituem as traduções congeladas. A prova não valida uma nova resposta
+de provedor nem a qualidade linguística das traduções.
+
+A comparação das 50 páginas usa a mediana da borda para simular a
+reconstrução. A execução adicional com LaMa local nas páginas 1, 4 e 6
+reproduziu as contagens da prova. A capa dispensou chamadas ao modelo.

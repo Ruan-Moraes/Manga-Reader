@@ -27,13 +27,37 @@ class CloudTranslationAdapterTest {
     private static final String MODEL = "projects/test-project/locations/global/models/general/translation-llm";
 
     @Test
+    void refusesBeforeTransmissionAndKeepsTheReservationOnTimeout() {
+        var client = mock(TranslationServiceClient.class);
+        var page = request("en", "pt-BR");
+        var denied = new CloudTranslationAdapter(client, "test-project", cents -> {
+            throw new GatewayException(GatewayErrorCode.QUOTA_EXCEEDED, 429, false);
+        });
+        assertCode(() -> denied.translate(page), GatewayErrorCode.QUOTA_EXCEEDED);
+        org.mockito.Mockito.verifyNoInteractions(client);
+
+        var events = new java.util.ArrayList<String>();
+        var allowed = new CloudTranslationAdapter(client, "test-project", cents -> {
+            assertThat(cents).isGreaterThanOrEqualTo(210);
+            events.add("reserve");
+            return actual -> events.add("settle");
+        });
+        when(client.translateText(any(TranslateTextRequest.class))).thenAnswer(call -> {
+            events.add("rpc");
+            throw new IllegalStateException();
+        });
+        assertCode(() -> allowed.translate(page), GatewayErrorCode.TRANSLATION_UNAVAILABLE);
+        assertThat(events).containsExactly("reserve", "rpc");
+    }
+
+    @Test
     void sendsOneContextualGlobalRequestWithOpaqueIdsAndPreservesChineseVariants() {
         var client = mock(TranslationServiceClient.class);
         var request = request("zh-Hant", "zh-Hans");
         when(client.translateText(any(TranslateTextRequest.class))).thenReturn(response(
             "<div><p data-region=\"" + SECOND + "\">第二</p><p data-region=\"" + FIRST + "\">第一 &amp; &lt;安全&gt;</p></div>"));
 
-        var result = new CloudTranslationAdapter(client, "test-project").translate(request);
+        var result = new CloudTranslationAdapter(client, "test-project", cents -> actual -> {}).translate(request);
 
         var capture = ArgumentCaptor.forClass(TranslateTextRequest.class);
         verify(client, times(1)).translateText(capture.capture());
@@ -53,7 +77,7 @@ class CloudTranslationAdapterTest {
     @Test
     void pinsCanonicalProjectNumberAndRejectsAnotherProjectOrModel() {
         var client = mock(TranslationServiceClient.class);
-        var adapter = new CloudTranslationAdapter(client, "123456789012");
+        var adapter = new CloudTranslationAdapter(client, "123456789012", cents -> actual -> {});
         var request = request("en", "pt-BR");
         var text = "<div><p data-region=\"" + FIRST + "\">Primeiro</p><p data-region=\"" + SECOND + "\">Segundo</p></div>";
         var canonical = "projects/123456789012/locations/global/models/general/translation-llm";
@@ -80,7 +104,7 @@ class CloudTranslationAdapterTest {
             new TranslationRequest.Region(UUID.randomUUID(), index, "x".repeat(4096))).toList();
         var request = new TranslationRequest(UUID.randomUUID(), new LanguagePair("ja", "pt-BR"), regions);
 
-        assertCode(() -> new CloudTranslationAdapter(client, "test-project").translate(request),
+        assertCode(() -> new CloudTranslationAdapter(client, "test-project", cents -> actual -> {}).translate(request),
             GatewayErrorCode.TRANSLATION_INVALID_REQUEST);
         verify(client, times(0)).translateText(any(TranslateTextRequest.class));
     }
@@ -90,7 +114,7 @@ class CloudTranslationAdapterTest {
         var client = mock(TranslationServiceClient.class);
         when(client.translateText(any(TranslateTextRequest.class)))
             .thenThrow(new IllegalStateException("sensitive provider response"));
-        var adapter = new CloudTranslationAdapter(client, "test-project");
+        var adapter = new CloudTranslationAdapter(client, "test-project", cents -> actual -> {});
 
         assertThatThrownBy(() -> adapter.translate(request("ja", "pt-BR")))
             .isInstanceOfSatisfying(GatewayException.class, error -> {
@@ -104,7 +128,7 @@ class CloudTranslationAdapterTest {
     @Test
     void rejectsMissingDuplicateOrMalformedMarkersAndModelFallback() {
         var client = mock(TranslationServiceClient.class);
-        var adapter = new CloudTranslationAdapter(client, "test-project");
+        var adapter = new CloudTranslationAdapter(client, "test-project", cents -> actual -> {});
         var request = request("ja", "pt-BR");
         for (var text : List.of(
             "<div><p data-region=\"" + FIRST + "\">Only one</p></div>",
@@ -130,7 +154,7 @@ class CloudTranslationAdapterTest {
             .setTranslatedText("<div><p data-region=\"" + FIRST + "\">um</p><p data-region=\"" + SECOND + "\">dois</p></div>");
         when(client.translateText(any(TranslateTextRequest.class))).thenReturn(numbered.build());
 
-        assertThat(new CloudTranslationAdapter(client, "test-project").translate(request).regions()).hasSize(2);
+        assertThat(new CloudTranslationAdapter(client, "test-project", cents -> actual -> {}).translate(request).regions()).hasSize(2);
     }
 
     @Test
@@ -147,7 +171,7 @@ class CloudTranslationAdapterTest {
             new TranslationRequest.Region(FIRST, 0, "First paragraph ends.\n\nSecond paragraph."),
             new TranslationRequest.Region(SECOND, 1, "speech")));
 
-        var result = new CloudTranslationAdapter(client, "test-project").translate(request).regions();
+        var result = new CloudTranslationAdapter(client, "test-project", cents -> actual -> {}).translate(request).regions();
 
         assertThat(result).extracting(TranslationResponse.Region::translatedText)
             .containsExactly("pt First paragraph ends.\n\npt Second paragraph.", "pt speech");
@@ -158,7 +182,7 @@ class CloudTranslationAdapterTest {
     void doesNotCallProviderForAnEmptyPage() {
         var client = mock(TranslationServiceClient.class);
         var request = new TranslationRequest(UUID.randomUUID(), new LanguagePair("en", "pt-BR"), List.of());
-        assertThat(new CloudTranslationAdapter(client, "test-project").translate(request).regions()).isEmpty();
+        assertThat(new CloudTranslationAdapter(client, "test-project", cents -> actual -> {}).translate(request).regions()).isEmpty();
         verify(client, times(0)).translateText(any(TranslateTextRequest.class));
     }
 

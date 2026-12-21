@@ -109,8 +109,8 @@
       "residualInk" : 0
     }, {
       "overflow" : false,
-      "font" : 32,
-      "residualInk" : 0
+      "font" : 29,
+      "residualInk" : 44
     }, {
       "overflow" : true,
       "font" : 0,
@@ -136,13 +136,13 @@
       "font" : 0,
       "residualInk" : 0
     }, {
-      "overflow" : true,
-      "font" : 0,
-      "residualInk" : 0
+      "overflow" : false,
+      "font" : 11,
+      "residualInk" : 1
     }, {
-      "overflow" : true,
-      "font" : 0,
-      "residualInk" : 0
+      "overflow" : false,
+      "font" : 13,
+      "residualInk" : 3480
     } ]
   }
 }

@@ -6,6 +6,9 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import com.toonlira.translationgateway.domain.OcrManifest;
 import com.toonlira.translationgateway.domain.layout.LayoutBox;
 import com.toonlira.translationgateway.domain.rendering.CaptionFilter;
+import com.toonlira.translationgateway.domain.rendering.RenderManifest;
+import com.toonlira.translationgateway.domain.rendering.RenderTextCounts;
+import com.toonlira.translationgateway.domain.rendering.RenderedImage;
 import com.toonlira.translationgateway.infrastructure.json.GatewayJsonMapper;
 import com.toonlira.translationgateway.infrastructure.ocr.ClasspathLexicons;
 import java.awt.Rectangle;
@@ -85,11 +88,28 @@ class RealPageRegressionTest {
         var before = RegionChecks.copy(original);
         var placements = new PageRasterPainter(FONTS, white).paint(image, request);
         // The worker turns the placements into the render manifest: what it rejects fails the page in production.
-        com.toonlira.translationgateway.domain.rendering.RenderManifest.create(request,
-            new com.toonlira.translationgateway.domain.rendering.RenderedImage("image/webp", 1, w, h, "0".repeat(64)), placements);
+        var manifest = RenderManifest.create(request,
+            new RenderedImage("image/webp", 1, w, h, "0".repeat(64)), placements);
         // DUMP_VISUAL=<dir>: save the render to look at it (diagnostics only).
         var dump = System.getenv("DUMP_VISUAL");
-        if (dump != null) ImageIO.write(image, "png", Path.of(dump).resolve(fixture.getFileName().toString().replace(".json", ".png")).toFile());
+        if (dump != null) {
+            var name = fixture.getFileName().toString();
+            var png = name.replace(".json", ".png");
+            ImageIO.write(image, "png", Path.of(dump, png).toFile());
+            if ("corpus".equals(root.path("root").asText())) {
+                var counts = RenderTextCounts.of(manifest.regions(), w, h);
+                var metrics = mapper.createObjectNode()
+                    .put("page", root.path("page").asText()).put("file", png)
+                    .put("total", placements.size()).put("text", counts.textRegions())
+                    .put("missing", counts.missing()).put("small", counts.small())
+                    .put("state", manifest.quality().status().toString());
+                var missing = metrics.putArray("missingIndices");
+                for (int i = 0; i < manifest.regions().size(); i++) {
+                    if (RenderTextCounts.of(List.of(manifest.regions().get(i)), w, h).missing() > 0) missing.add(i);
+                }
+                Files.write(Path.of(dump, name + ".metrics.json"), mapper.writeValueAsBytes(metrics));
+            }
+        }
 
         var allowed = new ArrayList<Rectangle>();
         for (var b : bubbles) {

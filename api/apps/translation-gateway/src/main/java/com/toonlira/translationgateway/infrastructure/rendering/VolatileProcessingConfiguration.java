@@ -1,5 +1,6 @@
 package com.toonlira.translationgateway.infrastructure.rendering;
 
+import com.toonlira.translationgateway.application.port.GcpBudget;
 import com.toonlira.translationgateway.application.config.GatewayProperties;
 import com.toonlira.translationgateway.application.port.InlineOcrPort;
 import com.toonlira.translationgateway.application.port.VolatileRenderPort;
@@ -42,9 +43,9 @@ public class VolatileProcessingConfiguration {
     }
 
     @Bean(destroyMethod = "close")
-    VisionOcrAdapter inlineOcr(GatewayProperties properties, VisionClientFactory factory) throws IOException {
+    VisionOcrAdapter inlineOcr(GatewayProperties properties, VisionClientFactory factory, GcpBudget budget) throws IOException {
         var project = properties.getOcr().getProjectId();
         if (!project.matches("[a-z][a-z0-9-]{4,28}[a-z0-9]")) throw new IllegalStateException("Vision project unavailable");
-        return new VisionOcrAdapter(factory.create(), project);
+        return new VisionOcrAdapter(factory.create(), project, budget);
     }
 }

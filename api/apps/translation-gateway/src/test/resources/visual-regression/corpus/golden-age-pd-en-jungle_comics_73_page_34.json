@@ -74,9 +74,9 @@
   "expect" : {
     "maxChangedOutside" : 0,
     "regions" : [ {
-      "overflow" : true,
-      "font" : 0,
-      "residualInk" : 0
+      "overflow" : false,
+      "font" : 8,
+      "residualInk" : 63
     }, {
       "overflow" : false,
       "font" : 12,

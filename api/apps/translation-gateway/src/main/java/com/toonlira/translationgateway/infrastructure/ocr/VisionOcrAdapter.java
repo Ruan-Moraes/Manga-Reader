@@ -1,5 +1,7 @@
 package com.toonlira.translationgateway.infrastructure.ocr;
 
+import com.toonlira.translationgateway.application.port.GcpBudget;
+import com.toonlira.translationgateway.infrastructure.GcpRates;
 import com.google.api.gax.rpc.ApiException;
 import com.google.cloud.vision.v1.AnnotateImageRequest;
 import com.google.cloud.vision.v1.BatchAnnotateImagesRequest;
@@ -14,6 +16,7 @@ import com.toonlira.translationgateway.domain.GatewayException;
 import com.toonlira.translationgateway.domain.OcrManifest;
 import com.toonlira.translationgateway.domain.OcrParagraph;
 import com.toonlira.translationgateway.domain.rendering.RenderPolicy;
+import java.awt.image.BufferedImage;
 import java.util.List;
 import java.util.UUID;
 
@@ -24,7 +27,10 @@ public final class VisionOcrAdapter implements InlineOcrPort, AutoCloseable {
     private final String projectId;
     private final VisionResponseMapper mapper = new VisionResponseMapper();
 
-    public VisionOcrAdapter(ImageAnnotatorClient client, String projectId) {
+    private final GcpBudget budget;
+
+    public VisionOcrAdapter(ImageAnnotatorClient client, String projectId, GcpBudget budget) {
+        this.budget = budget;
         this.client = client;
         this.projectId = projectId;
     }
@@ -36,13 +42,19 @@ public final class VisionOcrAdapter implements InlineOcrPort, AutoCloseable {
 
     @Override
     public List<OcrParagraph> recognizeParagraphs(byte[] bytes, String sourceLanguage, UUID operationRef, int widthPx, int heightPx) {
+        return recognizeParagraphs(bytes, sourceLanguage, operationRef, widthPx, heightPx, null);
+    }
+
+    @Override
+    public List<OcrParagraph> recognizeParagraphs(byte[] bytes, String sourceLanguage, UUID operationRef,
+                                                   int widthPx, int heightPx, BufferedImage page) {
         if (bytes == null || bytes.length == 0 || bytes.length > RenderPolicy.MAX_ORIGINAL_BYTES
             || operationRef == null || widthPx <= 0 || heightPx <= 0
             || widthPx > RenderPolicy.MAX_DIMENSION_PX || heightPx > RenderPolicy.MAX_DIMENSION_PX
             || (long) widthPx * heightPx > RenderPolicy.MAX_PIXELS) {
             throw new GatewayException(GatewayErrorCode.OCR_INVALID_MEDIA, 422, false);
         }
-        return annotate(bytes, languageHint(sourceLanguage), new VisionResponseMapper.Context(operationRef, widthPx, heightPx));
+        return annotate(bytes, languageHint(sourceLanguage), new VisionResponseMapper.Context(operationRef, widthPx, heightPx), page);
     }
 
     /** Re-read mosaic: same provider, region and feature as the page; sent inline, never stored. */
@@ -50,16 +62,17 @@ public final class VisionOcrAdapter implements InlineOcrPort, AutoCloseable {
     public List<OcrParagraph> recognizeImage(byte[] png, String sourceLanguage, int widthPx, int heightPx) {
         if (png == null || png.length == 0 || png.length > MAX_INLINE_BYTES || widthPx <= 0 || heightPx <= 0)
             throw new GatewayException(GatewayErrorCode.OCR_INVALID_MEDIA, 422, false);
-        return annotate(png, languageHint(sourceLanguage), new VisionResponseMapper.Context(UUID.randomUUID(), widthPx, heightPx));
+        return annotate(png, languageHint(sourceLanguage), new VisionResponseMapper.Context(UUID.randomUUID(), widthPx, heightPx), null);
     }
 
-    private List<OcrParagraph> annotate(byte[] bytes, String hint, VisionResponseMapper.Context context) {
+    private List<OcrParagraph> annotate(byte[] bytes, String hint, VisionResponseMapper.Context context, BufferedImage page) {
         var request = BatchAnnotateImagesRequest.newBuilder().setParent("projects/" + projectId + "/locations/us")
             .addRequests(AnnotateImageRequest.newBuilder().setImage(Image.newBuilder().setContent(ByteString.copyFrom(bytes)))
                 .addFeatures(Feature.newBuilder().setType(Feature.Type.DOCUMENT_TEXT_DETECTION))
                 .setImageContext(ImageContext.newBuilder().addLanguageHints(hint))).build();
+        budget.reserve(GcpRates.visionImage());
         try {
-            return mapper.mapParagraphs(client.batchAnnotateImages(request), context);
+            return mapper.mapParagraphs(client.batchAnnotateImages(request), context, page);
         } catch (ApiException error) {
             // Provider messages can contain text or object references; never retain the cause.
             throw new GatewayException(GatewayErrorCode.OCR_UNAVAILABLE, 503, false);

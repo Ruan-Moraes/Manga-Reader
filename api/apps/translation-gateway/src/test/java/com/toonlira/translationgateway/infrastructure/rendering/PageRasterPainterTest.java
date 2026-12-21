@@ -682,6 +682,33 @@ class PageRasterPainterTest {
         assertThat(result.getFirst().fontSizePx()).isLessThan(normal);
     }
 
+    @Test
+    void aShallowCaptionCanUseThePaperInsideItsFrameWithoutClippingAccents() {
+        var strip = CleanBoxPainterTest.rectangle(80 / 360.0, 90 / 220.0, 280 / 360.0, 112 / 220.0);
+        var image = blankPage();
+        outline(image, 72, 85, 288, 117, 0xff202020);
+        var before = copy(image);
+        var result = painter.paint(image, request("pt-BR",
+            "Atenção aos horários de saída e às condições da viagem", strip, "Next train"));
+        assertThat(result.getFirst().overflow()).isFalse();
+        assertThat(result.getFirst().fontSizePx()).isGreaterThanOrEqualTo(10);
+        for (int y = 0; y < HEIGHT; y++) for (int x = 0; x < WIDTH; x++)
+            if (x <= 72 || x >= 288 || y <= 85 || y >= 117)
+                assertThat(image.getRGB(x, y)).isEqualTo(before.getRGB(x, y));
+    }
+
+    @Test
+    void aCaptionThatWouldNeedTinyTypeKeepsItsOriginalAndFrame() {
+        var strip = CleanBoxPainterTest.rectangle(80 / 360.0, 90 / 220.0, 280 / 360.0, 112 / 220.0);
+        var image = blankPage();
+        outline(image, 72, 85, 288, 117, 0xff202020);
+        var before = copy(image);
+        var result = painter.paint(image, request("pt-BR",
+            "Atenção aos horários de saída e às condições da viagem", strip, "Go"));
+        assertThat(result.getFirst().overflow()).isTrue();
+        assertThat(RegionChecks.changedOutside(before, image, List.of())).isZero();
+    }
+
     private static BufferedImage blankPage() {
         var page = new BufferedImage(360, 220, BufferedImage.TYPE_INT_ARGB);
         for (int y = 0; y < 220; y++) for (int x = 0; x < 360; x++) page.setRGB(x, y, 0xffffffff);

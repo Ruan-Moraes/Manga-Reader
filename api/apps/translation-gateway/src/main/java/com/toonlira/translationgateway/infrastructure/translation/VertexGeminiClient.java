@@ -1,5 +1,7 @@
 package com.toonlira.translationgateway.infrastructure.translation;
 
+import com.toonlira.translationgateway.application.port.GcpBudget;
+import com.toonlira.translationgateway.infrastructure.GcpRates;
 import com.google.genai.Client;
 import com.google.genai.types.Content;
 import com.google.genai.types.GenerateContentConfig;
@@ -31,17 +33,19 @@ final class VertexGeminiClient implements GeminiClient, AutoCloseable {
         .required("regions").build();
     static final int MAX_OUTPUT_TOKENS = 16_384;
 
+    private final GcpBudget budget;
     private final Client client;
     private final String model;
 
-    VertexGeminiClient(String projectId, String location, String model, Duration timeout) {
+    VertexGeminiClient(String projectId, String location, String model, Duration timeout, GcpBudget budget) {
         this(Client.builder().vertexAI(true).project(projectId).location(location)
             .httpOptions(HttpOptions.builder().timeout(Math.toIntExact(timeout.toMillis()))
                 .retryOptions(HttpRetryOptions.builder().attempts(1).build()).build())
-            .build(), model);
+            .build(), model, budget);
     }
 
-    VertexGeminiClient(Client client, String model) {
+    VertexGeminiClient(Client client, String model, GcpBudget budget) {
+        this.budget = budget;
         this.client = client;
         this.model = model;
     }
@@ -55,6 +59,7 @@ final class VertexGeminiClient implements GeminiClient, AutoCloseable {
             .temperature(0.2f).maxOutputTokens(MAX_OUTPUT_TOKENS)
             .thinkingConfig(ThinkingConfig.builder().thinkingBudget(0).build())
             .build();
+        budget.reserve(GcpRates.gemini(model, systemInstruction, userContent, MAX_OUTPUT_TOKENS));
         var response = client.models.generateContent(model, Content.fromParts(Part.fromText(userContent)), request);
         return response == null ? null : response.text();
     }

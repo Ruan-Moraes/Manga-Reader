@@ -44,7 +44,7 @@ final class LoopbackWorkerProviders implements AutoCloseable {
             try {
                 vision = new LegacyVisionOcrAdapter(visionServer.client(DEADLINE), "test-project", "private-fixtures");
                 try {
-                    translation = new CloudTranslationAdapter(translationServer.client(DEADLINE), "test-project");
+                    translation = new CloudTranslationAdapter(translationServer.client(DEADLINE), "test-project", cents -> actual -> {});
                 } catch (Throwable error) { vision.close(); throw error; }
             } catch (Throwable error) { translationServer.close(); throw error; }
         } catch (Throwable error) { visionServer.close(); throw error; }
