@@ -76,6 +76,25 @@ anterior (texto sobre arte preservado). Threads: `GATEWAY_RENDERING_INPAINTING_T
 - Não versionado: baixar para `.local/inpainting/` (ignorado pelo Git). ~200 MB, ~+200 MB de RAM no worker.
 - Entrada fixa 512×512 (`image` RGB 0–1, `mask` 0/1); saída RGB 0–255.
 
+### Instalação local
+
+No diretório do módulo, execute `scripts/local/install-lama.sh` para
+baixar a revisão indicada acima. Em uma VM sem acesso ao Hugging Face,
+use `scripts/local/install-lama.sh /caminho/lama_fp32.onnx` com uma cópia
+local dos mesmos pesos. O script confere o SHA-256 antes de publicar o
+arquivo no diretório ignorado pelo Git na raiz do repositório. Recusa
+sobrescrever uma instalação divergente. Os scripts locais do worker e
+do modo volátil procuram o modelo nesse caminho ao iniciar.
+
+Para exercitar o modelo com as entradas congeladas, a partir de `api`,
+use um diretório de saída separado do replay por mediana.
+
+```bash
+out="$(mktemp -d)"
+LEFTOVER_PROBE="$out" ./mvnw -pl apps/translation-gateway -am test \
+  -Dtest=LeftoverCalibrationProbe -Dsurefire.failIfNoSpecifiedTests=false
+```
+
 ## Bancada (Ryzen 7 9700X, 4 threads)
 
 | Variante | Tempo por região | Observação |
