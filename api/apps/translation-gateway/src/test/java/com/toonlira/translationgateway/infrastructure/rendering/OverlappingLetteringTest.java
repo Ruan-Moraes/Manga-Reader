@@ -14,6 +14,50 @@ class OverlappingLetteringTest {
     private final PageRasterPainter painter = new PageRasterPainter(new BundledRenderingFonts());
 
     @Test
+    void repeatedKanaLeaveTheCrossingContourAndLowerMarksIntact() throws Exception {
+        var page = RegionChecks.copy(ImageIO.read(Path.of("../../../web/apps/gateway-tester/corpus/ubunchu-ja-ch01/p06.png").toFile()));
+        var before = RegionChecks.copy(page);
+        double w = page.getWidth(), h = page.getHeight();
+        var label = new RegionChecks.Text("あらう", "Ah, ah!", CleanBoxPainterTest.rectangle(780 / w, 111 / h, 837 / w, 161 / h));
+        var result = painter.paint(page, RegionChecks.request(page, "ja", List.of(label)));
+        assertThat(result.getFirst().fontSizePx()).isPositive();
+        assertThat(RegionChecks.identical(before, page, new Rectangle(780, 146, 25, 30))).isTrue();
+        assertThat(RegionChecks.identical(before, page, new Rectangle(780, 171, 92, 42))).isTrue();
+        for (int y = 139; y < 171; y++) for (int x = 815; x < 844; x++)
+            assertThat(page.getRGB(x, y) & 255).as("residual ink at %s,%s", x, y).isGreaterThan(225);
+        // The outer hair contour continues through the contact.
+        for (int y = 160; y < 171; y++) {
+            int x = 800;
+            while (x < 814 && (before.getRGB(x, y) & 255) >= 128) x++;
+            assertThat(x).isLessThan(814);
+            for (int dx = 0; dx < 3; dx++) assertThat(page.getRGB(x + dx, y)).isEqualTo(before.getRGB(x + dx, y));
+        }
+    }
+
+    @Test
+    void competingRegionOrBrokenContourProtectsTheLowerRow() throws Exception {
+        var original = RegionChecks.copy(ImageIO.read(Path.of("../../../web/apps/gateway-tester/corpus/ubunchu-ja-ch01/p06.png").toFile()));
+        double w = original.getWidth(), h = original.getHeight();
+        var label = new RegionChecks.Text("あらう", "Ah, ah!", CleanBoxPainterTest.rectangle(780 / w, 111 / h, 837 / w, 161 / h));
+        var neighbour = new RegionChecks.Text("A", "A", CleanBoxPainterTest.rectangle(843 / w, 148 / h, 854 / w, 164 / h));
+        var reserved = RegionChecks.copy(original);
+        var result = painter.paint(reserved, RegionChecks.request(reserved, "ja", List.of(label, neighbour)));
+        assertThat(result.getFirst().fontSizePx()).isPositive();
+        var lower = new Rectangle(805, 145, 38, 26);
+        assertThat(RegionChecks.identical(original, reserved, lower)).isTrue();
+
+        for (var cut : List.of(new Rectangle(797, 157, 10, 2), new Rectangle(829, 141, 15, 24))) {
+            var page = RegionChecks.copy(original);
+            for (int y = cut.y; y < cut.y + cut.height; y++)
+                for (int x = cut.x; x < cut.x + cut.width; x++) page.setRGB(x, y, Color.WHITE.getRGB());
+            var before = RegionChecks.copy(page);
+            var placements = painter.paint(page, RegionChecks.request(page, "ja", List.of(label)));
+            assertThat(placements.getFirst().fontSizePx()).isPositive();
+            assertThat(RegionChecks.identical(before, page, lower)).isTrue();
+        }
+    }
+
+    @Test
     void twoShortLabelsShareTheirLowerEdgeWithArtwork() throws Exception {
         var page = RegionChecks.copy(ImageIO.read(Path.of("../../../web/apps/gateway-tester/corpus/ubunchu-ja-ch01/p06.png").toFile()));
         var before = RegionChecks.copy(page);

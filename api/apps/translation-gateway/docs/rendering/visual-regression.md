@@ -514,3 +514,32 @@ Ampliar a limpeza sem segmentar os traços pode atingir o cabelo.
 A comparação RGB com a prova anterior mudou apenas o trecho da p06
 entre (781, 111) e (835, 137), com o limite final exclusivo. A p04
 ficou idêntica, assim como os 50 PNGs e as métricas da galeria congelada.
+
+### Segunda linha junto ao contorno da ilustração
+
+Na prova alternativa da p06, a segunda linha encosta no cabelo mesmo
+considerando apenas os pixels mais escuros. O componente conectado inclui
+o contorno do desenho. A primeira limpeza de `OverlappingLettering`
+preservava esse componente inteiro.
+
+Depois de confirmar o encaixe da tradução, o pintor pode procurar uma
+repetição deslocada sob uma inscrição curta em hiragana sobre papel branco.
+`RepeatedLettering` acompanha a borda esquerda do traço descendente, reserva
+sua espessura com uma margem e exige dois corpos separados à direita.
+Compara a tinta do primeiro glifo das duas linhas por sobreposição após
+deslocamento horizontal (coeficiente de Dice de pelo menos 0,60). Somente
+depois apaga os núcleos da segunda linha e uma franja de um pixel. Uma
+região ou composição vizinha na janela ampliada impede a limpeza adicional.
+
+Em relação a `115e7a49`, a única diferença RGB da prova ficou no retângulo
+[805, 843) × [139, 170) da p06. Na área de conferência [815, 844) × [139, 171),
+os pixels abaixo de 128 em escala de cinza passaram de 236 para zero.
+`OverlappingLetteringTest` verifica a tinta residual, pontos do contorno
+no contato com a letra, os sinais abaixo, a reserva de outra região e
+a recusa com contorno interrompido ou sem o segundo corpo. A p04 alternativa
+e os 50 PNGs congelados permaneceram idênticos. As contagens não mudaram.
+
+Há apenas uma ocorrência positiva confirmada no corpus. Um desenho que se
+pareça com o glifo e satisfaça as condições geométricas ainda pode causar
+um falso positivo. Os dois sinais mais abaixo, fora da leitura confirmada,
+permanecem visíveis. A limpeza não confirma o sentido de “Ah, ah!”.

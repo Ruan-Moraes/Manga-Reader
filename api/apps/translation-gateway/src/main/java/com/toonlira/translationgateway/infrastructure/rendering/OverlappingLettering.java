@@ -99,6 +99,13 @@ final class OverlappingLettering {
         return crossing && bodies >= 2 && (right - left + 1) * 3 >= (box.right() - box.left()) * 2;
     }
 
+    int rowHeight() { return clearance - box.top(); }
+
+    boolean letter(int x, int y) {
+        return x >= 0 && x < box.right() - box.left() && y >= 0 && y < box.bottom() - box.top()
+            && pixels[(y + 1) * width + x + 1] == LETTER;
+    }
+
     Bounds room() {
         return new Bounds(box.left(), box.top(), box.right(), clearance - 2);
     }

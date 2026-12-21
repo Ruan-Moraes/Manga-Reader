@@ -257,6 +257,12 @@ public final class PageRasterPainter {
                         room, policy, cap, room, false, false, readableMinimum(region), false, Spacing.INK_BOUNDS);
                     if (candidate != null) {
                         strokes.erase(image);
+                        var original = region.region().sourceText().strip();
+                        if ("ja".equals(request.pair().source()) && original.length() >= 2 && original.length() <= 6
+                            && original.codePoints().allMatch(c -> Character.UnicodeScript.of(c) == Character.UnicodeScript.HIRAGANA)) {
+                            var area = RepeatedLettering.window(region.polygon().bounds(), strokes.rowHeight());
+                            if (clearOfNeighbours(regions, plans, i, -1, area)) RepeatedLettering.erase(image, strokes, area);
+                        }
                         draw(image, canvas, region.polygon(), room, candidate.lines(), BLACK, 0, 0);
                         placements.add(new RenderManifest.Placement(region.region().id(), false, candidate.size()));
                         continue;
@@ -697,6 +703,11 @@ public final class PageRasterPainter {
         var box = regions.get(i).polygon().bounds();
         int margin = IsolatedLettering.MARGIN;
         var area = new RasterPolygon.Bounds(box.left() - margin, box.top() - margin, box.right() + margin, box.bottom() + margin);
+        return clearOfNeighbours(regions, plans, i, ignored, area);
+    }
+
+    private static boolean clearOfNeighbours(List<CleanBoxPainter.CleanRegion> regions, Plan[] plans, int i,
+                                             int ignored, RasterPolygon.Bounds area) {
         for (int j = 0; j < plans.length; j++) {
             if (i == j || j == ignored) continue;
             if (overlaps(area, regions.get(j).polygon().bounds())
