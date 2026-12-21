@@ -31,4 +31,20 @@ class FrameLinesTest {
             g.dispose();
         }
     }
+
+    @Test
+    void followsBendingCornerButRejectsInterruptionsInsideAndOutsideTheBox() {
+        for (int gap : new int[]{-1, 45, 25}) {
+            var image = new BufferedImage(160, 160, BufferedImage.TYPE_INT_RGB);
+            for (int x = 0; x < 160; x++) for (int y = 0; y < 160; y++) {
+                int top = 72 - (3 * x + 2 * Math.max(0, x - 40)) / 6;
+                boolean stroke = x >= 20 && x < 80 && x != gap && y >= top && y < top + 3;
+                image.setRGB(x, y, stroke ? Color.BLACK.getRGB() : Color.WHITE.getRGB());
+            }
+            var frames = FrameLines.capture(image, new int[]{31, 31, 140, 140});
+            image.setRGB(40, 53, Color.WHITE.getRGB());
+            frames.restore(image);
+            assertThat(image.getRGB(40, 53)).isEqualTo((gap < 0 ? Color.BLACK : Color.WHITE).getRGB());
+        }
+    }
 }

@@ -658,3 +658,28 @@ idênticas nas 50 páginas. Ainda há 26 regiões sinalizadas por perda de
 traços. Na p02 região 10 o indicador caiu de 540 para 135 pixels, e na p03
 regiões 0 e 16 caiu de 1.458 para 402 e de 883 para 207. A simulação por
 mediana ainda corta cabelo e traços inclinados.
+
+### Contornos que cruzam cantos da caixa de limpeza
+
+Uma borda de balão pode entrar por um lado da caixa e sair por outro
+adjacente. Para esses casos, `FrameLines` percorre o canto nos dois eixos,
+partindo de 6 px fora da caixa. A cada passo, busca uma faixa escura de
+2 a 6 px com papel claro dos dois lados. O centro pode se deslocar até
+1,5 px por passo, e cada extremidade até 2 px. A busca para se a faixa
+desaparecer ou houver mais de uma continuação compatível.
+
+Só há restauração se o caminho avançar pelo menos 16 px para dentro da
+caixa no eixo percorrido e atingir pelo menos 4 px fora do lado adjacente.
+O pintor copia apenas a tinta original da faixa antes de desenhar a
+tradução. O método não prolonga curvas interrompidas nem preenche lacunas.
+
+Na comparação com d3a14a23, mudaram 217 pixels em Ubunchu p03, região
+25. Os dois trechos recuperados, com 103 e 114 pixels, correspondem ao
+contorno inclinado e à curva inferior direita. Os retângulos estreitos
+em `.frames` exigem que cada trecho seja idêntico ao original. A triagem
+bruta, que não consulta essas anotações, passou de 90 para 91 alertas de
+tinta porque contabilizou 134 pixels dos contornos dentro do polígono.
+A revisão do recorte confirmou que a mudança não trouxe letras de volta.
+As outras 49 páginas, as métricas e a geometria do texto ficaram idênticas.
+Ainda há cortes à esquerda e na parte superior da mesma região. O teste
+com mediana não avalia a reconstrução pelo LaMa.
