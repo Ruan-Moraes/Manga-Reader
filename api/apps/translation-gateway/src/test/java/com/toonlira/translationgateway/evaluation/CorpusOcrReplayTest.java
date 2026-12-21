@@ -108,7 +108,8 @@ public class CorpusOcrReplayTest {
                 bubbles.add(new LayoutBox(box.get(0).asDouble(), box.get(1).asDouble(), box.get(2).asDouble(), box.get(3).asDouble()));
             }
         }
-        var regions = OcrAssembly.finish(OcrAssembly.fitTextBoxes(OcrAssembly.group(read, bubbles, language, w, h), texts), language,
+        var regions = OcrAssembly.finish(OcrAssembly.fitTextBoxes(OcrAssembly.group(read, bubbles, language, w, h), texts,
+            language, new OcrAssembly.Raster(w, h, image::getRGB)), language,
             new ClasspathLexicons().forLanguage(language));
 
         return new Replay(read, regions, texts);

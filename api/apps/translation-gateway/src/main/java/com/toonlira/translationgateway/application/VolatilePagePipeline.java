@@ -116,7 +116,8 @@ public class VolatilePagePipeline {
                 read = reread.recover(read, detections.texts(), page, sourceLanguage, operation, width, height);
             read = OcrParagraph.withoutGuesses(read);
             regions = OcrAssembly.fitTextBoxes(OcrAssembly.group(read, bubbles, sourceLanguage, width, height),
-                detections == null ? List.of() : detections.texts());
+                detections == null ? List.of() : detections.texts(), sourceLanguage,
+                page == null ? null : new OcrAssembly.Raster(page.getWidth(), page.getHeight(), page::getRGB));
         }
         // Doubtful speeches are re-read whole, after grouping: context is what lets the provider read "THIS OS" where a
         // lone "05..." fragment stays ambiguous.

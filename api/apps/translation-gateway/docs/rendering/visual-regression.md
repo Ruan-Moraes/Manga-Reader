@@ -461,7 +461,7 @@ echo "$revised/p04.png e $revised/p06.png"
 |---|---:|---:|---:|---:|
 | 50 páginas congeladas | 494 | 385 | 4 | 0 |
 | Apenas p04 com seleção de acepção | 26 | 18 | 0 | 0 |
-| Apenas p06 com OCR remontado e traduções de teste | 34 | 22 | 0 | 1 |
+| Apenas p06 com OCR remontado e traduções de teste | 34 | 22 | 0 | 0 |
 
 A galeria e o arquivo de métricas cobrem apenas a primeira linha.
 A prova usa o mesmo preenchimento determinístico da galeria. Na p04,
@@ -477,8 +477,40 @@ os índices 8, 9, 13 e 18 recebem letras em vez de apenas desaparecerem
 da contagem. O encaixe não valida o sentido da inscrição junto ao rosto,
 as grafias do OCR ou uma futura resposta do provedor.
 
-O índice 25 da p06 passou de dois caracteres na entrada antiga (`おー`,
-índice 18) a um (`お`). A tradução continua igual. Com a nova geometria e
-contagem de caracteres, o critério de 40% exige 37 px e a mediana limita
-a fala a 33 px. O teste exige pelo menos 33 px e rejeita avisos novos em
-outras regiões. A prova histórica local usava outras entradas de teste.
+### Prolongamento de vogal em balão vertical
+
+Na primeira execução da prova, o Vision gravado reconheceu apenas `お`
+no índice 25 da p06. A imagem mostra também o traço vertical de `ー`
+abaixo do kana. A caixa do detector inclui esse traço. A caixa original
+do Vision termina antes dele. Com um único caractere, o aviso pedia
+37 px e o teto da mediana era 33 px.
+
+`VerticalKanaMark` examina a faixa abaixo de um kana isolado em uma caixa
+de fala japonesa exclusiva. Exige um traço escuro estreito, contínuo,
+centralizado, de comprimento próximo à altura da letra, com espaços nas
+pontas. Rejeita tinta lateral e pontos separados. A verificação reutiliza
+a página decodificada, respeita os limites de texto e não pede releitura.
+Sem imagem ou sem detecção, continua valendo o texto do provedor.
+`OcrAssemblyTextBoxTest` cobre também bordas, traços descontínuos, texto
+livre e outro idioma. Uma haste isolada de desenho com as mesmas proporções
+ainda pode confundir a regra. Há apenas um exemplo positivo no corpus.
+
+O replay recuperou `おー` sem mover o polígono. A prova passou a reutilizar
+a tradução congelada “Oh!” e exige pelo menos 33 px e zero avisos. O corpo
+não aumentou. A estimativa de tamanho passou a usar os dois caracteres
+visíveis. Só a expectativa de texto desse índice mudou no replay das
+50 páginas. As entradas de renderização congeladas continuam intactas.
+
+Na inscrição junto ao rosto, o Vision devolveu `あらう` com confiança
+inferior a 46% nos dois últimos símbolos. A imagem sugere uma hesitação
+repetida. A prova substitui “Vamos lavar” por “Ah, ah!” como hipótese
+de encaixe. A leitura, a extensão da caixa e a tradução ainda precisam
+de revisão. Não há substituição dessa inscrição no código de produção.
+
+Na inspeção do PNG alternativo, a segunda parte da inscrição japonesa
+ainda aparece sob “Ah, ah!” junto ao rosto. O contador de ausências
+confirma que o texto traduzido foi composto, mas não mede essa sobra.
+Ampliar a limpeza sem segmentar os traços pode atingir o cabelo.
+A comparação RGB com a prova anterior mudou apenas o trecho da p06
+entre (781, 111) e (835, 137), com o limite final exclusivo. A p04
+ficou idêntica, assim como os 50 PNGs e as métricas da galeria congelada.

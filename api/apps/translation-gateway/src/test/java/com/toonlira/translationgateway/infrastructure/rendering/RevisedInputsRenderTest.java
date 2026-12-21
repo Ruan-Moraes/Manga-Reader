@@ -61,7 +61,7 @@ class RevisedInputsRenderTest {
         assertThat(result.regions()).hasSize(26);
         assertThat(result.regions().get(19).translatedText()).isEqualTo("Mal podendo esperar");
         assertThat(result.regions().get(19).fontSizePx()).isPositive();
-        check(image, result, 18, "p04", List.of());
+        check(image, result, 18, "p04");
     }
 
     @Test
@@ -79,7 +79,8 @@ class RevisedInputsRenderTest {
         }
         // Test data only. Preserve literal command names and OCR fragments.
         translations.put("wgetで", "via wget");
-        translations.put("あらう", "Vamos lavar");
+        // The drawing suggests repeated hesitation. This sample tests fit, not the uncertain OCR reading.
+        translations.put("あらう", "Ah, ah!");
         translations.put("ubuntu特集", "Especial sobre o Ubuntu");
         translations.put("make", "make");
         translations.put("installz", "installz");
@@ -88,7 +89,6 @@ class RevisedInputsRenderTest {
         translations.put("GStreamer ffmpe", "GStreamer ffmpe");
         translations.put("gnome-pamel", "gnome-pamel");
         translations.put("M", "M");
-        translations.put("お", "Oh!");
         var texts = new ArrayList<RegionChecks.Text>();
         var kinds = new HashMap<UUID, String>();
         for (var region : replay.regions()) {
@@ -101,10 +101,9 @@ class RevisedInputsRenderTest {
         assertThat(result.regions()).hasSize(34);
         for (int index : List.of(8, 9, 13, 18))
             assertThat(result.regions().get(index).fontSizePx()).as("rendered region %s", index).isPositive();
-        // The new OCR shortens the interjection to one kana. Only this region may fall below the relative floor.
-        assertThat(result.regions().get(25).sourceText().strip()).isEqualTo("お");
+        assertThat(result.regions().get(25).sourceText().strip()).isEqualTo("おー");
         assertThat(result.regions().get(25).fontSizePx()).isGreaterThanOrEqualTo(33);
-        check(image, result, 22, "p06", List.of(25));
+        check(image, result, 22, "p06");
     }
 
     private static JsonNode fixture(String name) throws Exception {
@@ -119,17 +118,11 @@ class RevisedInputsRenderTest {
         return boxes;
     }
 
-    private static void check(BufferedImage image, RenderManifest result, int text, String name,
-                              List<Integer> knownSmall) throws Exception {
+    private static void check(BufferedImage image, RenderManifest result, int text, String name) throws Exception {
         var dump = System.getenv("DUMP_REVISED");
         if (dump != null) ImageIO.write(image, "png", Path.of(dump, name + ".png").toFile());
         int width = image.getWidth(), height = image.getHeight();
         var counts = RenderTextCounts.of(result.regions(), width, height);
-        assertThat(counts.textRegions()).isEqualTo(text);
-        assertThat(counts.missing()).isZero();
-        for (int i = 0; i < result.regions().size(); i++) {
-            if (RenderTextCounts.of(List.of(result.regions().get(i)), width, height).small() > 0)
-                assertThat(knownSmall).as("unexpected small region on %s", name).contains(i);
-        }
+        assertThat(counts).isEqualTo(new RenderTextCounts(text, 0, 0));
     }
 }
