@@ -768,3 +768,21 @@ p05 #10. Na primeira, as duas últimas larguras passaram de 211 e 45 px para
 idênticos. A auditoria registrou 129 regiões para revisão, 91 alertas de
 tinta, 24 de traço e quatro hífens isolados. Permanecem casos em linhas
 intermediárias e finais sem espaço para outra palavra inteira.
+
+### Linhas intermediárias e redistribuição entre três linhas
+
+A composição comum percorre cada parágrafo de baixo para cima. Se a
+redistribuição entre duas linhas falhar, pode mover uma palavra inteira
+em cada uma das duas quebras anteriores. A alternativa só é aceita com
+as mesmas restrições de largura e equilíbrio aplicadas às três linhas
+em conjunto. O teste cobre também uma quebra explícita de parágrafo
+que impede o empréstimo da primeira palavra necessária à redistribuição.
+
+Em relação a 4fb26527, apenas a região 1 de Pepper & Carrot ja ep06 p06
+mudou. O trecho com “pela” isolado passou de larguras de 113, 124 e 29 px
+para 66, 87 e 115 px. A fonte permaneceu em 16 px e a fala em cinco linhas.
+As outras 49 imagens e os 50 arquivos de métricas ficaram idênticos.
+A triagem passou de 24 para 23 alertas de linha curta, com quatro no
+início, três no meio e 16 no fim. Um dos três intermediários é um título
+com palavras medidas separadamente na mesma altura. A contagem bruta
+inclui esse caso. A validação continua usando a mediana.

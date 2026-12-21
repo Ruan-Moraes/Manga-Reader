@@ -1135,7 +1135,7 @@ class PageRasterPainterTest {
         var lines = new ArrayList<>(List.of(
             new TextLayout(text.getIterator(null, 0, upper.length()), context),
             new TextLayout(text.getIterator(null, upper.length(), paragraph.length()), context)));
-        PageRasterPainter.balanceEnding(lines, paragraph, text, breaks);
+        PageRasterPainter.balanceLines(lines, 0, paragraph, text, breaks);
         assertThat(lines).hasSize(2);
         assertThat(lines.getFirst().getCharacterCount()).isEqualTo(expectedFirst.length());
         assertThat(lines.getLast().getCharacterCount()).isEqualTo(paragraph.length() - expectedFirst.length());
@@ -1147,5 +1147,32 @@ class PageRasterPainterTest {
             Arguments.of("Vamos andar ", "amanhã!", "Vamos andar "),
             Arguments.of("A demonstração ", "é", "A demonstração "),
             Arguments.of("https://example.org/teste ", "já!", "https://example.org/teste "));
+    }
+
+    @Test
+    void balancesThreeLinesWithoutBorrowingFromAnotherParagraph() {
+        var context = new FontRenderContext(null, true, true);
+        var paragraph = "Caminhos muito bem iluminados de madrugada";
+        var text = new AttributedString(paragraph);
+        text.addAttribute(TextAttribute.FONT, FONTS.fontFor("pt-BR", 24));
+        var breaks = new UnbrokenSpanBreaks(BreakIterator.getLineInstance(Locale.forLanguageTag("pt-BR")));
+        breaks.setText(text.getIterator());
+        var lines = new ArrayList<TextLayout>();
+        int start = 0;
+        for (String part : List.of("Caminhos muito ", "bem iluminados ", "de ", "madrugada")) {
+            lines.add(new TextLayout(text.getIterator(null, start, start + part.length()), context));
+            start += part.length();
+        }
+        var original = List.copyOf(lines);
+        String rest = paragraph.substring("Caminhos muito ".length());
+        var remaining = new AttributedString(text.getIterator(), paragraph.length() - rest.length(), paragraph.length());
+        breaks.setText(remaining.getIterator());
+        PageRasterPainter.balanceLines(lines, 1, rest, remaining, breaks);
+        assertThat(lines).containsExactlyElementsOf(original);
+        breaks.setText(text.getIterator());
+        PageRasterPainter.balanceLines(lines, 0, paragraph, text, breaks);
+        assertThat(lines).extracting(TextLayout::getCharacterCount).containsExactly(
+            "Caminhos ".length(), "muito bem ".length(), "iluminados de ".length(), "madrugada".length());
+        assertThat(lines.getLast()).isSameAs(original.getLast());
     }
 }

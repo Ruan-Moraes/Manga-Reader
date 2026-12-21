@@ -954,7 +954,7 @@ public final class PageRasterPainter {
                 }
                 if (!fits) break;
                 if (spacing == Spacing.NORMAL && !heavy && !hyphenate && lines.size() - firstLine >= 2)
-                    balanceEnding(lines, paragraph, attributed, breaks);
+                    balanceLines(lines, firstLine, paragraph, attributed, breaks);
             }
             if (!fits) continue;
             float baseline = box.top() + (box.bottom() - box.top() - lines.size() * lineHeight) / 2 + metrics.getAscent();
@@ -1001,25 +1001,55 @@ public final class PageRasterPainter {
         return attributed;
     }
 
-    /** Move one whole word onto a short last line without widening the pair or changing its font. */
-    static void balanceEnding(List<TextLayout> lines, String paragraph, AttributedString attributed, BreakIterator breaks) {
-        int last = lines.size() - 1;
-        var upper = lines.get(last - 1);
-        var lower = lines.get(last);
-        double width = upper.getBounds().getWidth();
-        if (lower.getBounds().getWidth() >= .30 * width) return;
-        int split = paragraph.length() - lower.getCharacterCount();
-        int start = split - upper.getCharacterCount();
+    /** Reflow one word per boundary, staying inside the current paragraph and its original width. */
+    static void balanceLines(List<TextLayout> lines, int firstLine, String paragraph, AttributedString text,
+                             BreakIterator breaks) {
+        int end = paragraph.length();
+        for (int last = lines.size() - 1; last > firstLine; last--) {
+            var lower = lines.get(last);
+            var upper = lines.get(last - 1);
+            if (lower.getBounds().getWidth() < .30 * upper.getBounds().getWidth()) {
+                int split = end - lower.getCharacterCount();
+                int start = split - upper.getCharacterCount();
+                int earlier = previousWord(paragraph, breaks, start, split);
+                if (earlier > start) {
+                    var tail = new TextLayout(text.getIterator(null, earlier, end), FONT_CONTEXT);
+                    var head = new TextLayout(text.getIterator(null, start, earlier), FONT_CONTEXT);
+                    if (!replaceBalanced(lines, last, head, tail) && last - 2 >= firstLine) {
+                        // A single move can strand a short word on the preceding line.
+                        int top = start - lines.get(last - 2).getCharacterCount();
+                        int middle = previousWord(paragraph, breaks, top, start);
+                        if (middle > top) replaceBalanced(lines, last,
+                            new TextLayout(text.getIterator(null, top, middle), FONT_CONTEXT),
+                            new TextLayout(text.getIterator(null, middle, earlier), FONT_CONTEXT), tail);
+                    }
+                }
+            }
+            end -= lines.get(last).getCharacterCount();
+        }
+    }
+
+    private static int previousWord(String paragraph, BreakIterator breaks, int start, int split) {
         int earlier = breaks.preceding(split);
-        if (earlier <= start || !Character.isWhitespace(paragraph.charAt(earlier - 1))
-                || !Character.isWhitespace(paragraph.charAt(split - 1))) return;
-        var first = new TextLayout(attributed.getIterator(null, start, earlier), FONT_CONTEXT);
-        var second = new TextLayout(attributed.getIterator(null, earlier, paragraph.length()), FONT_CONTEXT);
-        double a = first.getBounds().getWidth(), b = second.getBounds().getWidth();
-        if (Math.min(a, b) < .55 * Math.max(a, b) || Math.max(a, b) > width
-                || Math.max(visualWidth(first), visualWidth(second)) > visualWidth(upper)) return;
-        lines.set(last - 1, first);
-        lines.set(last, second);
+        return earlier > start && Character.isWhitespace(paragraph.charAt(earlier - 1))
+            && Character.isWhitespace(paragraph.charAt(split - 1)) ? earlier : BreakIterator.DONE;
+    }
+
+    private static boolean replaceBalanced(List<TextLayout> lines, int last, TextLayout... candidate) {
+        int first = last + 1 - candidate.length;
+        double min = Double.POSITIVE_INFINITY, max = 0, width = 0, advance = 0, newAdvance = 0;
+        for (int i = 0; i < candidate.length; i++) {
+            var old = lines.get(first + i);
+            width = Math.max(width, old.getBounds().getWidth());
+            advance = Math.max(advance, visualWidth(old));
+            double ink = candidate[i].getBounds().getWidth();
+            min = Math.min(min, ink);
+            max = Math.max(max, ink);
+            newAdvance = Math.max(newAdvance, visualWidth(candidate[i]));
+        }
+        if (min < .55 * max || max > width || newAdvance > advance) return false;
+        for (int i = 0; i < candidate.length; i++) lines.set(first + i, candidate[i]);
+        return true;
     }
 
     private static double visualWidth(TextLayout line) {
