@@ -15,9 +15,16 @@ import com.toonlira.translationgateway.domain.translation.TranslationRequest;
 import com.toonlira.translationgateway.domain.translation.TranslationResponse;
 import com.toonlira.translationgateway.domain.translation.TranslationValidator;
 import java.awt.Color;
+import java.awt.font.FontRenderContext;
+import java.awt.font.TextAttribute;
+import java.awt.font.TextLayout;
 import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
+import java.text.AttributedString;
+import java.text.BreakIterator;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -1114,5 +1121,31 @@ class PageRasterPainterTest {
         for (int y = 0; y < HEIGHT; y++) for (int x = 0; x < WIDTH; x++)
             if (before.getRGB(x, y) == 0xff000000 && (x < 138 || x >= 212 || y < 41 || y >= 169))
                 assertThat(page.getRGB(x, y)).isEqualTo(before.getRGB(x, y));
+    }
+
+    @ParameterizedTest
+    @MethodSource("lineEndings")
+    void balancesOnlyShortEndingsWithRoomForAWholeWord(String upper, String lower, String expectedFirst) {
+        var context = new FontRenderContext(null, true, true);
+        var paragraph = upper + lower;
+        var text = new AttributedString(paragraph);
+        text.addAttribute(TextAttribute.FONT, FONTS.fontFor("pt-BR", 24));
+        var breaks = new UnbrokenSpanBreaks(BreakIterator.getLineInstance(Locale.forLanguageTag("pt-BR")));
+        breaks.setText(text.getIterator());
+        var lines = new ArrayList<>(List.of(
+            new TextLayout(text.getIterator(null, 0, upper.length()), context),
+            new TextLayout(text.getIterator(null, upper.length(), paragraph.length()), context)));
+        PageRasterPainter.balanceEnding(lines, paragraph, text, breaks);
+        assertThat(lines).hasSize(2);
+        assertThat(lines.getFirst().getCharacterCount()).isEqualTo(expectedFirst.length());
+        assertThat(lines.getLast().getCharacterCount()).isEqualTo(paragraph.length() - expectedFirst.length());
+    }
+
+    static Stream<Arguments> lineEndings() {
+        return Stream.of(
+            Arguments.of("Vamos andar ", "já!", "Vamos "),
+            Arguments.of("Vamos andar ", "amanhã!", "Vamos andar "),
+            Arguments.of("A demonstração ", "é", "A demonstração "),
+            Arguments.of("https://example.org/teste ", "já!", "https://example.org/teste "));
     }
 }

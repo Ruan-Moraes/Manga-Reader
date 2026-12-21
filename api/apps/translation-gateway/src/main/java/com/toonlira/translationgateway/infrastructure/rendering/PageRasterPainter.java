@@ -922,8 +922,9 @@ public final class PageRasterPainter {
                     continue;
                 }
                 var attributed = attributed(paragraph, font, heavy);
-                var measurer = new LineBreakMeasurer(attributed.getIterator(),
-                    new UnbrokenSpanBreaks(BreakIterator.getLineInstance(LOCALES.get(target)), hyphenate ? hyphenator : null), FONT_CONTEXT);
+                int firstLine = lines.size();
+                var breaks = new UnbrokenSpanBreaks(BreakIterator.getLineInstance(LOCALES.get(target)), hyphenate ? hyphenator : null);
+                var measurer = new LineBreakMeasurer(attributed.getIterator(), breaks, FONT_CONTEXT);
                 // Room kept for the hyphen a broken word gets at the end of its line.
                 float hyphenWidth = hyphenate ? new TextLayout("-", font, FONT_CONTEXT).getAdvance() : 0;
                 // The JDK measurer fails on a width of zero or less: no room left means this pass does not fit.
@@ -952,6 +953,8 @@ public final class PageRasterPainter {
                     if ((lines.size() - (tight ? 1 : 0)) * lineHeight > box.bottom() - box.top()) { fits = false; break; }
                 }
                 if (!fits) break;
+                if (spacing == Spacing.NORMAL && !heavy && !hyphenate && lines.size() - firstLine >= 2)
+                    balanceEnding(lines, paragraph, attributed, breaks);
             }
             if (!fits) continue;
             float baseline = box.top() + (box.bottom() - box.top() - lines.size() * lineHeight) / 2 + metrics.getAscent();
@@ -996,6 +999,27 @@ public final class PageRasterPainter {
         }
         attributed.addAttribute(TextAttribute.RUN_DIRECTION, TextAttribute.RUN_DIRECTION_LTR);
         return attributed;
+    }
+
+    /** Move one whole word onto a short last line without widening the pair or changing its font. */
+    static void balanceEnding(List<TextLayout> lines, String paragraph, AttributedString attributed, BreakIterator breaks) {
+        int last = lines.size() - 1;
+        var upper = lines.get(last - 1);
+        var lower = lines.get(last);
+        double width = upper.getBounds().getWidth();
+        if (lower.getBounds().getWidth() >= .30 * width) return;
+        int split = paragraph.length() - lower.getCharacterCount();
+        int start = split - upper.getCharacterCount();
+        int earlier = breaks.preceding(split);
+        if (earlier <= start || !Character.isWhitespace(paragraph.charAt(earlier - 1))
+                || !Character.isWhitespace(paragraph.charAt(split - 1))) return;
+        var first = new TextLayout(attributed.getIterator(null, start, earlier), FONT_CONTEXT);
+        var second = new TextLayout(attributed.getIterator(null, earlier, paragraph.length()), FONT_CONTEXT);
+        double a = first.getBounds().getWidth(), b = second.getBounds().getWidth();
+        if (Math.min(a, b) < .55 * Math.max(a, b) || Math.max(a, b) > width
+                || Math.max(visualWidth(first), visualWidth(second)) > visualWidth(upper)) return;
+        lines.set(last - 1, first);
+        lines.set(last, second);
     }
 
     private static double visualWidth(TextLayout line) {

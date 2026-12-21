@@ -749,3 +749,22 @@ O próximo passo é comparar a [execução com LaMa](inpainting.md#instalação-
 com a mediana, conferindo os contornos anotados e os resíduos nos recortes.
 Depois, revisar as linhas curtas e validar a segmentação da p06 com
 traduções reais antes de considerar resolvidas as ausências de ponta a ponta.
+
+### Última linha curta em parágrafos comuns
+
+Quando a tinta da última linha ocupa menos de 30% da largura da penúltima,
+o compositor tenta transferir uma palavra inteira para o fim do parágrafo.
+Só aceita uma quebra entre espaços permitida pelo segmentador, preserva
+a fonte e a quantidade de linhas e exige que a menor das duas novas
+larguras alcance 55% da maior. O par não pode ficar mais largo. A regra
+não atravessa quebras explícitas e não participa das tentativas com
+hifenização, espaçamento compacto ou fonte de letreiro pesado.
+
+Na comparação por mediana com 64e6a327, os alertas de linha curta caíram
+de 29 para 24. As cinco mudanças ocorreram em Pepper & Carrot, nas regiões
+en ep06 p06 #8, es ep24 p01 #4, ja ep06 p02 #2, zh ep19 p04 #3 e zh ep19
+p05 #10. Na primeira, as duas últimas larguras passaram de 211 e 45 px para
+157 e 97 px. As demais 45 imagens e os 50 arquivos de métricas ficaram
+idênticos. A auditoria registrou 129 regiões para revisão, 91 alertas de
+tinta, 24 de traço e quatro hífens isolados. Permanecem casos em linhas
+intermediárias e finais sem espaço para outra palavra inteira.
