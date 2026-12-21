@@ -725,3 +725,27 @@ originais do arco superior de Ubunchu p03, região 25. Os retângulos em
 `.frames` cobrem o trecho verificado no recorte. Os outros 49 PNGs e os
 50 pares de arquivos de métricas e geometria permaneceram idênticos.
 O indicador de retas continuou em 24 alertas, pois não mede essa curva.
+
+### Balanço da legibilidade e dos contornos em 633d5184
+
+| Medição | Páginas | Regiões de texto | Ausências | Fontes pequenas |
+|---|---:|---:|---:|---:|
+| Congelada em 9fba6cc4 | 50 | 385 | 4 | 7 |
+| Congelada após as correções | 50 | 385 | 4 | 0 |
+| Prova separada com entradas revisadas | 2 | 40 | 0 | 0 |
+
+As quatro mudanças de contorno, comparadas em conjunto com 5ecfe91f,
+recuperaram 3.150 pixels com a cor exata do original em Ubunchu p02
+(664) e p03 (2.486). Os demais 48 PNGs e os arquivos de métricas e
+geometria das 50 páginas permaneceram idênticos. A comparação usa
+preenchimento por mediana.
+
+Das 381 regiões de texto desenhadas na medição congelada, 133 receberam
+algum alerta de revisão. Há 91 sinais de tinta, 29 de linha curta e 24
+de perda de traço, com sobreposição e falsos positivos. As quatro
+hifenizações inseridas ocorreram em regiões distintas.
+
+O próximo passo é comparar a [execução com LaMa](inpainting.md#instalação-local)
+com a mediana, conferindo os contornos anotados e os resíduos nos recortes.
+Depois, revisar as linhas curtas e validar a segmentação da p06 com
+traduções reais antes de considerar resolvidas as ausências de ponta a ponta.
