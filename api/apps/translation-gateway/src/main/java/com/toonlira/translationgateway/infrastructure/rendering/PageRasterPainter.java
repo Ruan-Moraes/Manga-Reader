@@ -159,6 +159,10 @@ public final class PageRasterPainter {
             if (plans[i] != null || preserved[i] || lettering[i] || inpaint[i]) continue;
             plans[i] = compact(image, regions, obstacles, i, plans, request, cap);
         }
+        for (int i = 0; i < plans.length; i++) {
+            if (plans[i] != null && !inpaint[i] && !preserved[i])
+                plans[i] = recomposeSmallText(image, regions, obstacles, plans, i, request, cap);
+        }
         for (int i = 0; i < plans.length; i++) if (lettering[i]) plans[i] = letteringPlans[i];
         // Reserve both rows before cleanup. A detected frame must never reach rectangular inpainting,
         // even when the translation cannot be split or the background is unsafe.
@@ -605,6 +609,64 @@ public final class PageRasterPainter {
         return new RasterPolygon.Bounds(box.left() + inset, box.top(), box.right() - inset, box.bottom());
     }
 
+    private Plan recomposeSmallText(BufferedImage image, List<CleanBoxPainter.CleanRegion> regions,
+                                    List<CleanBoxPainter.CleanRegion> obstacles, Plan[] plans, int i,
+                                    RenderRequest request, int cap) {
+        var region = regions.get(i);
+        var source = request.source();
+        int readable = RenderTextCounts.readableFontPx(region.region().sourceText(),
+            region.region().polygon(), source.widthPx(), source.heightPx());
+        var current = plans[i];
+        if (current.size() >= readable) return current;
+        var box = region.polygon().bounds();
+        int width = box.right() - box.left(), height = box.bottom() - box.top();
+        var policy = request.policy();
+        // Isolated single-line display type on a cover or credit sheet follows its own lettering.
+        // Only a heading spanning most of the page can use the title ceiling.
+        if (current.size() == cap && current.lines().size() == 1 && request.bubbles().isEmpty()
+            && box.top() < source.heightPx() / 3 && width >= 4 * height && sourcePitch(region) >= height
+            && isolated(regions, plans, i)) {
+            int ceiling = width * 2 >= source.widthPx() ? policy.largestFontPx() : policy.maximumFontPx();
+            var heading = improveSmallText(region, request, current, Math.min(ceiling, readable), current.clipBox(), current.grown());
+            if (heading.lines().size() == 1) return heading;
+        }
+        int target = Math.min(cap, readable);
+        var best = improveSmallText(region, request, current, target, current.clipBox(), current.grown());
+        if (best.size() >= target || region.limit() == null || height <= width || !current.grown()) return best;
+
+        // Widening the middle of an oval first can leave only a shallow strip. Try taller
+        // bands with syllable breaks, reserving every other plan already on the page.
+        var claimed = new ArrayList<RasterPolygon.Bounds>();
+        for (int j = 0; j < plans.length; j++) if (j != i && plans[j] != null) claimed.add(plans[j].clipBox());
+        var start = region.mask().fit(region.polygon().interiorBox(0));
+        for (double fraction : SEED_BANDS) {
+            var seed = band(start, fraction);
+            if (seed == null) continue;
+            var room = BalloonExpansion.expand(image, region, obstacles, claimed, seed, height);
+            if (claimed.stream().anyMatch(other -> overlaps(room, other))) continue;
+            best = improveSmallText(region, request, best, target, room, true);
+            if (best.size() >= target) break;
+        }
+        return best;
+    }
+
+    /** Reuse the verified paper and clip. Never expand the cleanup or change a successful plan for a smaller one. */
+    private Plan improveSmallText(CleanBoxPainter.CleanRegion region, RenderRequest request, Plan current, int target,
+                                  RasterPolygon.Bounds clip, boolean grown) {
+        if (current.size() >= target) return current;
+        int pad = grown ? request.policy().paddingPx() : 0;
+        var room = new RasterPolygon.Bounds(clip.left() + pad, clip.top() + pad, clip.right() - pad, clip.bottom() - pad);
+        var text = region.region().translatedText();
+        var best = current;
+        for (boolean syllables : new boolean[]{false, true}) {
+            var candidate = compose(text, request.pair().target(), room, request.policy(), target, clip,
+                grown, false, best.size() + 1, syllables, Spacing.INK_BOUNDS);
+            if (candidate != null) best = candidate;
+            if (best.size() == target) break;
+        }
+        return best;
+    }
+
     private static int readableMinimum(CleanBoxPainter.CleanRegion region) {
         return (int) Math.ceil((sourcePitch(region) + 1) * RenderTextCounts.TOO_SMALL_SHARE);
     }
@@ -838,6 +900,7 @@ public final class PageRasterPainter {
                 float hyphenWidth = hyphenate ? new TextLayout("-", font, FONT_CONTEXT).getAdvance() : 0;
                 // The JDK measurer fails on a width of zero or less: no room left means this pass does not fit.
                 if (box.right() - box.left() - hyphenWidth <= 1) { fits = false; break; }
+                boolean previousHyphen = false;
                 while (measurer.getPosition() < paragraph.length()) {
                     CleanBoxPainter.checkInterrupted();
                     int before = measurer.getPosition();
@@ -845,8 +908,12 @@ public final class PageRasterPainter {
                     // the font shrinks instead, and if it still does not fit the region keeps its original.
                     var line = measurer.nextLayout(box.right() - box.left() - hyphenWidth, paragraph.length(), true);
                     int after = measurer.getPosition();
-                    if (line != null && hyphenate && after < paragraph.length() && after > before
-                        && Character.isLetter(paragraph.charAt(after - 1)) && Character.isLetter(paragraph.charAt(after))) {
+                    boolean splitWord = line != null && hyphenate && after < paragraph.length() && after > before
+                        && Character.isLetter(paragraph.charAt(after - 1)) && Character.isLetter(paragraph.charAt(after));
+                    // Reflow for size must not trade a readable word for consecutive hyphenated lines.
+                    if (tight && previousHyphen && splitWord) { fits = false; break; }
+                    previousHyphen = splitWord;
+                    if (splitWord) {
                         line = new TextLayout(attributed(paragraph.substring(before, after) + "-", font, heavy).getIterator(), FONT_CONTEXT);
                     }
                     if (line == null || after <= before || visualWidth(line) > box.right() - box.left()) {

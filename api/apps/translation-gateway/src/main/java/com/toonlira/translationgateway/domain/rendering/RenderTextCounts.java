@@ -3,6 +3,7 @@ package com.toonlira.translationgateway.domain.rendering;
 import static com.toonlira.translationgateway.domain.rendering.RenderValidationException.Failure.INVALID_OUTPUT;
 
 import com.toonlira.translationgateway.domain.OcrLimits;
+import com.toonlira.translationgateway.domain.OcrManifest;
 import java.util.List;
 
 /**
@@ -42,16 +43,21 @@ public record RenderTextCounts(int textRegions, int missing, int small) {
     }
 
     static boolean tooSmall(RenderManifest.Region region, int widthPx, int heightPx) {
-        long letters = region.sourceText().codePoints().filter(Character::isLetterOrDigit).count();
-        if (letters == 0) return false;
+        return region.fontSizePx() < readableFontPx(region.sourceText(), region.polygon(), widthPx, heightPx);
+    }
+
+    /** First integer size that clears the small-text check, or zero without measurable source lettering. */
+    public static int readableFontPx(String source, List<OcrManifest.Vertex> polygon, int widthPx, int heightPx) {
+        long letters = source.codePoints().filter(Character::isLetterOrDigit).count();
+        if (letters == 0) return 0;
         double left = 1, top = 1, right = 0, bottom = 0;
-        for (var vertex : region.polygon()) {
+        for (var vertex : polygon) {
             left = Math.min(left, vertex.x()); right = Math.max(right, vertex.x());
             top = Math.min(top, vertex.y()); bottom = Math.max(bottom, vertex.y());
         }
-        if (right <= left || bottom <= top) return false;
+        if (right <= left || bottom <= top) return 0;
         double pitch = Math.sqrt((right - left) * widthPx * (bottom - top) * heightPx / letters);
-        return region.fontSizePx() < TOO_SMALL_SHARE * pitch;
+        return (int) Math.ceil(TOO_SMALL_SHARE * pitch);
     }
 
     public PageQuality quality() { return PageQuality.of(this); }

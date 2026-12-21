@@ -365,3 +365,77 @@ de provedor nem a qualidade linguística das traduções.
 A comparação das 50 páginas usa a mediana da borda para simular a
 reconstrução. A execução adicional com LaMa local nas páginas 1, 4 e 6
 reproduziu as contagens da prova. A capa dispensou chamadas ao modelo.
+
+## Recomposição de texto pequeno em fundo plano
+
+Comparação com `9fba6cc4` em Linux, Java 25, com as mesmas 50 entradas congeladas,
+mediana da borda e expectativas intactas. A prova local com outra segmentação e
+outras traduções não entra nesta comparação.
+
+| Execução | Regiões | Texto contado | Ausências | Fontes pequenas |
+|---|---:|---:|---:|---:|
+| Antes | 494 | 385 | 4 | 7 |
+| Depois | 494 | 385 | 4 | 3 |
+
+O ajuste anterior tentava entrelinha compacta quando faltava uma composição.
+Uma tradução que já coubesse em corpo pequeno podia perder espaço com as
+métricas verticais da fonte ou com uma palavra longa. Agora o pintor também
+tenta recompor esses trechos na mesma caixa, até o menor entre o teto da página
+e o primeiro tamanho que atende ao critério de 40%. Usa os contornos reais nas
+extremidades e mantém a distância compacta entre linhas. Tenta palavras inteiras
+antes da hifenização do idioma e só troca o plano por um maior. Uma linha vazia
+explícita impede essa recomposição. O teste sintético em `PageRasterPainterTest`
+cobre o ganho dentro da moldura e a preservação da linha vazia.
+
+| Página | Índice (base zero) | Antes → depois (px) | Mínimo para sair do aviso (px) | Observação |
+|---|---:|---:|---:|---|
+| pepper-carrot-ko-ep11-p00 | 0 | 48 → 48 | 64 | Título tratado como fala comum, no teto da política. |
+| pepper-carrot-zh-ep19-p01 | 1 | 13 → 14 | 14 | Três linhas com hifenização. |
+| ubunchu-ja-ch01-p01 | 8 | 26 → 26 | 27 | Crédito no teto calculado pela mediana da página. |
+| ubunchu-ja-ch01-p03 | 20 | 14 → 16 | 16 | Cinco linhas, com uma conjunção isolada. |
+| ubunchu-ja-ch01-p05 | 15 | 17 → 20 | 20 | Hifenização e entrelinha compacta. |
+| ubunchu-ja-ch01-p06 | 10 | 17 → 19 | 19 | Palavra longa dividida em sílabas. |
+| ubunchu-ja-ch01-p06 | 21 | 14 → 18 | 21 | A caixa ampliada de 117 × 50 px ainda limita a composição. |
+
+Os PNGs de 46 páginas ficaram idênticos byte a byte. Nas outras quatro,
+a comparação RGB encontrou diferenças apenas nas cinco caixas de composição
+anteriores. A inspeção dos recortes mostrou que o ganho de corpo pode trazer
+linhas curtas e mais hífens. A contagem não mede o equilíbrio entre linhas.
+Continuam ausentes os índices 19 da p04 e 8, 12 e 15 da p06. O replay de OCR
+passou nas 50 páginas em ambas as execuções. A comparação não avalia LaMa.
+
+## Linhas de destaque e balões altos
+
+Na segunda rodada, as mesmas 50 entradas congeladas mantiveram 494 regiões,
+385 de texto e as quatro ausências nos mesmos índices. As fontes pequenas
+passaram de três para zero pelo mesmo critério de 40%. O replay de OCR
+passou nas 50 páginas. A prova com traduções de teste continua separada.
+
+| Página | Índice | Rodada anterior → atual (px) | Composição |
+|---|---:|---:|---|
+| pepper-carrot-ko-ep11-p00 | 0 | 48 → 64 | Título largo em uma linha |
+| ubunchu-ja-ch01-p01 | 8 | 26 → 27 | Crédito destacado em uma linha |
+| ubunchu-ja-ch01-p06 | 21 | 18 → 21 | Três linhas com uma hifenização |
+
+O pintor só reconsidera a classe de uma linha pequena que já atingiu o
+teto da página. Exige uma linha isolada no terço superior, sem balões
+detectados na página, com largura de pelo menos quatro alturas e tamanho
+estimado da letra original de pelo menos uma altura. Nesse caso usa o
+teto normal da política em vez do teto relativo à mediana. Apenas títulos
+de pelo menos meia página de largura podem usar o teto de letras desenhadas.
+A recomposição precisa continuar em uma linha e na mesma área. A regra é
+geométrica e pode confundir uma fala grande com um título se o detector
+perder todos os balões. Há poucos exemplos reais dessa classe no corpus.
+
+Em balões altos, se a faixa ampliada ainda deixa a fonte pequena, o pintor
+experimenta faixas mais altas com a mesma verificação de fundo, limites
+do balão, obstáculos e reservas vizinhas. A recomposição compacta rejeita
+linhas consecutivas com hifens inseridos. Sem essa proteção, uma tentativa
+na p06 atingia 21 px dividindo uma palavra em quatro partes.
+
+Comparados à rodada anterior, 47 PNGs foram idênticos byte a byte. As
+diferenças RGB ficaram nas duas caixas de destaque e no interior do balão
+da p06, sem atingir a borda. Contra a base 9fba6cc4, 44 PNGs ficaram
+idênticos. Os testes sintéticos em `PageRasterPainterTest` comparam título
+e fala na mesma geometria e verificam a borda de um balão oval. A revisão
+visual de linhas curtas, como na p03, continua necessária.
