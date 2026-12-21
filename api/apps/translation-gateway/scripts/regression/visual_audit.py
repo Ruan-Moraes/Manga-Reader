@@ -27,7 +27,24 @@ def long_strokes(gray):
     return (horizontal | vertical).astype(bool)
 
 
-def inspect(before, after, strokes, polygon, lines, font):
+def ink_groups(old, inside, unchanged):
+    """Classify surviving pixels by their original component, before clipping out new text."""
+    if not unchanged.any():
+        return np.zeros_like(old)
+    count, labels = cv2.connectedComponents((old < 110).astype(np.uint8), connectivity=8)
+    outside = np.zeros(count, dtype=bool)
+    outside[labels[~inside]] = True
+    for edge in (labels[0], labels[-1], labels[:, 0], labels[:, -1]):
+        outside[edge] = True
+    partial = np.zeros(count, dtype=bool)
+    partial[labels[~unchanged]] = True
+    groups = np.zeros_like(old)
+    surviving = labels[unchanged]
+    groups[unchanged] = np.where(outside[surviving], 1, np.where(partial[surviving], 2, 3))
+    return groups
+
+
+def inspect(before, after, strokes, polygon, lines, font, *, details=False):
     h, w = before.shape
     points = np.rint(np.array(polygon) * [w, h]).astype(np.int32)
     x, y, width, height = cv2.boundingRect(points)
@@ -45,7 +62,10 @@ def inspect(before, after, strokes, polygon, lines, font):
         unchanged[max(0, int(y0)-2):max(0, int(y1)+3), max(0, int(x0)-2):max(0, int(x1)+3)] = False
     # Look for broken frame lines even outside the OCR polygon.
     lost = int((strokes[roi] & (new > 200)).sum())
-    return int(unchanged.sum()), lost
+    result = int(unchanged.sum()), lost
+    if details:
+        return (*result, ink_groups(old, inside, unchanged), left, top)
+    return result
 
 
 def crop_rect(polygon, lines, size, pad):
@@ -85,7 +105,9 @@ def audit(folder, output):
                 if not record["text"] or not font:
                     continue
                 ratio, hyphens, consecutive = typography(lines)
-                residual, lost = inspect(before, after, strokes, region["polygon"], lines, font)
+                residual, lost, groups, left, top = inspect(
+                    before, after, strokes, region["polygon"], lines, font, details=True)
+                crossing, partial, intact = np.bincount(groups.ravel(), minlength=4)[1:].tolist()
                 flags = []
                 if ratio < .30:
                     flags.append("linha curta")
@@ -101,10 +123,20 @@ def audit(folder, output):
                 pair.paste(src.crop(rect), (0, 0))
                 pair.paste(dst.crop(rect), (rect[2]-rect[0]+4, 0))
                 pair.save(output / (key + ".png"))
-                rows.append(dict(key=key, font=font, ratio=round(ratio, 4), hyphens=hyphens,
+                if "tinta" in flags:
+                    marked = np.array(dst.crop(rect).convert("RGB"))
+                    ys, xs = np.nonzero(groups)
+                    colors = np.array([[0, 0, 0], [0, 145, 230], [255, 143, 0], [225, 0, 115]], dtype=np.uint8)
+                    marked[ys + top - rect[1], xs + left - rect[0]] = colors[groups[ys, xs]]
+                    Image.fromarray(marked).save(output / (key + ".ink.png"))
+                rows.append(dict(crossing=crossing, partial=partial, intact=intact, key=key, font=font, ratio=round(ratio, 4), hyphens=hyphens,
                                  consecutive=consecutive, residual=residual, lost=lost, flags=flags))
     counts = Counter(flag for row in rows for flag in row["flags"])
-    summary = dict(pages=len(fixtures), drawn=len(rows), flagged=sum(bool(r["flags"]) for r in rows),
+    ink_rows = [row for row in rows if "tinta" in row["flags"]]
+    filters = {"intact": "Tinta com componente inteiro", "partial": "Tinta com componente parcial",
+               "crossing": "Tinta ligada ao exterior"}
+    ink_counts = {k: sum(row[k] > 0 for row in ink_rows) for k in filters}
+    summary = dict(ink_counts=ink_counts, pages=len(fixtures), drawn=len(rows), flagged=sum(bool(r["flags"]) for r in rows),
                    counts=counts, inserted=sum(r["hyphens"] for r in rows))
     rows.sort(key=lambda r: (-len(r["flags"]), -r["lost"], -r["residual"], r["ratio"]))
     (output / "audit.json").write_text(json.dumps(dict(summary=summary, rows=rows), indent=2, ensure_ascii=False))
@@ -114,13 +146,21 @@ def audit(folder, output):
             f'<p>{len(rows)} regiões desenhadas · {summary["flagged"]} para conferir · original à esquerda</p>',
             '<p>Os alertas indicam candidatos para inspeção. A tinta pode pertencer ao desenho.</p>',
             '<select onchange="document.querySelectorAll(\'article\').forEach(a=>a.hidden=!a.dataset.flags.includes(this.value))">',
-            '<option value="">Todas as regiões</option>', *[f'<option value="{f}">{f} ({n})</option>' for f, n in counts.items()], '</select>']
+            '<option value="">Todas as regiões</option>', *[f'<option value="{f}">{f} ({n})</option>' for f, n in counts.items()],
+            *[f'<option value="{k}">{label} ({ink_counts[k]})</option>' for k, label in filters.items()], '</select>']
     for row in rows:
         key, flags = escape(row["key"]), ", ".join(row["flags"])
-        html.append(f'<article data-flags="{flags}"><b>{key}</b> · {flags} <br>'
+        tags, overlay = flags, ""
+        if "tinta" in row["flags"]:
+            tags += " " + " ".join(k for k in filters if row[k])
+            overlay = (f'<details><summary>Ver tinta sinalizada</summary>'
+                       f'Rosa · inteiro ({row["intact"]} px) · Laranja · parcial ({row["partial"]} px) · '
+                       f'Azul · ligado ao exterior ({row["crossing"]} px)'
+                       f'<img loading="lazy" alt="Tinta por componente" src="{key}.ink.png"></details>')
+        html.append(f'<article data-flags="{tags}"><b>{key}</b> · {flags} <br>'
                     f'{row["font"]} px · proporção {row["ratio"]:.2f} · hífens {row["hyphens"]} · '
                     f'tinta mantida {row["residual"]} px · traço clareado {row["lost"]} px'
-                    f'<img loading="lazy" alt="Original e tradução" src="{key}.png"></article>')
+                    f'<img loading="lazy" alt="Original e tradução" src="{key}.png">{overlay}</article>')
     (output / "index.html").write_text("\n".join(html) + "</html>", encoding="utf-8")
     return summary
 

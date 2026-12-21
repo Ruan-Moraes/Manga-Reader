@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from visual_audit import crop_rect, inspect, long_strokes, typography
+from visual_audit import crop_rect, ink_groups, inspect, long_strokes, typography
 
 
 class VisualAuditTest(unittest.TestCase):
@@ -37,3 +37,28 @@ class VisualAuditTest(unittest.TestCase):
     def test_crop_contains_expanded_lines_and_clips_to_page(self):
         line = dict(self.line, x=-2, width=120)
         self.assertEqual(crop_rect(self.polygon, [line], (100, 100), 5), (0, 15, 100, 86))
+
+    def test_groups_use_original_connectivity_before_clipping(self):
+        np.fill_diagonal(self.page[10:26, 10:26], 0)
+        self.page[40:44, 25:40] = 0
+        self.page[60:65, 40:50] = 0
+        total, _, groups, _, _ = inspect(self.page, self.page, long_strokes(self.page),
+                                          self.polygon, [self.line], 12, details=True)
+        # Diagonal crosses OCR, second blob extends under the new text, third is fully visible.
+        self.assertEqual(np.bincount(groups.ravel())[1:].tolist(), [6, 32, 50])
+        self.assertEqual(total, np.count_nonzero(groups))
+
+    def test_page_edge_is_not_an_isolated_letter(self):
+        self.page[0:5, 60:70] = 0
+        groups = ink_groups(self.page, np.ones_like(self.page, dtype=bool), self.page == 0)
+        self.assertEqual(np.count_nonzero(groups == 1), 50)
+        self.assertFalse(np.any(groups == 3))
+
+    def test_erased_half_does_not_turn_into_an_intact_component(self):
+        self.page[60:65, 40:50] = 0
+        after = self.page.copy()
+        after[60:65, 45:50] = 255
+        total, _, groups, _, _ = inspect(self.page, after, long_strokes(self.page),
+                                          self.polygon, [], 12, details=True)
+        self.assertEqual(total, 25)
+        self.assertEqual(np.count_nonzero(groups == 2), 25)

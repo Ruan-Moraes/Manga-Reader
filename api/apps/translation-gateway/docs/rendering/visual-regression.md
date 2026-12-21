@@ -786,3 +786,35 @@ A triagem passou de 24 para 23 alertas de linha curta, com quatro no
 início, três no meio e 16 no fim. Um dos três intermediários é um título
 com palavras medidas separadamente na mesma altura. A contagem bruta
 inclui esse caso. A validação continua usando a mediana.
+
+### Revisão dos resíduos de tinta por componente
+
+Na galeria de `visual_audit.py`, abra **Ver tinta sinalizada** para comparar
+a marcação com o par original e tradução. Os filtros de tinta se sobrepõem.
+A classificação usa componentes escuros de oito vizinhos na imagem de
+origem, antes de recortar pelo polígono e excluir os limites das linhas
+novas. Os pixels sinalizados de cada componente recebem uma única cor.
+
+| Cor | Campo em audit.json | Interpretação | Regiões com a cor | Pixels |
+| --- | --- | --- | ---: | ---: |
+| Azul | crossing | O componente sai do polígono ou toca a borda da janela | 90 | 20.933 |
+| Laranja | partial | Componente interno com apenas parte dos pixels sinalizados | 8 | 405 |
+| Rosa | intact | Componente interno com todos os pixels escuros sinalizados | 30 | 3.607 |
+
+Na execução por mediana de 8c531eea, 56 dos 91 alertas têm apenas azul.
+A soma das cores reproduz os 24.945 pixels sinalizados nos 91 recortes.
+A marcação parcial pode resultar de sobreposição com a tradução. Uma
+forma inteira pode ser parte de um desenho, endereço ou crédito.
+
+Na revisão visual, Pepper & Carrot es ep24 p02 #11 manteve a aspa angular
+de abertura à esquerda da nova frase, que já contém as aspas. Em Wings
+Comics 61 página 4 #1 ficou a inicial estilizada da legenda. Em Ubunchu
+p04 #18 há um dos dois grupos de letras manuscritas junto à moldura. O
+endereço de Ubunchu p01 #14 e o detalhe do aparelho na p02 #7 mostram o
+risco de apagar toda a tinta rosa. O contorno restaurado de Ubunchu p03
+#25 aparece em azul. Nenhuma dessas cores autoriza limpeza automática.
+
+O próximo teste de limpeza deve separar pontuação isolada no papel de
+balões dos traços de borda e das ilustrações. Compare também com LaMa
+quando o modelo estiver disponível. As cores não alteram a renderização,
+os limites de alerta ou os recortes lado a lado.
