@@ -69,19 +69,19 @@ def detail_rect(box, size, pad=24):
 
 
 def mixed_footer(old, new, bounds, font, text_bottom):
-    """Find aligned erased and surviving marks near the lower OCR edge."""
+    """Return a proposed source crop (exclusive right/bottom) for offline rereading."""
     x, y, width, height = bounds
     edge = y + height
     top = max(0, edge-font, int(np.ceil(text_bottom))+2)
     if top >= edge:
-        return False
+        return None
     roi = np.s_[top:edge+font+1, max(0, x-font):x+width+font+1]
     source, target = old[roi], new[roi]
     count, labels, stats, _ = cv2.connectedComponentsWithStats((source < 110).astype(np.uint8))
     kept = np.bincount(labels[cv2.absdiff(source, target) <= 8], minlength=count)
     erased = np.bincount(labels[target > 200], minlength=count)
     marks = []
-    for i, (u, v, w, h, area) in enumerate(stats[1:], 1):
+    for i, (u, v, w, h, area) in enumerate(stats[1:].tolist(), 1):
         left = max(0, x-font) + u
         center = top + v + h/2
         if (v == 0 or v+h == source.shape[0] or left < x or left+w > x+width
@@ -89,20 +89,30 @@ def mixed_footer(old, new, bounds, font, text_bottom):
                 or not font/5 <= w <= font or area < 10):
             continue
         if kept[i] >= .8*area or erased[i] >= .8*area:
-            marks.append((left, left+w, center, kept[i] >= .8*area))
-    for _, _, baseline, _ in marks:
+            marks.append((left, left+w, center, kept[i] >= .8*area, top+v, top+v+h))
+    # Keep scanning after the alert fires so the crop includes the tail of the row.
+    marks.sort()
+    best = None
+    for _, _, baseline, *_ in marks:
         end, saved, removed = -1, 0, 0
-        for left, right, center, survives in sorted(marks):
+        for left, right, center, survives, upper, lower in marks:
             if abs(center-baseline) > font/3:
                 continue
-            if left-end > font/2:
+            if not (saved or removed) or left-end > font/2:
                 saved = removed = 0
-            end = max(end, right)
+                start, end, first, last = left, right, upper, lower
+            end, first, last = max(end, right), min(first, upper), max(last, lower)
             saved += int(survives)
             removed += int(not survives)
             if saved >= 2 and removed:
-                return True
-    return False
+                candidate = (saved+removed, end-start, start, first, end, last)
+                if best is None or candidate[:2] > best[:2]:
+                    best = candidate
+    if best is None:
+        return None
+    _, _, left, upper, right, lower = best
+    # Leave the split line at the first stroke to avoid taking the previous line's punctuation.
+    return max(0, left-2), upper, min(old.shape[1], right+2), min(old.shape[0], lower+1)
 
 
 def inspect(before, after, strokes, polygon, lines, font, *, details=False):
@@ -171,7 +181,8 @@ def audit(folder, output):
                 crossing, partial, intact = np.bincount(groups.ravel(), minlength=4)[1:].tolist()
                 flags = []
                 bounds = cv2.boundingRect(np.rint(np.array(region["polygon"]) * src.size).astype(np.int32))
-                if mixed_footer(before, after, bounds, font, max(line["y"]+line["height"] for line in lines)):
+                footer = mixed_footer(before, after, bounds, font, max(line["y"]+line["height"] for line in lines))
+                if footer:
                     flags.append("rodapé parcialmente apagado")
                 if ratio < .30:
                     flags.append("linha curta")
@@ -195,7 +206,9 @@ def audit(folder, output):
                         detail = comparison(src, dst, detail_rect(components[0], src.size))
                         detail.resize((detail.width*4, detail.height*4), Image.Resampling.NEAREST).save(
                             output / (key + ".detail.png"))
-                rows.append(dict(components=components, crossing=crossing, partial=partial, intact=intact, key=key, font=font, ratio=round(ratio, 4), hyphens=hyphens,
+                if footer:
+                    src.crop(footer).save(output / (key + ".footer.png"))
+                rows.append(dict(footer=footer, components=components, crossing=crossing, partial=partial, intact=intact, key=key, font=font, ratio=round(ratio, 4), hyphens=hyphens,
                                  consecutive=consecutive, residual=residual, lost=lost, flags=flags))
     counts = Counter(flag for row in rows for flag in row["flags"])
     ink_rows = [row for row in rows if "tinta" in row["flags"]]
@@ -229,6 +242,9 @@ def audit(folder, output):
                             f'componentes inteiros · {box["pixels"]} px</summary>'
                             f'Posição ({box["x"]}, {box["y"]}) · {box["width"]} × {box["height"]} px'
                             f'<img loading="lazy" alt="Detalhe original e traduzido" src="{key}.detail.png"></details>')
+        if row["footer"]:
+            overlay += (f'<details><summary>Recorte original para releitura · {row["footer"]}</summary>'
+                        f'<img loading="lazy" alt="Inscrição candidata" src="{key}.footer.png"></details>')
         html.append(f'<article data-flags="{tags}"><b>{key}</b> · {flags} <br>'
                     f'{row["font"]} px · proporção {row["ratio"]:.2f} · hífens {row["hyphens"]} · '
                     f'tinta mantida {row["residual"]} px · traço clareado {row["lost"]} px'

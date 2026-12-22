@@ -1,3 +1,4 @@
+import json
 import unittest
 
 import numpy as np
@@ -31,13 +32,21 @@ class VisualAuditTest(unittest.TestCase):
             self.page[65:76, x:x+8] = 0
         after = self.page.copy()
         after[65:76, 15:23] = 255
-        self.assertTrue(detected(after))
+        self.assertEqual(json.loads(json.dumps(detected(after))), [13, 65, 49, 77])
         self.assertFalse(detected(after, 69))
         self.assertFalse(detected(self.page))
         self.assertFalse(detected(np.full_like(after, 255)))
         self.page[65:76, 39:47] = after[65:76, 39:47] = 255
         self.page[65:76, 70:78] = after[65:76, 70:78] = 0
         self.assertFalse(detected(after))
+
+    def test_footer_keeps_late_marks_and_excludes_an_unrelated_group(self):
+        for x in (2, 14, 26, 38, 78):
+            self.page[64:76, x:x+8] = 0
+        after = self.page.copy()
+        after[64:76, 2:10] = 255
+        after[64:76, 78:86] = 255
+        self.assertEqual(mixed_footer(self.page, after, (0, 10, 100, 60), 20, 55), (0, 64, 48, 77))
 
     def measure(self, after):
         return inspect(self.page, after, long_strokes(self.page), self.polygon, [self.line], 12)

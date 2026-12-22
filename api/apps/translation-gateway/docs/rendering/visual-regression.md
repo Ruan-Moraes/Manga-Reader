@@ -976,3 +976,26 @@ para comparar as provas separadas por mediana.
 As imagens, métricas e geometrias das 50 entradas congeladas permaneceram
 idênticas. A recuperação automática da nota ainda exige uma nova leitura
 da faixa omitida pela captura original.
+
+### Recorte de releitura após a renderização
+
+Para cada alerta de rodapé parcialmente apagado, a auditoria exporta
+`*.footer.png` diretamente da página original. O campo `footer` em
+`audit.json` contém esquerda, topo, direita e base em pixels, com os
+dois últimos limites exclusivos, ou `null` quando não há candidato.
+A busca percorre a linha inteira e prioriza o grupo alinhado com mais
+marcas, depois o mais largo. Preserva dois pixels laterais e um abaixo.
+O topo coincide com o primeiro traço para separar a fala anterior.
+
+No lote de 50 páginas de bd60dbc1, o único recorte foi o da p04 #23.
+A caixa [416, 1429, 507, 1458] coincidiu com a anotação manual da prova
+de encaixe. Os demais campos da auditoria e os 499 PNGs anteriores
+permaneceram idênticos. Um exemplo positivo não mede a precisão geral.
+
+A releitura local com Tesseract 5.5.0 em modo de linha única (`--psm 7`,
+japonês em tessdata_best e tessdata_fast) não recuperou a palavra.
+O recorte inclui parte da curva do balão. Mesmo isolando os componentes
+e ampliando a linha, as leituras divergiram da transcrição manual.
+O arquivo é para revisão, sem substituir texto nem alterar traduções.
+A localização depende da comparação antes/depois e não cobre inscrições
+totalmente apagadas ou totalmente preservadas.
