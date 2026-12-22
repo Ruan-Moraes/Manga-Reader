@@ -949,17 +949,30 @@ pontas após limpar a fala devolveu 204 pixels idênticos ao original, mas
 elevou a tinta residual para 232 px, acima do limite de 189. A hipótese
 foi descartada. A produção e as expectativas congeladas foram mantidas.
 
-`RevisedInputsRenderTest.separateHandwrittenNoteSurvivesOverflow` testa
-uma entrada adicional, independente da prova de acepção. Com duas caixas
-anotadas manualmente e “Instalar” como tradução de teste, a fala cabe e a
-nota fica integralmente preservada. A página tem 19 regiões de texto,
-uma ausência explícita na nota e nenhuma fonte pequena. O teste verifica
-todos os pixels da caixa da nota e o registro de overflow. A variação do
-limite inferior de 1455 a 1466 px não resolveu o encaixe. Para inspecionar
-o resultado, use `DUMP_REVISED` em diretório existente e abra `p04-note.png`.
-A saída `p04.png` continua sendo a prova anterior sem anotação adicional.
+Em 89accb21, separar a nota manualmente ainda deixava uma ausência
+com “Instalar”. Variar o limite inferior de 1455 a 1466 px não resolveu
+o encaixe. A máscara com margem encontrou 77 × 16 px úteis, insuficientes
+para a altura de linha normal. Ao partir do retângulo sem margem, o
+algoritmo de recorte por bordas descartou todas as linhas junto à curva.
 
-A segmentação manual não recupera texto automaticamente. O próximo passo
-é identificar qual verificação impede a renderização isolada da nota
-junto à curva do balão. A recuperação do texto exige uma nova leitura
-da faixa que a captura original omitiu.
+Quando a tentativa compacta falha nesse caso, o renderizador volta à
+faixa com margem dentro do balão. Verifica as áreas já reservadas e usa
+os limites dos glifos com o maior dos dois mínimos de legibilidade.
+A limpeza continua restrita à máscara existente.
+
+Em `RevisedInputsRenderTest`, use `DUMP_REVISED` em diretório existente
+para comparar as provas separadas por mediana.
+
+- `p04.png` e `p06.png` mantêm as entradas revisadas anteriores.
+- `p04-note.png` acrescenta duas caixas manuais em lugar da fala única,
+  com transcrição e tradução de exemplo. “Instalar” cabe a 20 px.
+  São 19 regiões de texto, zero ausências e zero fontes pequenas.
+  Os 957 pixels alterados em relação à prova da nota em 89accb21 ficam
+  na caixa da inscrição. O componente escuro do contorno no recorte
+  (385, 1240) de 155 × 230 px manteve seus 2.106 pixels.
+- `p04-note-overflow.png` força uma tradução longa demais. A nota
+  original fica intacta e a ausência é registrada.
+
+As imagens, métricas e geometrias das 50 entradas congeladas permaneceram
+idênticas. A recuperação automática da nota ainda exige uma nova leitura
+da faixa omitida pela captura original.

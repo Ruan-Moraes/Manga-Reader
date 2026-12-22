@@ -609,6 +609,15 @@ public final class PageRasterPainter {
         var target = request.pair().target();
         var plan = compose(text, target, padded, policy, cap, grown, !grown.equals(start), false, minimum, false, Spacing.COMPACT);
         if (plan == null) plan = compose(text, target, padded, policy, cap, grown, !grown.equals(start), false, minimum, true, Spacing.COMPACT);
+        // At a curved balloon edge, shrinking the whole box can discard every row even though
+        // the padded seed retained a safe strip. Fit actual glyphs there without growing the clean.
+        if (plan == null && region.limit() != null && start.left() == start.right() && policy.paddingPx() > 0) {
+            var strip = region.mask().fit(region.polygon().interiorBox(policy.paddingPx()));
+            if (claimed.stream().noneMatch(other -> overlaps(strip, other))) {
+                plan = compose(text, target, strip, policy, cap, strip, false, false,
+                    Math.max(minimum, readableMinimum(region)), false, Spacing.INK_BOUNDS);
+            }
+        }
         if (plan != null || Math.min(box.right() - box.left(), box.bottom() - box.top()) < policy.minimumFontPx()
             || region.mask().enclosedInk() < ORDINARY_LETTERING_INK || unsupportedControl(text) || text.isBlank()) return plan;
 

@@ -34,15 +34,21 @@ class RevisedInputsRenderTest {
 
     @Test
     void selectedGlossFitsWithTheRestOfTheFrozenPage() throws Exception {
-        renderGlossPage(false);
+        renderGlossPage(null);
     }
 
     @Test
     void separateHandwrittenNoteSurvivesOverflow() throws Exception {
-        renderGlossPage(true);
+        renderGlossPage("Uma tradução extensa demais para caber na pequena anotação manuscrita");
     }
 
-    private static void renderGlossPage(boolean separateNote) throws Exception {
+    @Test
+    void separateHandwrittenNoteFitsAboveCurvedBorder() throws Exception {
+        renderGlossPage("Instalar");
+    }
+
+    private static void renderGlossPage(String note) throws Exception {
+        boolean separateNote = note != null;
         var page = fixture("p04");
         var image = RegionChecks.copy(ImageIO.read(CORPUS.resolve(page.path("page").asText()).toFile()));
         var source = new ArrayList<TranslationRequest.Region>();
@@ -72,7 +78,7 @@ class RevisedInputsRenderTest {
             int w = image.getWidth(), h = image.getHeight();
             texts.set(23, new RegionChecks.Text(row.source(), row.translation(),
                 CleanBoxPainterTest.rectangle(409.0/w, 1258.0/h, 506.0/w, 1429.0/h)));
-            texts.add(new RegionChecks.Text("インストール", "Instalar",
+            texts.add(new RegionChecks.Text("インストール", note,
                 CleanBoxPainterTest.rectangle(416.0/w, 1429.0/h, 507.0/w, 1458.0/h)));
             kinds.put(new UUID(0, texts.size()), "text_bubble");
         }
@@ -83,10 +89,17 @@ class RevisedInputsRenderTest {
         assertThat(result.regions().get(19).fontSizePx()).isPositive();
         if (separateNote) {
             assertThat(result.regions().get(23).fontSizePx()).isPositive();
+            if ("Instalar".equals(note)) {
+                assertThat(result.regions().get(26).fontSizePx()).isGreaterThanOrEqualTo(20);
+                assertThat(RegionChecks.identical(original, image, new java.awt.Rectangle(416, 1457, 91, 8)))
+                    .as("lower balloon edge").isTrue();
+                check(image, result, 19, "p04-note");
+                return;
+            }
             assertThat(result.regions().get(26).overflow()).isTrue();
             var area = RegionChecks.bounds(texts.get(26).polygon(), image.getWidth(), image.getHeight());
             assertThat(RegionChecks.identical(original, image, area)).as("untranslated note").isTrue();
-            check(image, result, new RenderTextCounts(19, 1, 0), "p04-note");
+            check(image, result, new RenderTextCounts(19, 1, 0), "p04-note-overflow");
         } else {
             check(image, result, 18, "p04");
         }
