@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from visual_audit import crop_rect, detail_rect, intact_components, ink_groups, inspect, long_strokes, typography
+from visual_audit import crop_rect, detail_rect, intact_components, ink_groups, inspect, long_strokes, mixed_footer, typography
 
 
 class VisualAuditTest(unittest.TestCase):
@@ -22,6 +22,22 @@ class VisualAuditTest(unittest.TestCase):
         self.page = np.full((100, 100), 255, dtype=np.uint8)
         self.polygon = [[.2, .2], [.8, .2], [.8, .8], [.2, .8]]
         self.line = dict(x=35, y=30, width=30, height=15, hyphen=False)
+
+    def test_footer_requires_nearby_erased_and_surviving_marks_clear_of_translation(self):
+        def detected(after, bottom=55):
+            return mixed_footer(self.page, after, (10, 10, 80, 60), 20, bottom)
+
+        for x in (15, 27, 39):
+            self.page[65:76, x:x+8] = 0
+        after = self.page.copy()
+        after[65:76, 15:23] = 255
+        self.assertTrue(detected(after))
+        self.assertFalse(detected(after, 69))
+        self.assertFalse(detected(self.page))
+        self.assertFalse(detected(np.full_like(after, 255)))
+        self.page[65:76, 39:47] = after[65:76, 39:47] = 255
+        self.page[65:76, 70:78] = after[65:76, 70:78] = 0
+        self.assertFalse(detected(after))
 
     def measure(self, after):
         return inspect(self.page, after, long_strokes(self.page), self.polygon, [self.line], 12)

@@ -922,3 +922,21 @@ o restante no rodapé do balão. A palavra não aparece na transcrição da
 região. É um caso para revisar cobertura do OCR e tradução antes de
 ampliar qualquer máscara. A contagem de ausências mede apenas regiões
 de texto já reconhecidas.
+
+### Rodapé parcialmente apagado
+
+A auditoria procura, junto à borda inferior do OCR e abaixo da última
+linha traduzida, grupos alinhados com pelo menos duas marcas preservadas
+e uma clareada. A comparação usa os componentes escuros do original,
+inclusive os que atravessam a borda. Para classificar uma marca, pelo
+menos 80% dos pixels devem permanecer iguais (tolerância de 8 níveis)
+ou ficar acima de 200 em escala de cinza. O tamanho da fonte define
+a escala de busca. O alerta independe do total de tinta residual.
+
+No mesmo lote por mediana de 50 páginas, apenas Ubunchu p04 #23 acionou
+o alerta. A inspeção mostrou perda nas duas pontas de インストール.
+A região já tinha alerta de tinta, mantendo o total em 127 de 381.
+Os 499 arquivos PNG de revisão permaneceram idênticos aos de 7364af2c.
+O sinal não reconhece palavras nem autoriza limpeza. Pode incluir arte
+e não cobre inscrições totalmente apagadas, encobertas pela tradução
+ou situadas em outras bordas.

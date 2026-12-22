@@ -68,6 +68,43 @@ def detail_rect(box, size, pad=24):
             min(size[1], y+box["height"]+pad))
 
 
+def mixed_footer(old, new, bounds, font, text_bottom):
+    """Find aligned erased and surviving marks near the lower OCR edge."""
+    x, y, width, height = bounds
+    edge = y + height
+    top = max(0, edge-font, int(np.ceil(text_bottom))+2)
+    if top >= edge:
+        return False
+    roi = np.s_[top:edge+font+1, max(0, x-font):x+width+font+1]
+    source, target = old[roi], new[roi]
+    count, labels, stats, _ = cv2.connectedComponentsWithStats((source < 110).astype(np.uint8))
+    kept = np.bincount(labels[cv2.absdiff(source, target) <= 8], minlength=count)
+    erased = np.bincount(labels[target > 200], minlength=count)
+    marks = []
+    for i, (u, v, w, h, area) in enumerate(stats[1:], 1):
+        left = max(0, x-font) + u
+        center = top + v + h/2
+        if (v == 0 or v+h == source.shape[0] or left < x or left+w > x+width
+                or abs(center-edge) > font/2 or not font/4 <= h <= font
+                or not font/5 <= w <= font or area < 10):
+            continue
+        if kept[i] >= .8*area or erased[i] >= .8*area:
+            marks.append((left, left+w, center, kept[i] >= .8*area))
+    for _, _, baseline, _ in marks:
+        end, saved, removed = -1, 0, 0
+        for left, right, center, survives in sorted(marks):
+            if abs(center-baseline) > font/3:
+                continue
+            if left-end > font/2:
+                saved = removed = 0
+            end = max(end, right)
+            saved += int(survives)
+            removed += int(not survives)
+            if saved >= 2 and removed:
+                return True
+    return False
+
+
 def inspect(before, after, strokes, polygon, lines, font, *, details=False):
     h, w = before.shape
     points = np.rint(np.array(polygon) * [w, h]).astype(np.int32)
@@ -133,6 +170,9 @@ def audit(folder, output):
                     before, after, strokes, region["polygon"], lines, font, details=True)
                 crossing, partial, intact = np.bincount(groups.ravel(), minlength=4)[1:].tolist()
                 flags = []
+                bounds = cv2.boundingRect(np.rint(np.array(region["polygon"]) * src.size).astype(np.int32))
+                if mixed_footer(before, after, bounds, font, max(line["y"]+line["height"] for line in lines)):
+                    flags.append("rodapé parcialmente apagado")
                 if ratio < .30:
                     flags.append("linha curta")
                 if hyphens >= 2 or consecutive:
