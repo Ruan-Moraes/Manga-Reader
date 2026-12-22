@@ -37,7 +37,7 @@ class GetTitleByIdUseCaseTest {
             Title title = Title.builder()
                     .id("abc123")
                     .name(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Naruto"))
-                    .author("Masashi Kishimoto")
+                    .type("manga")
                     .build();
 
             when(titleRepository.findById("abc123")).thenReturn(Optional.of(title));
@@ -49,7 +49,7 @@ class GetTitleByIdUseCaseTest {
             assertThat(result).isNotNull();
             assertThat(result.getId()).isEqualTo("abc123");
             assertThat(result.getName().resolve(java.util.Locale.forLanguageTag("pt-BR"))).isEqualTo("Naruto");
-            assertThat(result.getAuthor()).isEqualTo("Masashi Kishimoto");
+            assertThat(result.getType()).isEqualTo("manga");
         }
     }
 

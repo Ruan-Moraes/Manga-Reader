@@ -1,10 +1,11 @@
 package com.toonlira.mock.title;
 
-import com.toonlira.domain.manga.entity.Title;
-
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+
+import com.toonlira.domain.manga.entity.Title;
+import com.toonlira.shared.domain.i18n.LocalizedString;
 
 public final class TitleMock {
     private TitleMock() {}
@@ -22,15 +23,12 @@ public final class TitleMock {
         return Title.builder()
                 .id(TITLE_1_ID)
                 .type("Manga")
-                .name(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Reino de Aco"))
+                .name(LocalizedString.ofDefault("Reino de Aco"))
                 .cover("https://picsum.photos/300/450?random=101")
-                .synopsis(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Em um mundo onde armaduras vivas dominam os campos de batalha, "
+                .synopsis(LocalizedString.ofDefault("Em um mundo onde armaduras vivas dominam os campos de batalha, "
                         + "um jovem ferreiro descobre que pode ouvir a voz do metal."))
                 .genres(new ArrayList<>(List.of("Acao", "Fantasia", "Aventura")))
                 .popularity("98")
-                .author("Takeshi Yamamoto")
-                .artist("Takeshi Yamamoto")
-                .publisher("Panini")
                 .createdAt(LocalDateTime.of(2024, 1, 15, 0, 0))
                 .build();
     }
@@ -39,15 +37,12 @@ public final class TitleMock {
         return Title.builder()
                 .id(TITLE_2_ID)
                 .type("Manhwa")
-                .name(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Lamina do Amanha"))
+                .name(LocalizedString.ofDefault("Lamina do Amanha"))
                 .cover("https://picsum.photos/300/450?random=102")
-                .synopsis(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Quando a tecnologia e a espada se encontram, uma guerreira do futuro "
+                .synopsis(LocalizedString.ofDefault("Quando a tecnologia e a espada se encontram, uma guerreira do futuro "
                         + "volta ao passado para impedir uma catastrofe."))
                 .genres(new ArrayList<>(List.of("Acao", "Sci-Fi", "Drama")))
                 .popularity("85")
-                .author("Park Min-jun")
-                .artist("Park Min-jun")
-                .publisher("Webtoon")
                 .createdAt(LocalDateTime.of(2024, 2, 1, 0, 0))
                 .build();
     }
@@ -56,15 +51,12 @@ public final class TitleMock {
         return Title.builder()
                 .id(TITLE_3_ID)
                 .type("Manhua")
-                .name(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Flores de Neon"))
+                .name(LocalizedString.ofDefault("Flores de Neon"))
                 .cover("https://picsum.photos/300/450?random=103")
-                .synopsis(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Numa metrópole futurista iluminada por neon, uma florista descobre "
+                .synopsis(LocalizedString.ofDefault("Numa metrópole futurista iluminada por neon, uma florista descobre "
                         + "que suas plantas possuem poderes sobrenaturais."))
                 .genres(new ArrayList<>(List.of("Romance", "Fantasia", "Slice of Life")))
                 .popularity("72")
-                .author("Liu Mei")
-                .artist("Liu Mei")
-                .publisher("Bilibili Comics")
                 .createdAt(LocalDateTime.of(2024, 3, 10, 0, 0))
                 .build();
     }
@@ -73,15 +65,12 @@ public final class TitleMock {
         return Title.builder()
                 .id(TITLE_4_ID)
                 .type("Manga")
-                .name(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Cronicas de Polaris"))
+                .name(LocalizedString.ofDefault("Cronicas de Polaris"))
                 .cover("https://picsum.photos/300/450?random=104")
-                .synopsis(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Exploradores cruzam um oceano desconhecido em busca de uma terra lendaria "
+                .synopsis(LocalizedString.ofDefault("Exploradores cruzam um oceano desconhecido em busca de uma terra lendaria "
                         + "guiados pela estrela Polaris."))
                 .genres(new ArrayList<>(List.of("Aventura", "Misterio", "Fantasia")))
                 .popularity("91")
-                .author("Hiroshi Tanaka")
-                .artist("Yuki Sato")
-                .publisher("Shueisha")
                 .createdAt(LocalDateTime.of(2023, 6, 1, 0, 0))
                 .build();
     }
@@ -90,14 +79,11 @@ public final class TitleMock {
         return Title.builder()
                 .id(TITLE_5_ID)
                 .type("Manga")
-                .name(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Vento Cortante"))
+                .name(LocalizedString.ofDefault("Vento Cortante"))
                 .cover("https://picsum.photos/300/450?random=105")
-                .synopsis(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Um espadachim cego viaja pelo Japao feudal em busca de redencao."))
+                .synopsis(LocalizedString.ofDefault("Um espadachim cego viaja pelo Japao feudal em busca de redencao."))
                 .genres(new ArrayList<>(List.of("Acao", "Historico", "Drama")))
                 .popularity("80")
-                .author("Kenji Mori")
-                .artist("Kenji Mori")
-                .publisher("Kodansha")
                 .createdAt(LocalDateTime.of(2024, 4, 20, 0, 0))
                 .build();
     }
@@ -106,14 +92,11 @@ public final class TitleMock {
         return Title.builder()
                 .id(TITLE_6_ID)
                 .type("Manhwa")
-                .name(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Guardiao Celestial"))
+                .name(LocalizedString.ofDefault("Guardiao Celestial"))
                 .cover("https://picsum.photos/300/450?random=106")
-                .synopsis(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Um anjo caido protege a humanidade enquanto busca recuperar suas asas."))
+                .synopsis(LocalizedString.ofDefault("Um anjo caido protege a humanidade enquanto busca recuperar suas asas."))
                 .genres(new ArrayList<>(List.of("Acao", "Fantasia", "Sobrenatural")))
                 .popularity("76")
-                .author("Kim Soo-yeon")
-                .artist("Kim Soo-yeon")
-                .publisher("Kakao")
                 .createdAt(LocalDateTime.of(2024, 5, 5, 0, 0))
                 .build();
     }
@@ -122,14 +105,11 @@ public final class TitleMock {
         return Title.builder()
                 .id(TITLE_7_ID)
                 .type("Manhua")
-                .name(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Coracao de Porcelana"))
+                .name(LocalizedString.ofDefault("Coracao de Porcelana"))
                 .cover("https://picsum.photos/300/450?random=107")
-                .synopsis(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Uma artesã de porcelana descobre que suas criações ganham vida a noite."))
+                .synopsis(LocalizedString.ofDefault("Uma artesã de porcelana descobre que suas criações ganham vida a noite."))
                 .genres(new ArrayList<>(List.of("Romance", "Drama", "Sobrenatural")))
                 .popularity("55")
-                .author("Chen Wei")
-                .artist("Chen Wei")
-                .publisher("Kuaikan")
                 .createdAt(LocalDateTime.of(2024, 7, 1, 0, 0))
                 .build();
     }
@@ -138,15 +118,12 @@ public final class TitleMock {
         return Title.builder()
                 .id(TITLE_8_ID)
                 .type("Manga")
-                .name(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Protocolo Zero"))
+                .name(LocalizedString.ofDefault("Protocolo Zero"))
                 .cover("https://picsum.photos/300/450?random=108")
-                .synopsis(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Numa sociedade controlada por IA, um hacker descobre uma falha no sistema "
+                .synopsis(LocalizedString.ofDefault("Numa sociedade controlada por IA, um hacker descobre uma falha no sistema "
                         + "que pode libertar a humanidade."))
                 .genres(new ArrayList<>(List.of("Sci-Fi", "Thriller", "Acao")))
                 .popularity("88")
-                .author("Aoi Nakamura")
-                .artist("Ren Fujimoto")
-                .publisher("Shogakukan")
                 .createdAt(LocalDateTime.of(2023, 11, 15, 0, 0))
                 .build();
     }
@@ -155,12 +132,11 @@ public final class TitleMock {
         return Title.builder()
                 .id("title-empty")
                 .type("Manga")
-                .name(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Titulo Sem Capitulos"))
+                .name(LocalizedString.ofDefault("Titulo Sem Capitulos"))
                 .cover("https://picsum.photos/300/450?random=200")
-                .synopsis(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Um titulo recem-criado sem capitulos publicados."))
+                .synopsis(LocalizedString.ofDefault("Um titulo recem-criado sem capitulos publicados."))
                 .genres(new ArrayList<>(List.of("Slice of Life")))
                 .popularity("0")
-                .author("Autor Desconhecido")
                 .build();
     }
 
@@ -168,13 +144,11 @@ public final class TitleMock {
         return Title.builder()
                 .id("title-no-ratings")
                 .type("Manhwa")
-                .name(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Obra Nova Sem Avaliacoes"))
+                .name(LocalizedString.ofDefault("Obra Nova Sem Avaliacoes"))
                 .cover("https://picsum.photos/300/450?random=201")
-                .synopsis(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Lancamento recente que ainda nao recebeu avaliacoes."))
+                .synopsis(LocalizedString.ofDefault("Lancamento recente que ainda nao recebeu avaliacoes."))
                 .genres(new ArrayList<>(List.of("Acao")))
                 .popularity("10")
-                .author("Novo Autor")
-                .artist("Novo Artista")
                 .createdAt(LocalDateTime.now())
                 .build();
     }
@@ -183,16 +157,15 @@ public final class TitleMock {
         return Title.builder()
                 .id("title-all-genres")
                 .type("Manga")
-                .name(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Obra Multi-genero"))
+                .name(LocalizedString.ofDefault("Obra Multi-genero"))
                 .cover("https://picsum.photos/300/450?random=202")
-                .synopsis(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Uma obra experimental que mistura todos os generos."))
+                .synopsis(LocalizedString.ofDefault("Uma obra experimental que mistura todos os generos."))
                 .genres(new ArrayList<>(List.of(
                         "Acao", "Aventura", "Romance", "Fantasia", "Sci-Fi",
                         "Drama", "Comedia", "Horror", "Misterio", "Slice of Life",
                         "Historico", "Sobrenatural", "Esportes", "Thriller"
                 )))
                 .popularity("50")
-                .author("Multi Autor")
                 .build();
     }
 
@@ -200,11 +173,10 @@ public final class TitleMock {
         return Title.builder()
                 .id(id)
                 .type("Manga")
-                .name(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Title " + id))
-                .synopsis(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Synopsis for " + id))
+                .name(LocalizedString.ofDefault("Title " + id))
+                .synopsis(LocalizedString.ofDefault("Synopsis for " + id))
                 .genres(new ArrayList<>(List.of("Acao")))
                 .popularity("50")
-                .author("Author " + id)
                 .build();
     }
 

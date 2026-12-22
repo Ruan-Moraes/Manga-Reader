@@ -106,8 +106,7 @@ public class AdminTitleController {
     ) {
         var title = createTitleUseCase.execute(
                 request.name(), request.type(), request.cover(), request.synopsis(),
-                request.genres(), request.status(), request.author(),
-                request.artist(), request.publisher(), request.adult(),
+                request.genres(), request.status(), request.adult(),
                 toAliases(request.aliases()),
                 toAssignments(request.authors()), request.publishers(), toStoreAssignments(request.stores())
         );
@@ -123,8 +122,7 @@ public class AdminTitleController {
     ) {
         var title = updateTitleUseCase.execute(
                 id, request.name(), request.type(), request.cover(), request.synopsis(),
-                request.genres(), request.status(), request.author(),
-                request.artist(), request.publisher(), request.adult(),
+                request.genres(), request.status(), request.adult(),
                 toAliases(request.aliases()),
                 toAssignments(request.authors()), request.publishers(), toStoreAssignments(request.stores())
         );

@@ -3,21 +3,19 @@ package com.toonlira.infrastructure.migration;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.bson.Document;
+import org.bson.types.ObjectId;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.stereotype.Component;
 
 import com.toonlira.domain.author.entity.Author;
 import com.toonlira.domain.author.entity.TitleAuthor;
 import com.toonlira.domain.author.valueobject.AuthorRole;
-import com.toonlira.domain.manga.entity.Title;
 import com.toonlira.domain.publisher.entity.Publisher;
 import com.toonlira.domain.publisher.entity.TitlePublisher;
-import com.toonlira.infrastructure.persistence.mongo.repository.TitleMongoRepository;
 import com.toonlira.infrastructure.persistence.postgres.repository.AuthorJpaRepository;
 import com.toonlira.infrastructure.persistence.postgres.repository.PublisherJpaRepository;
 import com.toonlira.infrastructure.persistence.postgres.repository.TitleAuthorJpaRepository;
@@ -28,69 +26,48 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Backfill one-shot: extrai autor/artista/editora dos documentos {@code titles}
- * (MongoDB, campos string desnormalizados) e popula as tabelas relacionais
- * {@code authors}, {@code publishers} e suas junções no PostgreSQL.
- * <p>
- * Ativo apenas no profile {@code migration}. Idempotente: junções já existentes
- * (mesmo titleId + autor/editora + role) não são duplicadas, e autores/editoras
- * são deduplicados por {@code LOWER(name)}.
- * <ul>
- *   <li>campo {@code author} → role {@link AuthorRole#AUTHOR}</li>
- *   <li>campo {@code artist} → role {@link AuthorRole#ARTIST}</li>
- * </ul>
+ * Backfill manual (profile {@code migration}): lê documentos BSON brutos de
+ * {@code titles} que ainda possuam campos legados {@code author}/{@code artist}/
+ * {@code publisher} e garante as junções canônicas no PostgreSQL (DT-52).
  */
 @Slf4j
 @Component
 @Profile("migration")
 @RequiredArgsConstructor
 public class AuthorPublisherBackfillRunner implements ApplicationRunner {
-
-    private static final int BATCH_SIZE = 500;
-
-    private final TitleMongoRepository titleRepository;
+    private final MongoTemplate mongoTemplate;
     private final AuthorJpaRepository authorRepository;
     private final PublisherJpaRepository publisherRepository;
     private final TitleAuthorJpaRepository titleAuthorRepository;
     private final TitlePublisherJpaRepository titlePublisherRepository;
 
-    /** Caches por LOWER(name) para deduplicar dentro da execução. */
     private final Map<String, Author> authorCache = new HashMap<>();
     private final Map<String, Publisher> publisherCache = new HashMap<>();
 
     @Override
     public void run(ApplicationArguments args) {
-        log.info("AuthorPublisherBackfill: iniciando varredura de titles (lotes de {})", BATCH_SIZE);
+        log.info("AuthorPublisherBackfill: iniciando varredura BSON de titles");
 
-        int page = 0;
         long titlesSeen = 0;
-        Page<Title> slice;
-
-        do {
-            Pageable pageable = PageRequest.of(page, BATCH_SIZE);
-            slice = titleRepository.findAll(pageable);
-
-            for (Title title : slice.getContent()) {
-                processTitle(title);
-                titlesSeen++;
-            }
-
-            page++;
-        } while (slice.hasNext());
+        for (Document doc : mongoTemplate.getCollection("titles").find()) {
+            processDocument(doc);
+            titlesSeen++;
+        }
 
         log.info("AuthorPublisherBackfill: concluído. {} titles processados, {} autores, {} editoras.",
                 titlesSeen, authorRepository.count(), publisherRepository.count());
     }
 
-    private void processTitle(Title title) {
-        String titleId = title.getId();
+    private void processDocument(Document doc) {
+        Object rawId = doc.get("_id");
+        String titleId = rawId instanceof ObjectId oid ? oid.toHexString() : (rawId != null ? String.valueOf(rawId) : null);
         if (titleId == null || titleId.isBlank()) {
             return;
         }
 
-        linkAuthor(titleId, title.getAuthor(), AuthorRole.AUTHOR);
-        linkAuthor(titleId, title.getArtist(), AuthorRole.ARTIST);
-        linkPublisher(titleId, title.getPublisher());
+        linkAuthor(titleId, doc.getString("author"), AuthorRole.AUTHOR);
+        linkAuthor(titleId, doc.getString("artist"), AuthorRole.ARTIST);
+        linkPublisher(titleId, doc.getString("publisher"));
     }
 
     private void linkAuthor(String titleId, String rawName, AuthorRole role) {
@@ -146,7 +123,6 @@ public class AuthorPublisherBackfillRunner implements ApplicationRunner {
         });
     }
 
-    /** Trim + colapsa espaços duplicados; retorna {@code null} para nulo/vazio. */
     private static String normalize(String value) {
         if (value == null) {
             return null;

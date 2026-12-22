@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 
 import com.toonlira.application.manga.port.TitleRatingAggregateReadPort.TitleRatingAggregateView;
 import com.toonlira.domain.author.entity.TitleAuthor;
+import com.toonlira.domain.author.valueobject.AuthorRole;
 import com.toonlira.domain.manga.entity.Title;
 import com.toonlira.domain.publisher.entity.TitlePublisher;
 import com.toonlira.domain.store.entity.StoreTitle;
@@ -51,9 +52,9 @@ public class AdminTitleMapper {
                 values(title.getSynopsis()),
                 title.getGenres(),
                 title.getStatus(),
-                title.getAuthor(),
-                title.getArtist(),
-                title.getPublisher(),
+                TitleAssociationMapper.formatAuthorsByRole(authorLinks, AuthorRole.AUTHOR),
+                TitleAssociationMapper.formatAuthorsByRole(authorLinks, AuthorRole.ARTIST),
+                TitleAssociationMapper.formatPublishers(publisherLinks),
                 title.getAliases().stream()
                         .map(alias -> new TitleAliasResponse(
                                 alias.getName(), alias.getType(), alias.getLocale()))

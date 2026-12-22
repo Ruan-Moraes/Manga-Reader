@@ -42,6 +42,26 @@ public class TitleAssociationWriter {
     private final TitleAuthorRepositoryPort titleAuthorRepository;
     private final TitlePublisherRepositoryPort titlePublisherRepository;
 
+    @Transactional(value = "transactionManager", readOnly = true)
+    public void validateReferences(List<TitleAuthorAssignment> authors, List<Long> publisherIds) {
+        if (authors != null) {
+            for (TitleAuthorAssignment assignment : authors) {
+                if (assignment == null || assignment.authorId() == null) continue;
+                if (authorRepository.findById(assignment.authorId()).isEmpty()) {
+                    throw new ResourceNotFoundException("Author", "id", assignment.authorId());
+                }
+            }
+        }
+        if (publisherIds != null) {
+            for (Long publisherId : publisherIds) {
+                if (publisherId == null) continue;
+                if (publisherRepository.findById(publisherId).isEmpty()) {
+                    throw new ResourceNotFoundException("Publisher", "id", publisherId);
+                }
+            }
+        }
+    }
+
     /**
      * Substitui todas as associações relacionais presentes no comando em uma
      * única transação PostgreSQL. Valores nulos preservam a associação atual.

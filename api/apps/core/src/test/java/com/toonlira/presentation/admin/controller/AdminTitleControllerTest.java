@@ -114,9 +114,6 @@ class AdminTitleControllerTest {
                 .synopsis(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("A ninja story"))
                 .genres(List.of("Action", "Adventure"))
                 .status("ONGOING")
-                .author("Kishimoto")
-                .artist("Kishimoto")
-                .publisher("Shueisha")
                 .adult(false)
                 .createdAt(LocalDateTime.of(2026, 1, 1, 0, 0))
                 .updatedAt(LocalDateTime.of(2026, 1, 1, 0, 0))
@@ -163,7 +160,7 @@ class AdminTitleControllerTest {
     void deveRetornar201AoCriarTitulo() throws Exception {
         Title created = buildTitle();
         when(createTitleUseCase.execute(
-                any(), anyString(), any(), any(), any(), any(), any(), any(), any(), any(boolean.class),
+                any(), anyString(), any(), any(), any(), any(), any(boolean.class),
                 any(), any(), any(), any()
         )).thenReturn(created);
 
@@ -208,7 +205,7 @@ class AdminTitleControllerTest {
         updated.setName(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Naruto Shippuden"));
         when(updateTitleUseCase.execute(
                 eq("title-1"), any(), any(), any(), any(),
-                any(), any(), any(), any(), any(), any(), any(), any(), any(), any()
+                any(), any(), any(), any(), any(), any(), any()
         )).thenReturn(updated);
 
         mockMvc.perform(patch("/api/admin/titles/title-1")

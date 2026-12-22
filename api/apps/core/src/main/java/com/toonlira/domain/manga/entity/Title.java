@@ -66,11 +66,6 @@ public class Title {
     @Indexed
     private String status;
 
-    private String author;
-
-    private String artist;
-    private String publisher;
-
     @CreatedDate
     private LocalDateTime createdAt;
 
