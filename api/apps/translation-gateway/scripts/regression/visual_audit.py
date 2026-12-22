@@ -44,6 +44,30 @@ def ink_groups(old, inside, unchanged):
     return groups
 
 
+def intact_components(groups, left, top):
+    """Locate complete components in page coordinates, largest first."""
+    if not np.any(groups == 3):
+        return []
+    _, _, stats, _ = cv2.connectedComponentsWithStats((groups == 3).astype(np.uint8), connectivity=8)
+    boxes = [dict(x=left+x, y=top+y, width=w, height=h, pixels=n)
+             for x, y, w, h, n in stats[1:].tolist()]
+    return sorted(boxes, key=lambda b: (-b["pixels"], b["y"], b["x"]))
+
+
+def comparison(src, dst, rect):
+    width = rect[2] - rect[0]
+    pair = Image.new("RGB", (2*width+4, rect[3]-rect[1]), "#777777")
+    pair.paste(src.crop(rect), (0, 0))
+    pair.paste(dst.crop(rect), (width+4, 0))
+    return pair
+
+
+def detail_rect(box, size, pad=24):
+    x, y = box["x"], box["y"]
+    return (max(0, x-pad), max(0, y-pad), min(size[0], x+box["width"]+pad),
+            min(size[1], y+box["height"]+pad))
+
+
 def inspect(before, after, strokes, polygon, lines, font, *, details=False):
     h, w = before.shape
     points = np.rint(np.array(polygon) * [w, h]).astype(np.int32)
@@ -119,17 +143,19 @@ def audit(folder, output):
                     flags.append("traço")
                 key = f"{path.stem}-{i}"
                 rect = crop_rect(region["polygon"], lines, src.size, max(20, font))
-                pair = Image.new("RGB", (2*(rect[2]-rect[0])+4, rect[3]-rect[1]), "#777777")
-                pair.paste(src.crop(rect), (0, 0))
-                pair.paste(dst.crop(rect), (rect[2]-rect[0]+4, 0))
-                pair.save(output / (key + ".png"))
+                comparison(src, dst, rect).save(output / (key + ".png"))
+                components = intact_components(groups, left, top)
                 if "tinta" in flags:
                     marked = np.array(dst.crop(rect).convert("RGB"))
                     ys, xs = np.nonzero(groups)
                     colors = np.array([[0, 0, 0], [0, 145, 230], [255, 143, 0], [225, 0, 115]], dtype=np.uint8)
                     marked[ys + top - rect[1], xs + left - rect[0]] = colors[groups[ys, xs]]
                     Image.fromarray(marked).save(output / (key + ".ink.png"))
-                rows.append(dict(crossing=crossing, partial=partial, intact=intact, key=key, font=font, ratio=round(ratio, 4), hyphens=hyphens,
+                    if components:
+                        detail = comparison(src, dst, detail_rect(components[0], src.size))
+                        detail.resize((detail.width*4, detail.height*4), Image.Resampling.NEAREST).save(
+                            output / (key + ".detail.png"))
+                rows.append(dict(components=components, crossing=crossing, partial=partial, intact=intact, key=key, font=font, ratio=round(ratio, 4), hyphens=hyphens,
                                  consecutive=consecutive, residual=residual, lost=lost, flags=flags))
     counts = Counter(flag for row in rows for flag in row["flags"])
     ink_rows = [row for row in rows if "tinta" in row["flags"]]
@@ -157,6 +183,12 @@ def audit(folder, output):
                        f'Rosa · inteiro ({row["intact"]} px) · Laranja · parcial ({row["partial"]} px) · '
                        f'Azul · ligado ao exterior ({row["crossing"]} px)'
                        f'<img loading="lazy" alt="Tinta por componente" src="{key}.ink.png"></details>')
+            if row["components"]:
+                box = row["components"][0]
+                overlay += (f'<details><summary>Ampliar o maior de {len(row["components"])} '
+                            f'componentes inteiros · {box["pixels"]} px</summary>'
+                            f'Posição ({box["x"]}, {box["y"]}) · {box["width"]} × {box["height"]} px'
+                            f'<img loading="lazy" alt="Detalhe original e traduzido" src="{key}.detail.png"></details>')
         html.append(f'<article data-flags="{tags}"><b>{key}</b> · {flags} <br>'
                     f'{row["font"]} px · proporção {row["ratio"]:.2f} · hífens {row["hyphens"]} · '
                     f'tinta mantida {row["residual"]} px · traço clareado {row["lost"]} px'

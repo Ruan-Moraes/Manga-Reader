@@ -2,10 +2,22 @@ import unittest
 
 import numpy as np
 
-from visual_audit import crop_rect, ink_groups, inspect, long_strokes, typography
+from visual_audit import crop_rect, detail_rect, intact_components, ink_groups, inspect, long_strokes, typography
 
 
 class VisualAuditTest(unittest.TestCase):
+    def test_intact_boxes_use_page_coordinates_and_diagonal_neighbors(self):
+        groups = np.array([[3, 0, 3, 0], [0, 0, 0, 0], [3, 2, 1, 1], [0, 3, 0, 0]], np.uint8)
+        self.assertEqual(intact_components(groups, 7, 20), [
+            dict(x=7, y=22, width=2, height=2, pixels=2),
+            dict(x=7, y=20, width=1, height=1, pixels=1),
+            dict(x=9, y=20, width=1, height=1, pixels=1)])
+        self.assertEqual(intact_components(groups[:, 2:][1:], 0, 0), [])
+
+    def test_detail_clips_to_page(self):
+        box = dict(x=2, y=50, width=4, height=10)
+        self.assertEqual(detail_rect(box, (100, 64)), (0, 26, 30, 64))
+
     def setUp(self):
         self.page = np.full((100, 100), 255, dtype=np.uint8)
         self.polygon = [[.2, .2], [.8, .2], [.8, .8], [.2, .8]]

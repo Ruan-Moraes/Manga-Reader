@@ -904,3 +904,21 @@ de tinta caiu de 394 para 36 px, todos ligados ao exterior. Os alertas
 de tinta passaram de 91 para 90. As 49 outras imagens e os 50 pares de
 métricas e geometria ficaram idênticos. O resultado não cobre grupos
 com várias letras desconectadas ou papel colorido.
+
+### Revisão de componentes inteiros
+
+Em `audit.json`, cada região desenhada inclui `components`, com os grupos
+inteiros de tinta ligados por oito vizinhos. As caixas usam coordenadas
+em pixels da página original, a partir do canto superior esquerdo.
+A lista segue a área de tinta em ordem decrescente, com desempate por
+linha e coluna. A soma de `pixels` reproduz `intact`. Para alertas de
+tinta, a galeria amplia o maior componente em 4× com até 24 px de contexto
+por lado. Os demais continuam disponíveis na máscara colorida.
+
+Na reanálise das 50 páginas de e642b635 por mediana, os 381 pares e as
+90 máscaras ficaram idênticos byte a byte. Foram geradas 28 ampliações.
+Em Ubunchu p04 #23, a limpeza removeu o início de インストール e deixou
+o restante no rodapé do balão. A palavra não aparece na transcrição da
+região. É um caso para revisar cobertura do OCR e tradução antes de
+ampliar qualquer máscara. A contagem de ausências mede apenas regiões
+de texto já reconhecidas.
