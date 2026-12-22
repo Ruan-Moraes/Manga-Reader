@@ -1030,3 +1030,35 @@ Em controles impressos com Noto Sans CJK JP a 24 px, o raio 1 acertou
 dois últimos, inclusive com pontuação de 0,9965 para タウンロート.
 Uma curva isolada nos cantos inferiores não gerou leitura. Essas
 pontuações não bastam para aceitar uma transcrição sem revisão.
+
+### Controles japoneses de linha única
+
+Com o mesmo ambiente e os pesos locais da releitura, execute no módulo
+
+```bash
+python3 scripts/regression/evaluate_footer.py "$MODELOS" > /tmp/controles-ja.json
+```
+
+O arquivo `footer_controls.json` contém transcrições conferidas visualmente
+para 24 recortes horizontais de 11 páginas. O avaliador usa as caixas
+congeladas para recortar as páginas originais. A nota manuscrita da p04
+usada no ajuste não entra na amostra. Os exemplos misturam títulos, falas
+e inscrições já localizadas. Medem a leitura de uma linha fornecida ao
+modelo, sem avaliar a detecção de omissões. A comparação exige igualdade
+após NFKC e remoção de espaços, preservando diferenças de pontuação e
+diacríticos. Saída vazia conta como abstenção.
+
+| Regra | Acertos | Erros | Abstenções |
+| --- | ---: | ---: | ---: |
+| Original | 8 | 16 | 0 |
+| Maior pontuação entre quatro leituras | 9 | 15 | 0 |
+| Pelo menos três votos | 5 | 4 | 15 |
+| Quatro votos | 4 | 1 | 19 |
+| Original com margem branca | 10 | 14 | 0 |
+
+As quatro variantes compartilham o modelo. Todas leram ええっ?4 em
+lugar de ええっ?!! no mesmo recorte. A margem de 20% da altura em cada
+lado foi testada depois de examinar os erros e não participa dos votos.
+Ela recuperou quatro leituras e perdeu duas em relação ao original.
+Nenhuma das regras autoriza substituição automática. O relatório inclui
+as propostas por recorte para revisão. A prova não altera o corpus.
