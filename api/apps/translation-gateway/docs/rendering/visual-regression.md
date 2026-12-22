@@ -999,3 +999,34 @@ e ampliando a linha, as leituras divergiram da transcrição manual.
 O arquivo é para revisão, sem substituir texto nem alterar traduções.
 A localização depende da comparação antes/depois e não cobre inscrições
 totalmente apagadas ou totalmente preservadas.
+
+### Releitura japonesa local para revisão
+
+O script opcional `scripts/regression/footer_ocr.py` usa EasyOCR 1.7.2
+em CPU, sem detecção, quantização ou download automático. Instale EasyOCR
+em ambiente separado e extraia
+[japanese_g2.pth](https://github.com/JaidedAI/EasyOCR/releases/download/v1.3/japanese_g2.zip)
+no diretório de modelos. O script confere o SHA-256 antes de carregar.
+Passe apenas recortes japoneses. A saída é uma linha JSON por arquivo.
+
+```bash
+python3 scripts/regression/footer_ocr.py "$MODELOS" "$GALERIA"/*.footer.png
+```
+
+Além da leitura direta, o experimento isola componentes que não tocam
+simultaneamente a base e uma lateral. Mantém inclusive pontos pequenos
+por causa dos diacríticos. Acrescenta margem, amplia 3× e compara raios
+de afinamento de 0, 1 e 2 pixels. Sem componentes restantes, a lista
+fica vazia. `disagreement` indica divergência entre leituras. Nenhuma
+opção é aplicada à página.
+
+Na única candidata do lote de 50 páginas, p04 #23, os raios 1 e 2
+produziram インストール (0,9443 e 0,9848). A leitura direta e a versão
+sem afinamento erraram. A escolha das variantes foi exploratória sobre
+esse mesmo exemplo. O modelo é de reconhecimento geral de japonês.
+
+Em controles impressos com Noto Sans CJK JP a 24 px, o raio 1 acertou
+カタカナ, ダウンロード e ありがとう. O raio 2 perdeu diacríticos nos
+dois últimos, inclusive com pontuação de 0,9965 para タウンロート.
+Uma curva isolada nos cantos inferiores não gerou leitura. Essas
+pontuações não bastam para aceitar uma transcrição sem revisão.
