@@ -234,7 +234,8 @@
     "status": {
         "active": "Active",
         "banned": "Banned",
-        "permanent": "Permanent"
+        "permanent": "Permanent",
+        "verified": "Verified"
     },
     "userDetail": {
         "info": "Information",
@@ -246,6 +247,10 @@
         "bannedAt": "Banned on",
         "expiresAt": "Expires on",
         "changeRole": "Change Role",
+        "verify": "Grant verified badge",
+        "unverify": "Remove verified badge",
+        "verifiedSuccess": "Verified badge granted.",
+        "unverifiedSuccess": "Verified badge removed.",
         "ban": "Ban",
         "unban": "Remove Ban",
         "unbanning": "Removing...",

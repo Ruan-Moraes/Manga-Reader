@@ -45,7 +45,8 @@ public class CacheConfig {
                 CacheNames.TAG,                 defaultConfig.entryTtl(properties.tagTtl()),
                 CacheNames.RATING_AVERAGE,      defaultConfig.entryTtl(properties.ratingAverageTtl()),
                 CacheNames.PUBLIC_STATS,        defaultConfig.entryTtl(properties.publicStatsTtl()),
-                CacheNames.SUBSCRIPTION_PLANS,  defaultConfig.entryTtl(properties.subscriptionPlansTtl())
+                CacheNames.SUBSCRIPTION_PLANS,  defaultConfig.entryTtl(properties.subscriptionPlansTtl()),
+                CacheNames.USER_SOCIAL_COUNTS,  defaultConfig.entryTtl(properties.userSocialCountsTtl())
         );
 
         return RedisCacheManager.builder(connectionFactory)

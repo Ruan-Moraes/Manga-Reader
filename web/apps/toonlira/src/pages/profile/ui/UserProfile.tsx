@@ -48,6 +48,7 @@ const UserProfile = () => {
         { value: 'reading', label: t('profile.tabs.readingNow') },
         { value: 'completed', label: t('profile.tabs.completedList') },
         { value: 'reviews', label: t('profile.tabs.reviews') },
+        { value: 'groups', label: t('profile.tabs.groups') },
         { value: 'activity', label: t('profile.tabs.history') },
     ];
 
@@ -67,7 +68,7 @@ const UserProfile = () => {
     if (error) {
         return (
             <PageContainer asMain size="default" paddingY="md">
-                <EmptyState illustration="pensando" title={t('details.loadError', { defaultValue: 'Não foi possível carregar o perfil.' })} />
+                <EmptyState illustration="pensando" title={t('details.loadError')} />
             </PageContainer>
         );
     }
@@ -134,10 +135,9 @@ const UserProfile = () => {
                             ))}
                         </div>
                     </section>
-                    {/* TODO(tech-debt): grupos seguidos ainda mock — ver docs/tech-debt.md */}
                     {groupsFollowed.length > 0 && (
                         <section>
-                            <p className="ui-label mb-3 text-ui-fg-subtle">{t('profile.tabs.groups', { defaultValue: 'Grupos' })}</p>
+                            <p className="ui-label mb-3 text-ui-fg-subtle">{t('profile.tabs.groups')}</p>
                             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 {groupsFollowed.map(g => (
                                     <GroupCard key={g.id} group={g} onClick={() => navigate(ROUTES.GROUP_DETAIL(g.id))} />
@@ -178,7 +178,7 @@ const UserProfile = () => {
 
             {tab === 'reviews' &&
                 (reviews.length === 0 ? (
-                    <EmptyState illustration="pensando" title={t('profile.empty.reviews', { defaultValue: 'Nenhuma resenha ainda.' })} />
+                    <EmptyState illustration="pensando" title={t('profile.empty.reviews')} />
                 ) : (
                     <div className="flex flex-col gap-3">
                         {reviews.map(r => (
@@ -188,6 +188,17 @@ const UserProfile = () => {
                                 onOpenTitle={titleId => navigate(ROUTES.TITLE_DETAIL(titleId))}
                                 actions={ownerActions(r)}
                             />
+                        ))}
+                    </div>
+                ))}
+
+            {tab === 'groups' &&
+                (groupsFollowed.length === 0 ? (
+                    <EmptyState illustration="pensando" title={t('profile.empty.groups')} />
+                ) : (
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        {groupsFollowed.map(g => (
+                            <GroupCard key={g.id} group={g} onClick={() => navigate(ROUTES.GROUP_DETAIL(g.id))} />
                         ))}
                     </div>
                 ))}

@@ -81,7 +81,12 @@
             "overview": "Visão Geral",
             "readingNow": "Lendo Agora",
             "completedList": "Concluídos",
-            "reviews": "Resenhas"
+            "reviews": "Resenhas",
+            "groups": "Grupos"
+        },
+        "empty": {
+            "reviews": "Nenhuma resenha ainda.",
+            "groups": "Nenhum grupo seguido ainda."
         },
         "sectionHeader": {
             "eyebrow": "Sua conta",

@@ -29,6 +29,11 @@ spring:
     mongodb:
       uri: mongodb://localhost:27017/toonlira
       auto-index-creation: false
+  neo4j:
+    uri: bolt://localhost:7687
+    authentication:
+      username: neo4j
+      password: manga_secret
 management:
   endpoints:
     web:

@@ -4,8 +4,10 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
+import com.toonlira.application.shared.port.CacheInvalidationPort;
 import com.toonlira.application.social.port.SocialGraphPort;
 import com.toonlira.application.social.port.SocialGraphPort.ProfileSocial;
+import com.toonlira.shared.constant.CacheNames;
 
 import lombok.RequiredArgsConstructor;
 
@@ -18,9 +20,12 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class UnfollowUserUseCase {
     private final SocialGraphPort socialGraph;
+    private final CacheInvalidationPort cacheInvalidation;
 
     public ProfileSocial execute(UUID followerId, UUID followeeId) {
         socialGraph.unfollow(followerId, followeeId);
+        cacheInvalidation.evictAfterCommit(CacheNames.USER_SOCIAL_COUNTS, followerId.toString());
+        cacheInvalidation.evictAfterCommit(CacheNames.USER_SOCIAL_COUNTS, followeeId.toString());
 
         return socialGraph.getProfileSocial(followeeId, followerId);
     }

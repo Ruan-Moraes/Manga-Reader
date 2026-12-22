@@ -154,6 +154,7 @@ app:
     rating-average-ttl: ${CACHE_RATING_AVERAGE_TTL:2m}
     public-stats-ttl: ${CACHE_PUBLIC_STATS_TTL:30m}
     subscription-plans-ttl: ${CACHE_SUBSCRIPTION_PLANS_TTL:1h}
+    user-social-counts-ttl: ${CACHE_USER_SOCIAL_COUNTS_TTL:5m}
 ---
 spring:
   config:

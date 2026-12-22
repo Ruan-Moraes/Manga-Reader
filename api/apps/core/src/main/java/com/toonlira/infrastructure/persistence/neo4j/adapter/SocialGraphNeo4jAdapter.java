@@ -4,6 +4,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -11,20 +15,31 @@ import org.springframework.data.neo4j.core.Neo4jClient;
 import org.springframework.stereotype.Component;
 
 import com.toonlira.application.social.port.SocialGraphPort;
-
-import lombok.RequiredArgsConstructor;
+import com.toonlira.shared.constant.CacheNames;
 
 /**
  * Adapter Neo4j do grafo social (DT-48) — Cypher explícito via Neo4jClient,
- * sem OGM. Cada operação é um statement único (auto-commit atômico); a
- * constraint de unicidade em {@code UserNode.userId} é criada no boot pelo
- * {@code Neo4jSchemaInitializer}.
+ * sem OGM. Contadores {@code (followers, following)} por usuário alvo são
+ * cacheados no Redis ({@link CacheNames#USER_SOCIAL_COUNTS}), enquanto
+ * {@code followedByViewer} permanece isolado por visitante.
  */
 @Component
-@RequiredArgsConstructor
 public class SocialGraphNeo4jAdapter implements SocialGraphPort {
 
     private final Neo4jClient neo4jClient;
+    private final CacheManager cacheManager;
+
+    public record SocialCounts(long followers, long following) {}
+
+    @Autowired
+    public SocialGraphNeo4jAdapter(Neo4jClient neo4jClient, ObjectProvider<CacheManager> cacheManagers) {
+        this(neo4jClient, cacheManagers.getIfAvailable());
+    }
+
+    public SocialGraphNeo4jAdapter(Neo4jClient neo4jClient, CacheManager cacheManager) {
+        this.neo4jClient = neo4jClient;
+        this.cacheManager = cacheManager;
+    }
 
     @Override
     public void follow(UUID followerId, UUID followeeId) {
@@ -36,6 +51,8 @@ public class SocialGraphNeo4jAdapter implements SocialGraphPort {
                 """)
                 .bindAll(Map.of("followerId", followerId.toString(), "followeeId", followeeId.toString()))
                 .run();
+        evictCounts(followerId);
+        evictCounts(followeeId);
     }
 
     @Override
@@ -46,6 +63,8 @@ public class SocialGraphNeo4jAdapter implements SocialGraphPort {
                 """)
                 .bindAll(Map.of("followerId", followerId.toString(), "followeeId", followeeId.toString()))
                 .run();
+        evictCounts(followerId);
+        evictCounts(followeeId);
     }
 
     @Override
@@ -63,9 +82,18 @@ public class SocialGraphNeo4jAdapter implements SocialGraphPort {
 
     @Override
     public ProfileSocial getProfileSocial(UUID targetId, UUID viewerId) {
+        Cache cache = socialCountsCache();
+        String cacheKey = targetId.toString();
+        SocialCounts cached = cache != null ? cache.get(cacheKey, SocialCounts.class) : null;
+
+        if (cached != null) {
+            boolean followedByViewer = viewerId != null && isFollowing(viewerId, targetId);
+            return new ProfileSocial(cached.followers(), cached.following(), followedByViewer);
+        }
+
         String viewer = viewerId != null ? viewerId.toString() : "";
 
-        return neo4jClient.query("""
+        ProfileSocial fresh = neo4jClient.query("""
                 OPTIONAL MATCH (target:UserNode {userId: $targetId})
                 RETURN
                     COUNT { (target)<-[:FOLLOWS]-() } AS followers,
@@ -74,7 +102,7 @@ public class SocialGraphNeo4jAdapter implements SocialGraphPort {
                         MATCH (:UserNode {userId: $viewerId})-[:FOLLOWS]->(target)
                     } AS followedByViewer
                 """)
-                .bindAll(Map.of("targetId", targetId.toString(), "viewerId", viewer))
+                .bindAll(Map.of("targetId", cacheKey, "viewerId", viewer))
                 .fetchAs(ProfileSocial.class)
                 .mappedBy((typeSystem, record) -> new ProfileSocial(
                         record.get("followers").asLong(0),
@@ -82,6 +110,12 @@ public class SocialGraphNeo4jAdapter implements SocialGraphPort {
                         record.get("followedByViewer").asBoolean(false)))
                 .one()
                 .orElse(ProfileSocial.empty());
+
+        if (cache != null) {
+            cache.put(cacheKey, new SocialCounts(fresh.followers(), fresh.following()));
+        }
+
+        return fresh;
     }
 
     @Override
@@ -132,6 +166,21 @@ public class SocialGraphNeo4jAdapter implements SocialGraphPort {
                 """)
                 .bindAll(Map.of("userId", userId.toString()))
                 .run();
+        Cache cache = socialCountsCache();
+        if (cache != null) {
+            cache.clear();
+        }
+    }
+
+    private Cache socialCountsCache() {
+        return cacheManager != null ? cacheManager.getCache(CacheNames.USER_SOCIAL_COUNTS) : null;
+    }
+
+    private void evictCounts(UUID userId) {
+        Cache cache = socialCountsCache();
+        if (cache != null) {
+            cache.evictIfPresent(userId.toString());
+        }
     }
 
     private Map<String, Object> pageParams(UUID userId, Pageable pageable) {

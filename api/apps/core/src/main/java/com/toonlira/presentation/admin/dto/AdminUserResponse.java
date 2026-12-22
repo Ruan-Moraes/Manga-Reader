@@ -12,6 +12,7 @@ public record AdminUserResponse(
         String email,
         String photoUrl,
         String role,
+        boolean verified,
         boolean banned,
         LocalDateTime bannedAt,
         String bannedReason,

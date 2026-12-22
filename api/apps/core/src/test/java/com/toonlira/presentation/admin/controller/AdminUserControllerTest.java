@@ -30,6 +30,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.toonlira.application.auth.port.TokenPort;
 import com.toonlira.application.user.usecase.admin.BanUserUseCase;
 import com.toonlira.application.user.usecase.admin.ChangeUserRoleUseCase;
+import com.toonlira.application.user.usecase.admin.ChangeUserVerifiedUseCase;
 import com.toonlira.application.user.usecase.admin.GetUserDetailsUseCase;
 import com.toonlira.application.user.usecase.admin.ListUsersUseCase;
 import com.toonlira.application.user.usecase.admin.UnbanUserUseCase;
@@ -56,6 +57,9 @@ class AdminUserControllerTest {
 
     @MockitoBean
     private ChangeUserRoleUseCase changeUserRoleUseCase;
+
+    @MockitoBean
+    private ChangeUserVerifiedUseCase changeUserVerifiedUseCase;
 
     @MockitoBean
     private BanUserUseCase banUserUseCase;
@@ -218,6 +222,38 @@ class AdminUserControllerTest {
             mockMvc.perform(delete("/api/admin/users/{id}/ban", USER_ID))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data.banned").value(false));
+        }
+    }
+
+    @Nested
+    @DisplayName("PATCH /api/admin/users/{id}/verified")
+    class ChangeVerified {
+
+        @Test
+        @DisplayName("Deve retornar 200 ao conceder selo verificado")
+        void deveRetornar200AoVerificar() throws Exception {
+            var user = buildUser(USER_ID, "Verificado", UserRole.MEMBER);
+            user.setVerified(true);
+            when(changeUserVerifiedUseCase.execute(USER_ID, true)).thenReturn(user);
+
+            mockMvc.perform(patch("/api/admin/users/{id}/verified", USER_ID)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"verified": true}
+                                    """))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.data.verified").value(true));
+        }
+
+        @Test
+        @DisplayName("Deve retornar 400 quando verified é nulo")
+        void deveRetornar400QuandoVerifiedNulo() throws Exception {
+            mockMvc.perform(patch("/api/admin/users/{id}/verified", USER_ID)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{}"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.fieldErrors.verified").exists());
         }
     }
 }

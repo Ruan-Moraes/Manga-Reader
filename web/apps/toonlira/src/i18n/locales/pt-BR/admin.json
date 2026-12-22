@@ -234,7 +234,8 @@
     "status": {
         "active": "Ativo",
         "banned": "Banido",
-        "permanent": "Permanente"
+        "permanent": "Permanente",
+        "verified": "Verificado"
     },
     "userDetail": {
         "info": "Informações",
@@ -246,6 +247,10 @@
         "bannedAt": "Banido em",
         "expiresAt": "Expira em",
         "changeRole": "Alterar Role",
+        "verify": "Conceder selo verificado",
+        "unverify": "Remover selo verificado",
+        "verifiedSuccess": "Selo verificado concedido.",
+        "unverifiedSuccess": "Selo verificado removido.",
         "ban": "Banir",
         "unban": "Remover Ban",
         "unbanning": "Removendo...",

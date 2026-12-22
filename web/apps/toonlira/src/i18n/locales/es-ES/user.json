@@ -81,7 +81,12 @@
             "overview": "Resumen",
             "readingNow": "Leyendo Ahora",
             "completedList": "Completados",
-            "reviews": "Reseñas"
+            "reviews": "Reseñas",
+            "groups": "Grupos"
+        },
+        "empty": {
+            "reviews": "Aún no hay reseñas.",
+            "groups": "Aún no sigue ningún grupo."
         },
         "sectionHeader": {
             "eyebrow": "Tu cuenta",

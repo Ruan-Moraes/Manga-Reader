@@ -84,21 +84,26 @@ describe('UserProfile', () => {
         expect(screen.getByRole('button', { name: /seguir/i })).toBeInTheDocument();
     });
 
-    it('renders profile tabs', () => {
+    it('renders profile tabs including groups', () => {
         renderWithProviders(<UserProfile />);
         expect(screen.getByRole('tab', { name: /visão geral/i })).toBeInTheDocument();
         expect(screen.getByRole('tab', { name: /lendo agora/i })).toBeInTheDocument();
         expect(screen.getByRole('tab', { name: /concluídos/i })).toBeInTheDocument();
+        expect(screen.getByRole('tab', { name: /grupos/i })).toBeInTheDocument();
     });
 
-    it('switches to reviews tab', async () => {
+    it('switches to reviews and groups tabs', async () => {
         const user = userEvent.setup();
         renderWithProviders(<UserProfile />);
 
         const reviewsTab = screen.getByRole('tab', { name: /resenhas/i });
         await user.click(reviewsTab);
-
         expect(reviewsTab).toHaveAttribute('aria-selected', 'true');
+
+        const groupsTab = screen.getByRole('tab', { name: /grupos/i });
+        await user.click(groupsTab);
+        expect(groupsTab).toHaveAttribute('aria-selected', 'true');
+        expect(screen.getByText(/nenhum grupo seguido ainda/i)).toBeInTheDocument();
     });
 
     it('renders reviews with the same work-centered structure used by /reviews', async () => {

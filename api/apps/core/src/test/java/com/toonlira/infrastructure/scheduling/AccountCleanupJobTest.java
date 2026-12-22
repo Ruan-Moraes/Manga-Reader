@@ -19,9 +19,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.toonlira.application.shared.port.CacheInvalidationPort;
 import com.toonlira.application.social.port.SocialGraphPort;
 import com.toonlira.application.user.port.AccountCleanupQueue;
 import com.toonlira.application.user.usecase.ClearDeletedAccountMongoDataUseCase;
+import com.toonlira.shared.constant.CacheNames;
 
 @ExtendWith(MockitoExtension.class)
 class AccountCleanupJobTest {
@@ -31,6 +33,8 @@ class AccountCleanupJobTest {
     private ClearDeletedAccountMongoDataUseCase mongoCleanup;
     @Mock
     private SocialGraphPort socialGraph;
+    @Mock
+    private CacheInvalidationPort cacheInvalidation;
     @InjectMocks
     private AccountCleanupJob job;
 
@@ -41,9 +45,10 @@ class AccountCleanupJobTest {
 
         job.drainQueue();
 
-        var order = inOrder(mongoCleanup, socialGraph, queue);
+        var order = inOrder(mongoCleanup, socialGraph, cacheInvalidation, queue);
         order.verify(mongoCleanup).execute(userId);
         order.verify(socialGraph).removeUser(userId);
+        order.verify(cacheInvalidation).clearAfterCommit(CacheNames.USER_SOCIAL_COUNTS);
         order.verify(queue).complete(userId);
     }
 

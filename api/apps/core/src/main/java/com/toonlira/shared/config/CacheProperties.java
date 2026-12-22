@@ -15,4 +15,5 @@ public record CacheProperties(
         @NotNull Duration tagTtl,
         @NotNull Duration ratingAverageTtl,
         @NotNull Duration publicStatsTtl,
-        @NotNull Duration subscriptionPlansTtl) {}
+        @NotNull Duration subscriptionPlansTtl,
+        @NotNull Duration userSocialCountsTtl) {}

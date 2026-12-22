@@ -1,6 +1,8 @@
 package com.toonlira.reconciler.scheduling;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.Map;
@@ -12,6 +14,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.toonlira.reconciler.infrastructure.crossdb.Neo4jOrphanUserReconciler;
 import com.toonlira.reconciler.infrastructure.crossdb.OrphanTitleRefReconciler;
 import com.toonlira.reconciler.infrastructure.mongo.ForumReplyCountReconciler;
 import com.toonlira.reconciler.infrastructure.mongo.VoteCounterReconciler;
@@ -24,6 +27,7 @@ class CounterReconciliationJobTest {
     @Mock private ForumReplyCountReconciler forumReplyReconciler;
     @Mock private VoteCounterReconciler voteReconciler;
     @Mock private OrphanTitleRefReconciler orphanReconciler;
+    @Mock private Neo4jOrphanUserReconciler neo4jOrphanUserReconciler;
     @InjectMocks private CounterReconciliationJob job;
 
     @Test
@@ -44,17 +48,19 @@ class CounterReconciliationJobTest {
     }
 
     @Test
-    @DisplayName("reconcileOrphans repassa o resultado e reconcilia total_titles quando há obras removidas")
+    @DisplayName("reconcileOrphans repassa o resultado (Mongo + Neo4j) e reconcilia total_titles quando há obras removidas")
     void reconcileOrphansReconciliaContadorQuandoRemoveObras() {
         Map<String, Integer> removed = Map.of(
                 "user_libraries", 1, "group_works", 2, "store_titles", 0,
                 "title_authors", 0, "title_publishers", 0);
         when(orphanReconciler.reconcile()).thenReturn(removed);
+        when(neo4jOrphanUserReconciler.reconcile()).thenReturn(3);
 
         Map<String, Integer> result = job.reconcileOrphans();
 
-        assertThat(result).isEqualTo(removed);
-        org.mockito.Mockito.verify(postgresReconciler).reconcileTotalTitles();
+        assertThat(result).containsAllEntriesOf(removed);
+        assertThat(result).containsEntry("neo4j_user_nodes", 3);
+        verify(postgresReconciler).reconcileTotalTitles();
     }
 
     @Test
@@ -64,9 +70,11 @@ class CounterReconciliationJobTest {
                 "user_libraries", 3, "group_works", 0, "store_titles", 1,
                 "title_authors", 0, "title_publishers", 0);
         when(orphanReconciler.reconcile()).thenReturn(removed);
+        when(neo4jOrphanUserReconciler.reconcile()).thenReturn(0);
 
-        job.reconcileOrphans();
+        Map<String, Integer> result = job.reconcileOrphans();
 
-        org.mockito.Mockito.verifyNoInteractions(postgresReconciler);
+        assertThat(result).containsEntry("neo4j_user_nodes", 0);
+        verifyNoInteractions(postgresReconciler);
     }
 }

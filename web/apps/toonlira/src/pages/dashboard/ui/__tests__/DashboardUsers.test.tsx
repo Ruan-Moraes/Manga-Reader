@@ -21,6 +21,7 @@ vi.mock('@features/admin', () => ({
     useAdminUserActions: () => ({
         isSubmitting: false,
         handleChangeRole: vi.fn(),
+        handleToggleVerified: vi.fn(),
         handleBan: vi.fn(),
         handleUnban: vi.fn(),
         handleDelete: vi.fn(),
