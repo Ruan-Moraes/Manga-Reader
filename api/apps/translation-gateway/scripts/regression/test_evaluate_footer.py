@@ -2,8 +2,9 @@ import unittest
 from unittest.mock import Mock, patch
 
 import numpy as np
+from PIL import Image
 
-from evaluate_footer import candidates, controls, evaluate, normalize
+from evaluate_footer import candidates, controls, evaluate, handwriting_controls, line_crop, normalize, white_margin
 
 
 def readings(*texts):
@@ -42,3 +43,25 @@ class FooterEvaluationTest(unittest.TestCase):
         self.assertEqual(len(samples), len(keys))
         self.assertNotIn("ubunchu-ja-ch01-p04-23", keys)
         self.assertTrue(all(normalize(label) and crop.size for _, label, crop in samples))
+
+    def test_manual_lines_are_separate_from_both_previous_sets(self):
+        samples = list(handwriting_controls())
+        keys = {key for key, _, _ in samples}
+        self.assertEqual(len(keys), 11)
+        self.assertEqual(len(samples), len(keys))
+        self.assertTrue(keys.isdisjoint(key for key, _, _ in controls()))
+        self.assertFalse(any("ch01-p04" in key for key in keys))
+        self.assertTrue(all(normalize(label) and crop.ndim == 2 for _, label, crop in samples))
+
+    def test_padding_preserves_ink_and_uses_height_on_both_axes(self):
+        gray = np.zeros((10, 50), dtype=np.uint8)
+        padded = white_margin(gray)
+        self.assertEqual(padded.shape, (14, 54))
+        np.testing.assert_array_equal(padded[2:-2, 2:-2], gray)
+        self.assertEqual(np.count_nonzero(padded == 255), padded.size - gray.size)
+
+    def test_manual_crop_outside_page_fails_instead_of_adding_pixels(self):
+        page = Image.new("L", (3, 5))
+        for rect in ((0, 0, 4, 5), (-1, 1, 3, 4), (1, 1, 1, 4)):
+            with self.assertRaises(ValueError):
+                line_crop(page, rect)

@@ -1093,3 +1093,40 @@ A prova opcional fica fora da contagem. O modelo acertou インストール
 na p06 #7, mas errou as quatro variantes da inscrição manuscrita da p04
 #23. A avaliação mede reconhecimento em regiões já localizadas. Nenhuma
 saída altera o OCR congelado, a renderização ou a tradução.
+
+### Manuscritos e margem branca no modelo de 48 px
+
+O grupo adicional em `handwriting_controls.json` contém 11 recortes
+manuais de linha única das páginas 02, 03 e 06 de Ubunchu, incluindo
+fragmentos e comandos em alfabeto latino. As caixas usam coordenadas
+da página original com direita e base exclusivas. Foram conferidas
+visualmente antes da inferência. Não incluem a nota de desenvolvimento
+da p04. Há páginas em comum com os 24 controles, sem repetir recortes.
+O teste fornece a localização e não mede a segmentação automática.
+
+```bash
+python3 scripts/regression/evaluate_footer.py "$MODELOS" --handwriting > /tmp/manuscritos-ja.json
+OMP_NUM_THREADS=1 python3 scripts/regression/evaluate_48px.py "$MODELOS_48" \
+  --handwriting --compare-padding --easy-report /tmp/manuscritos-ja.json > /tmp/manuscritos-48.json
+```
+
+Para repetir nos 24 controles, retire `--handwriting` dos dois comandos
+e grave os resultados em arquivos separados. A comparação usa a mesma
+margem branca de 20% da altura em cada lado antes do redimensionamento.
+A concordância considera apenas as leituras diretas.
+
+| Grupo | EasyOCR direto | EasyOCR com margem | 48 px direto | 48 px com margem |
+| --- | ---: | ---: | ---: | ---: |
+| Controles anteriores | 8/24 | 10/24 | 19/24 | 15/24 |
+| Linhas manuscritas | 1/11 | 3/11 | 3/11 | 3/11 |
+
+Nos controles anteriores, os cinco erros diretos de 48 px foram a troca
+de ワ por ヮ em クワッ?, a leitura parcial de アキバ帰りの, a retenção
+apenas do símbolo inicial em ※ウブントゥですよ, a confusão de クルッ
+com caracteres latinos e dígito e a duplicação de ッ em コーデック.
+A margem recuperou apenas a linha iniciada por ※ e prejudicou outras
+cinco, inclusive インストール. Nos manuscritos, recuperou um fragmento
+e perdeu シス管. A concordância direta acertou uma linha e se absteve
+em dez. Os comandos wget e make tiveram erros no modelo de 48 px nas
+duas condições. Não aplicar margem global nem substituir comandos
+automaticamente com base nesta prova.

@@ -8,7 +8,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from evaluate_footer import controls, normalize
+from evaluate_footer import controls, handwriting_controls, normalize, white_margin
 from footer_ocr import variants
 
 
@@ -91,9 +91,16 @@ if __name__ == "__main__":
     parser.add_argument("models", type=Path)
     parser.add_argument("--probe", type=Path)
     parser.add_argument("--easy-report", type=Path)
+    parser.add_argument("--handwriting", action="store_true")
+    parser.add_argument("--compare-padding", action="store_true")
     args = parser.parse_args()
     read = local_reader(args.models)
-    report = evaluate(read, controls())
+    samples = list(handwriting_controls() if args.handwriting else controls())
+    report = evaluate(read, samples)
+    if args.compare_padding:
+        padded = ((key, label, white_margin(gray))
+                  for key, label, gray in samples)
+        report["padded"] = evaluate(read, padded)
     if args.easy_report:
         easy = json.loads(args.easy_report.read_text(encoding="utf-8"))
         report["agreement"] = agreement(report["rows"], easy["rows"])
