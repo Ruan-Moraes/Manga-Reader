@@ -36,4 +36,59 @@ public interface LibraryJpaRepository extends JpaRepository<SavedManga, UUID> {
     Page<SavedManga> findByUserIdAndList(UUID userId, ReadingListType list, Pageable pageable);
 
     long countByUserIdAndList(UUID userId, ReadingListType list);
+
+    @Query(
+            value = """
+                    SELECT s, COALESCE(f.adult, false)
+                    FROM SavedManga s
+                    LEFT JOIN TitleVisibilityFlag f ON f.titleId = s.titleId
+                    WHERE s.user.id = :userId
+                      AND (:excludeAdult = false OR COALESCE(f.adult, false) = false)
+                    """,
+            countQuery = """
+                    SELECT COUNT(s)
+                    FROM SavedManga s
+                    LEFT JOIN TitleVisibilityFlag f ON f.titleId = s.titleId
+                    WHERE s.user.id = :userId
+                      AND (:excludeAdult = false OR COALESCE(f.adult, false) = false)
+                    """
+    )
+    Page<Object[]> findVisibleRowsByUserId(@Param("userId") UUID userId,
+                                           @Param("excludeAdult") boolean excludeAdult,
+                                           Pageable pageable);
+
+    @Query(
+            value = """
+                    SELECT s, COALESCE(f.adult, false)
+                    FROM SavedManga s
+                    LEFT JOIN TitleVisibilityFlag f ON f.titleId = s.titleId
+                    WHERE s.user.id = :userId
+                      AND s.list = :list
+                      AND (:excludeAdult = false OR COALESCE(f.adult, false) = false)
+                    """,
+            countQuery = """
+                    SELECT COUNT(s)
+                    FROM SavedManga s
+                    LEFT JOIN TitleVisibilityFlag f ON f.titleId = s.titleId
+                    WHERE s.user.id = :userId
+                      AND s.list = :list
+                      AND (:excludeAdult = false OR COALESCE(f.adult, false) = false)
+                    """
+    )
+    Page<Object[]> findVisibleRowsByUserIdAndList(@Param("userId") UUID userId,
+                                                  @Param("list") ReadingListType list,
+                                                  @Param("excludeAdult") boolean excludeAdult,
+                                                  Pageable pageable);
+
+    @Query("""
+            SELECT COUNT(s)
+            FROM SavedManga s
+            LEFT JOIN TitleVisibilityFlag f ON f.titleId = s.titleId
+            WHERE s.user.id = :userId
+              AND s.list = :list
+              AND (:excludeAdult = false OR COALESCE(f.adult, false) = false)
+            """)
+    long countVisibleByUserIdAndList(@Param("userId") UUID userId,
+                                     @Param("list") ReadingListType list,
+                                     @Param("excludeAdult") boolean excludeAdult);
 }

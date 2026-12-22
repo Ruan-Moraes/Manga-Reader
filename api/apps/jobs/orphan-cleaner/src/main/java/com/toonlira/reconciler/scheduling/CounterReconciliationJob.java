@@ -69,6 +69,7 @@ public class CounterReconciliationJob {
      */
     public Map<String, Integer> reconcileOrphans() {
         Map<String, Integer> removed = orphanReconciler.reconcile();
+        orphanReconciler.reconcileVisibilityFlags();
 
         if (removed.getOrDefault("group_works", 0) > 0) {
             postgresReconciler.reconcileTotalTitles();

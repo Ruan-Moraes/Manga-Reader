@@ -31,5 +31,11 @@ public interface LibraryRepositoryPort {
 
     Page<SavedManga> findByUserIdAndList(UUID userId, ReadingListType list, Pageable pageable);
 
+    Page<SavedManga> findVisibleByUserId(UUID userId, boolean excludeAdult, Pageable pageable);
+
+    Page<SavedManga> findVisibleByUserIdAndList(UUID userId, ReadingListType list, boolean excludeAdult, Pageable pageable);
+
     long countByUserIdAndList(UUID userId, ReadingListType list);
+
+    long countVisibleByUserIdAndList(UUID userId, ReadingListType list, boolean excludeAdult);
 }

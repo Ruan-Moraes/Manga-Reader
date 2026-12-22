@@ -47,6 +47,9 @@ class SaveToLibraryUseCaseTest {
     private TitleRepositoryPort titleRepository;
 
     @Mock
+    private com.toonlira.application.manga.port.TitleVisibilityFlagPort titleVisibilityFlagPort;
+
+    @Mock
     private LocaleResolutionService localeResolutionService;
 
     @Mock
