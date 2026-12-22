@@ -1062,3 +1062,34 @@ lado foi testada depois de examinar os erros e não participa dos votos.
 Ela recuperou quatro leituras e perdeu duas em relação ao original.
 Nenhuma das regras autoriza substituição automática. O relatório inclui
 as propostas por recorte para revisão. A prova não altera o corpus.
+
+### Segunda leitura com Manga Image Translator
+
+A experiência usa o reconhecedor de 48 px do
+[Manga Image Translator](https://github.com/zyddnys/manga-image-translator/tree/d7ede06e605a52a8918929c13ae8b24a719ec3ba),
+distinto do Manga OCR de kha-white. O acesso ao Hugging Face para obter
+este último foi bloqueado na VM. Para reproduzir, disponibilize a classe
+`manga_translator.ocr.model_48px.OCR` no ambiente Python. Na VM foram
+isoladas as definições da rede a partir de `ConvNeXtBlock` até o fim
+de `OCR`, com os imports da rede e o módulo `xpos_relative_position`,
+sem inicializar o restante da aplicação. Foram usados PyTorch em CPU,
+einops 0.8.2 e uma thread. Coloque `ocr_ar_48px.ckpt` e
+`alphabet-all-v7.txt` da [versão beta-0.3](https://github.com/zyddnys/manga-image-translator/releases/tag/beta-0.3)
+em `MODELOS_48`. O avaliador confere os dois SHA-256 antes da carga.
+
+```bash
+OMP_NUM_THREADS=1 python3 scripts/regression/evaluate_48px.py "$MODELOS_48" \
+  --easy-report /tmp/controles-ja.json \
+  --probe "$GALERIA/ubunchu-ja-ch01-p04-23.footer.png" > /tmp/controles-48.json
+```
+
+A rede recebe cada recorte em cinza repetido nos três canais, com altura
+48 e proporção preservada. As duas execuções produziram as mesmas leituras.
+Nos 24 controles, houve 19 acertos e cinco erros. A concordância com a
+leitura direta do EasyOCR teve oito acertos, zero erros observados e 16
+abstenções. Oito casos são insuficientes para autorizar trocas automáticas.
+
+A prova opcional fica fora da contagem. O modelo acertou インストール
+na p06 #7, mas errou as quatro variantes da inscrição manuscrita da p04
+#23. A avaliação mede reconhecimento em regiões já localizadas. Nenhuma
+saída altera o OCR congelado, a renderização ou a tradução.
