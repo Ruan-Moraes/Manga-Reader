@@ -334,6 +334,9 @@ public final class PageRasterPainter {
                 if (plan.grown()) fillBox(image, plan.clipBox(), region.argb());
                 // Letters of the source the mask kept as art (a stroke running out of the box) go with the others.
                 StrayLetters.erase(image, region, (x, y) -> before.pixel(image, x, y));
+                int current = i;
+                StackedRepeat.erase(image, region.polygon(), region.region().sourceText(),
+                    (x, y) -> before.pixel(image, x, y), area -> !clearOfNeighbours(regions, plans, current, -1, area));
                 OutlinedInitial.erase(image, region.polygon(), region.region().sourceText(), (x, y) -> before.pixel(image, x, y));
                 PairedPunctuation.erase(image, region.polygon(), region.region().sourceText(), region.argb(),
                     (x, y) -> before.pixel(image, x, y));

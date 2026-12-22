@@ -879,3 +879,28 @@ abaixo desse limiar mudou. Na auditoria, que usa luminância abaixo de
 ao exterior e 42 em componentes inteiros. O alerta permanece. As outras
 49 imagens e os 50 pares de arquivos de métricas e geometria ficaram
 idênticos.
+
+### Repetição manuscrita em duas linhas sobre papel branco
+
+A suavização pode ligar a primeira ocorrência à moldura e deixar apenas a
+segunda disponível para a limpeza plana. Antes de desenhar a tradução,
+`StackedRepeat` exige duas metades iguais no texto reconhecido, dois
+componentes escuros largos empilhados, o superior intacto e o inferior
+já limpo. A janela deve estar em escala de cinza e ter maioria de pixels
+brancos. O núcleo usa oito vizinhos e cinza abaixo de 128.
+
+A comparação alinha os extremos esquerdo e superior de cada componente,
+admite variação de um pixel em cada eixo e exige Dice de pelo menos 0,80.
+A referência inferior já apagada pode ultrapassar em um pixel a base
+arredondada da caixa. A busca verifica a ocupação das regiões vizinhas
+por linha. O preenchimento protege a borda de outros traços escuros.
+Os testes incluem formas diferentes, contato com a moldura, região
+reservada, imagem colorida, texto sem repetição e ambas as cópias visíveis.
+
+Em relação a df2255fa, a simulação por mediana mudou apenas Ubunchu p04
+#18. O par alcançou Dice de 0,842. Os 489 pixels alterados incluem os
+366 pixels do núcleo superior e nenhum outro pixel escuro. A triagem
+de tinta caiu de 394 para 36 px, todos ligados ao exterior. Os alertas
+de tinta passaram de 91 para 90. As 49 outras imagens e os 50 pares de
+métricas e geometria ficaram idênticos. O resultado não cobre grupos
+com várias letras desconectadas ou papel colorido.
