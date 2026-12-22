@@ -5,6 +5,8 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -59,6 +61,11 @@ public class ReadingProgressRepositoryAdapter implements ReadingProgressReposito
     @Override
     public List<ReadingProgress> findAllByUserId(String userId) {
         return repository.findAllByUserIdOrderByUpdatedAtDesc(userId);
+    }
+
+    @Override
+    public Slice<ReadingProgress> sliceByUserId(String userId, Pageable pageable) {
+        return repository.findSliceByUserId(userId, pageable);
     }
 
     @Override

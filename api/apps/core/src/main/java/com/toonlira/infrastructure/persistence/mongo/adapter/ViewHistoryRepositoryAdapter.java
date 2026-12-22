@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Component;
 
 import com.toonlira.application.user.port.ViewHistoryRepositoryPort;
@@ -34,6 +35,11 @@ public class ViewHistoryRepositoryAdapter implements ViewHistoryRepositoryPort {
     @Override
     public List<ViewHistory> findAllByUserId(String userId) {
         return repository.findAllByUserIdOrderByViewedAtDesc(userId);
+    }
+
+    @Override
+    public Slice<ViewHistory> sliceByUserId(String userId, Pageable pageable) {
+        return repository.findSliceByUserId(userId, pageable);
     }
 
     @Override

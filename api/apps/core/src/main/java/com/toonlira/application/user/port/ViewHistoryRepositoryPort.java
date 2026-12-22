@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 
 import com.toonlira.domain.user.entity.ViewHistory;
 
@@ -17,6 +18,8 @@ public interface ViewHistoryRepositoryPort {
     Optional<ViewHistory> findByUserIdAndTitleId(String userId, String titleId);
 
     List<ViewHistory> findAllByUserId(String userId);
+
+    Slice<ViewHistory> sliceByUserId(String userId, Pageable pageable);
 
     ViewHistory save(ViewHistory viewHistory);
 

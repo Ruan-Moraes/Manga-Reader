@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -38,6 +39,11 @@ public class ActivityEventRepositoryAdapter implements ActivityEventRepositoryPo
     @Override
     public List<ActivityEvent> findAllByUserId(String userId) {
         return repository.findAllByUserIdOrderByOccurredAtDesc(userId);
+    }
+
+    @Override
+    public Slice<ActivityEvent> sliceByUserId(String userId, Pageable pageable) {
+        return repository.findSliceByUserId(userId, pageable);
     }
 
     @Override

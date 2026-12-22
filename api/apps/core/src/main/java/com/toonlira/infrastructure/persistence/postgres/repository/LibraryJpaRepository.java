@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -32,6 +33,8 @@ public interface LibraryJpaRepository extends JpaRepository<SavedManga, UUID> {
     int deleteByTitleId(@Param("titleId") String titleId);
 
     Page<SavedManga> findByUserId(UUID userId, Pageable pageable);
+
+    Slice<SavedManga> findSliceByUserId(UUID userId, Pageable pageable);
 
     Page<SavedManga> findByUserIdAndList(UUID userId, ReadingListType list, Pageable pageable);
 

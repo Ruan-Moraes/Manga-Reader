@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 
 import com.toonlira.domain.library.entity.SavedManga;
 import com.toonlira.domain.library.valueobject.ReadingListType;
@@ -28,6 +29,8 @@ public interface LibraryRepositoryPort {
     void deleteByTitleId(String titleId);
 
     Page<SavedManga> findByUserId(UUID userId, Pageable pageable);
+
+    Slice<SavedManga> sliceByUserId(UUID userId, Pageable pageable);
 
     Page<SavedManga> findByUserIdAndList(UUID userId, ReadingListType list, Pageable pageable);
 

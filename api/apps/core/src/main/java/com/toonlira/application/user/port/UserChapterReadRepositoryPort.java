@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+
 import com.toonlira.domain.user.entity.UserChapterRead;
 
 /**
@@ -14,6 +17,8 @@ public interface UserChapterReadRepositoryPort {
     Optional<UserChapterRead> findByUserIdAndTitleIdAndChapterNumber(String userId, String titleId, String chapterNumber);
 
     List<UserChapterRead> findAllByUserId(String userId);
+
+    Slice<UserChapterRead> sliceByUserId(String userId, Pageable pageable);
 
     UserChapterRead save(UserChapterRead read);
 

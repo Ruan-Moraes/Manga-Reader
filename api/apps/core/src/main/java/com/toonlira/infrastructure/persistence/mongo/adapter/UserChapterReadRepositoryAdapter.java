@@ -6,6 +6,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.aggregation.Aggregation;
 import org.springframework.data.mongodb.core.aggregation.AggregationResults;
@@ -35,6 +37,11 @@ public class UserChapterReadRepositoryAdapter implements UserChapterReadReposito
     @Override
     public List<UserChapterRead> findAllByUserId(String userId) {
         return repository.findAllByUserIdOrderByReadAtDesc(userId);
+    }
+
+    @Override
+    public Slice<UserChapterRead> sliceByUserId(String userId, Pageable pageable) {
+        return repository.findSliceByUserId(userId, pageable);
     }
 
     @Override

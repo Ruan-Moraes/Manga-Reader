@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Component;
 
 import com.toonlira.application.library.port.LibraryRepositoryPort;
@@ -56,6 +57,11 @@ public class LibraryRepositoryAdapter implements LibraryRepositoryPort {
     @Override
     public Page<SavedManga> findByUserId(UUID userId, Pageable pageable) {
         return repository.findByUserId(userId, pageable);
+    }
+
+    @Override
+    public Slice<SavedManga> sliceByUserId(UUID userId, Pageable pageable) {
+        return repository.findSliceByUserId(userId, pageable);
     }
 
     @Override
