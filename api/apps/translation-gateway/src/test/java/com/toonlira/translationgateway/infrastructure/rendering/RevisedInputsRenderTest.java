@@ -34,6 +34,15 @@ class RevisedInputsRenderTest {
 
     @Test
     void selectedGlossFitsWithTheRestOfTheFrozenPage() throws Exception {
+        renderGlossPage(false);
+    }
+
+    @Test
+    void separateHandwrittenNoteSurvivesOverflow() throws Exception {
+        renderGlossPage(true);
+    }
+
+    private static void renderGlossPage(boolean separateNote) throws Exception {
         var page = fixture("p04");
         var image = RegionChecks.copy(ImageIO.read(CORPUS.resolve(page.path("page").asText()).toFile()));
         var source = new ArrayList<TranslationRequest.Region>();
@@ -57,11 +66,30 @@ class RevisedInputsRenderTest {
             if (i != 19) assertThat(selected.get(i)).isEqualTo(machine.get(i));
             texts.add(new RegionChecks.Text(source.get(i).sourceText(), selected.get(i).translatedText(), polygon));
         }
+        if (separateNote) {
+            // Manual transcription for the offline proof only. The captured OCR omitted the note.
+            var row = texts.get(23);
+            int w = image.getWidth(), h = image.getHeight();
+            texts.set(23, new RegionChecks.Text(row.source(), row.translation(),
+                CleanBoxPainterTest.rectangle(409.0/w, 1258.0/h, 506.0/w, 1429.0/h)));
+            texts.add(new RegionChecks.Text("インストール", "Instalar",
+                CleanBoxPainterTest.rectangle(416.0/w, 1429.0/h, 507.0/w, 1458.0/h)));
+            kinds.put(new UUID(0, texts.size()), "text_bubble");
+        }
+        var original = separateNote ? RegionChecks.copy(image) : null;
         var result = RealPageRegressionTest.render(image, "ja", texts, bubbles(page), kinds);
-        assertThat(result.regions()).hasSize(26);
+        assertThat(result.regions()).hasSize(separateNote ? 27 : 26);
         assertThat(result.regions().get(19).translatedText()).isEqualTo("Mal podendo esperar");
         assertThat(result.regions().get(19).fontSizePx()).isPositive();
-        check(image, result, 18, "p04");
+        if (separateNote) {
+            assertThat(result.regions().get(23).fontSizePx()).isPositive();
+            assertThat(result.regions().get(26).overflow()).isTrue();
+            var area = RegionChecks.bounds(texts.get(26).polygon(), image.getWidth(), image.getHeight());
+            assertThat(RegionChecks.identical(original, image, area)).as("untranslated note").isTrue();
+            check(image, result, new RenderTextCounts(19, 1, 0), "p04-note");
+        } else {
+            check(image, result, 18, "p04");
+        }
     }
 
     @Test
@@ -119,10 +147,14 @@ class RevisedInputsRenderTest {
     }
 
     private static void check(BufferedImage image, RenderManifest result, int text, String name) throws Exception {
+        check(image, result, new RenderTextCounts(text, 0, 0), name);
+    }
+
+    private static void check(BufferedImage image, RenderManifest result, RenderTextCounts expected, String name) throws Exception {
         var dump = System.getenv("DUMP_REVISED");
         if (dump != null) ImageIO.write(image, "png", Path.of(dump, name + ".png").toFile());
         int width = image.getWidth(), height = image.getHeight();
         var counts = RenderTextCounts.of(result.regions(), width, height);
-        assertThat(counts).isEqualTo(new RenderTextCounts(text, 0, 0));
+        assertThat(counts).isEqualTo(expected);
     }
 }

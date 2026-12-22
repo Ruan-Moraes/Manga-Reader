@@ -940,3 +940,26 @@ Os 499 arquivos PNG de revisão permaneceram idênticos aos de 7364af2c.
 O sinal não reconhece palavras nem autoriza limpeza. Pode incluir arte
 e não cobre inscrições totalmente apagadas, encobertas pela tradução
 ou situadas em outras bordas.
+
+### Inscrição secundária e cobertura do OCR
+
+Na p04, o texto da captura Vision omite インストール e a detecção
+`text-22` cobre a fala e parte da inscrição no mesmo balão. Restaurar as
+pontas após limpar a fala devolveu 204 pixels idênticos ao original, mas
+elevou a tinta residual para 232 px, acima do limite de 189. A hipótese
+foi descartada. A produção e as expectativas congeladas foram mantidas.
+
+`RevisedInputsRenderTest.separateHandwrittenNoteSurvivesOverflow` testa
+uma entrada adicional, independente da prova de acepção. Com duas caixas
+anotadas manualmente e “Instalar” como tradução de teste, a fala cabe e a
+nota fica integralmente preservada. A página tem 19 regiões de texto,
+uma ausência explícita na nota e nenhuma fonte pequena. O teste verifica
+todos os pixels da caixa da nota e o registro de overflow. A variação do
+limite inferior de 1455 a 1466 px não resolveu o encaixe. Para inspecionar
+o resultado, use `DUMP_REVISED` em diretório existente e abra `p04-note.png`.
+A saída `p04.png` continua sendo a prova anterior sem anotação adicional.
+
+A segmentação manual não recupera texto automaticamente. O próximo passo
+é identificar qual verificação impede a renderização isolada da nota
+junto à curva do balão. A recuperação do texto exige uma nova leitura
+da faixa que a captura original omitiu.
