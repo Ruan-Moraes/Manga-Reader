@@ -60,6 +60,10 @@ spring:
     port: 5672
     username: manga
     password: manga_secret
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
   cache:
     type: redis
     redis:
