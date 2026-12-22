@@ -1160,3 +1160,32 @@ a altura fixa do reconhecedor pode diminuir as letras. Para investigar
 esse efeito, comparar a mesma linha com e sem contornos na cópia de
 análise, verificando em separado onde a borda toca a escrita.
 A transformação permanece restrita ao ensaio local.
+
+### Isolamento de contornos antes da releitura
+
+Nos dois comandos de `evaluate_geometry.py`, acrescente `--mode contours`
+para isolar contornos ou `--mode both` para alinhar a cópia após o
+isolamento. Sem a opção, o ensaio anterior de alinhamento é mantido.
+Os resultados de cada modo incluem o texto original e a nova leitura
+por recorte. O ensaio não altera a página nem os dados congelados.
+
+A máscara considera componentes escuros horizontais, longos e finos
+que tocam a borda superior ou inferior. Rejeita componentes com colunas
+espessas ou bifurcadas. Protege a vizinhança da tinta restante ao limpar
+um pixel de franja. Foram alteradas quatro cópias entre os 35 recortes.
+Na inspeção visual, as remoções ficaram fora das letras. Em アキバ帰りの
+a linha inferior conectada à escrita permaneceu. Esse filtro não resolve
+o caso geral de contato entre contorno e letra.
+
+| Modelo e grupo | Direto | Isolamento | Isolamento e alinhamento |
+| --- | ---: | ---: | ---: |
+| EasyOCR, controles | 8/24 | 9/24 | 8/24 |
+| EasyOCR, manuscritos | 1/11 | 1/11 | 1/11 |
+| 48 px, controles | 19/24 | 19/24 | 19/24 |
+| 48 px, manuscritos | 3/11 | 3/11 | 3/11 |
+
+O ganho isolado foi コーデック. O EasyOCR trocava ー por hífen no
+original. Após o alinhamento, voltou a errar e perdeu o diacrítico de
+デ. As outras três cópias alteradas foram アキバ帰りの, インストール
+e んだぞ!. Os resultados não justificam aplicar a transformação em
+produção. Os 35 recortes já tinham sido examinados no ensaio anterior.
