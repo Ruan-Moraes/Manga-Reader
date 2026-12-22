@@ -1130,3 +1130,33 @@ e perdeu シス管. A concordância direta acertou uma linha e se absteve
 em dez. Os comandos wget e make tiveram erros no modelo de 48 px nas
 duas condições. Não aplicar margem global nem substituir comandos
 automaticamente com base nesta prova.
+
+### Inclinação e curvatura em linhas horizontais
+
+Para comparar cada modelo com sua leitura direta nos dois grupos, use
+os ambientes descritos acima e execute no módulo
+
+```bash
+OMP_NUM_THREADS=1 python3 scripts/regression/evaluate_geometry.py 48px "$MODELOS_48" > /tmp/forma-48.json
+OMP_NUM_THREADS=1 python3 scripts/regression/evaluate_geometry.py easyocr "$MODELOS" > /tmp/forma-easy.json
+```
+
+O ensaio busca uma projeção horizontal de tinta mais concentrada
+com deslocamentos lineares ou quadráticos. Exige ganho de 10% nessa
+medida para tentar outra leitura. O deslocamento inteiro de cada coluna
+preserva a sequência de pixels não brancos, verificada nos 35 recortes.
+O fundo adicional é branco. A pontuação geométrica não mede a precisão
+do reconhecimento. As linhas sem mudança reutilizam a leitura direta.
+
+A curva foi aplicada a アキバ帰りの e コーデック, e a inclinação a
+んだぞ! e wgetで. Os dois modelos erraram os quatro casos antes e
+depois. O modelo de 48 px manteve 19/24 e 3/11 acertos, e o EasyOCR
+manteve 8/24 e 1/11. As leituras diretas normalizadas reproduziram
+as anteriores nos dois grupos. A nota de desenvolvimento ficou de fora.
+
+Nos quatro recortes, traços vizinhos também se deslocaram e a altura
+aumentou. Em アキバ帰りの ela passou de 59 para 83 px. A redução para
+a altura fixa do reconhecedor pode diminuir as letras. Para investigar
+esse efeito, comparar a mesma linha com e sem contornos na cópia de
+análise, verificando em separado onde a borda toca a escrita.
+A transformação permanece restrita ao ensaio local.
