@@ -16,9 +16,17 @@ import com.toonlira.domain.comment.valueobject.CommentTarget;
 public interface CommentMongoRepository extends MongoRepository<Comment, String> {
     List<Comment> findByTargetTypeAndTargetIdAndParentCommentIdIsNull(CommentTarget targetType, String targetId);
 
+    Page<Comment> findByTargetTypeAndTargetIdAndParentCommentIdIsNull(
+            CommentTarget targetType, String targetId, Pageable pageable);
+
+    Page<Comment> findByTargetTypeAndTargetIdAndParentCommentIdIsNullAndLanguageIn(
+            CommentTarget targetType, String targetId, Collection<String> languages, Pageable pageable);
+
     List<Comment> findByTargetTypeAndTargetId(CommentTarget targetType, String targetId);
 
     List<Comment> findByParentCommentId(String parentCommentId);
+
+    Page<Comment> findByParentCommentId(String parentCommentId, Pageable pageable);
 
     Page<Comment> findByTargetTypeAndTargetId(CommentTarget targetType, String targetId, Pageable pageable);
 

@@ -2,6 +2,8 @@ package com.toonlira.application.forum.usecase;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -13,6 +15,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 
 import com.toonlira.application.comment.port.CommentRepositoryPort;
 import com.toonlira.application.forum.port.ForumRepositoryPort;
@@ -39,7 +43,7 @@ class GetForumTopicByIdUseCaseTest {
     private static final String TOPIC_ID = "topic-1";
 
     @Test
-    @DisplayName("Deve retornar tópico com respostas (comments do alvo)")
+    @DisplayName("Deve retornar tópico com fatia inicial limitada de respostas (DT-50)")
     void deveRetornarTopicoComRespostas() {
         ForumTopic topic = ForumTopic.builder()
                 .id(TOPIC_ID)
@@ -56,8 +60,8 @@ class GetForumTopicByIdUseCaseTest {
                 .build();
 
         when(forumRepository.findById(TOPIC_ID)).thenReturn(Optional.of(topic));
-        when(commentRepository.findByTargetTypeAndTargetId(CommentTarget.FORUM_TOPIC, TOPIC_ID))
-                .thenReturn(List.of(reply));
+        when(commentRepository.findByTargetTypeAndTargetId(eq(CommentTarget.FORUM_TOPIC), eq(TOPIC_ID), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(reply)));
 
         ForumTopicDetail result = getForumTopicByIdUseCase.execute(TOPIC_ID);
 

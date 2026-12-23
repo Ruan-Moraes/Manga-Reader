@@ -37,6 +37,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.toonlira.application.comment.usecase.CastCommentVoteUseCase;
 import com.toonlira.application.comment.usecase.CreateCommentUseCase;
 import com.toonlira.application.comment.usecase.DeleteCommentUseCase;
+import com.toonlira.application.comment.usecase.GetCommentRepliesUseCase;
 import com.toonlira.application.comment.usecase.GetCommentsByTargetUseCase;
 import com.toonlira.application.comment.usecase.GetUserCommentVotesUseCase;
 import com.toonlira.application.comment.usecase.RemoveCommentVoteUseCase;
@@ -58,6 +59,9 @@ class CommentControllerTest {
 
     @MockitoBean
     private GetCommentsByTargetUseCase getCommentsByTargetUseCase;
+
+    @MockitoBean
+    private GetCommentRepliesUseCase getCommentRepliesUseCase;
 
     @MockitoBean
     private CreateCommentUseCase createCommentUseCase;
@@ -334,6 +338,44 @@ class CommentControllerTest {
                     .andExpect(jsonPath("$.success").value(false));
 
             verifyNoInteractions(getUserCommentVotesUseCase);
+        }
+    }
+
+    @Nested
+    @DisplayName("DT-50 — rootsOnly & GET /api/comments/{id}/replies")
+    class ThreadReplies {
+
+        @Test
+        @DisplayName("rootsOnly=true deve buscar apenas raízes com replyCount agregado")
+        void deveListarRaizesComReplyCount() throws Exception {
+            var root = buildComment("root-1");
+            when(getCommentsByTargetUseCase.executeRoots(eq(CommentTarget.TITLE), eq("title-1"),
+                    any(Pageable.class), eq(false)))
+                    .thenReturn(new PageImpl<>(List.of(root)));
+            when(getCommentRepliesUseCase.countRepliesByParentIds(List.of("root-1")))
+                    .thenReturn(Map.of("root-1", 4L));
+
+            mockMvc.perform(get("/api/comments/target/TITLE/title-1").param("rootsOnly", "true"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.content[0].id").value("root-1"))
+                    .andExpect(jsonPath("$.data.content[0].replyCount").value(4));
+        }
+
+        @Test
+        @DisplayName("GET /api/comments/{id}/replies deve retornar página de respostas filhas")
+        void deveListarRespostasFilhasPaginadas() throws Exception {
+            var reply = buildComment("reply-1");
+            reply.setParentCommentId("root-1");
+            when(getCommentRepliesUseCase.execute(eq("root-1"), any(Pageable.class)))
+                    .thenReturn(new PageImpl<>(List.of(reply)));
+            when(getCommentRepliesUseCase.countRepliesByParentIds(List.of("reply-1")))
+                    .thenReturn(Map.of("reply-1", 2L));
+
+            mockMvc.perform(get("/api/comments/root-1/replies"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.content[0].id").value("reply-1"))
+                    .andExpect(jsonPath("$.data.content[0].parentCommentId").value("root-1"))
+                    .andExpect(jsonPath("$.data.content[0].replyCount").value(2));
         }
     }
 }

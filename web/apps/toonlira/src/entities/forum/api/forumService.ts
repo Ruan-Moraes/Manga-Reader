@@ -2,7 +2,7 @@ import { api } from '@shared/service/http';
 import type { ApiResponse, PageResponse } from '@shared/service/http';
 import { API_URLS } from '@shared/constant/API_URLS';
 
-import type { ForumCategory, ForumFilter, ForumSort, ForumTopic } from '../model/forum.types';
+import type { ForumCategory, ForumFilter, ForumReply, ForumSort, ForumTopic } from '../model/forum.types';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -69,6 +69,32 @@ export const getForumTopicById = async (id: string): Promise<ForumTopic> => {
 
 export const getForumCategories = async (): Promise<ForumCategory[]> => {
     const response = await api.get<ApiResponse<ForumCategory[]>>(`${API_URLS.FORUM}/categories`);
+
+    return response.data.data;
+};
+
+export type CreateForumTopicPayload = {
+    title: string;
+    content: string;
+    category: string;
+    tags?: string[];
+};
+
+export const createForumTopic = async (payload: CreateForumTopicPayload): Promise<ForumTopic> => {
+    const response = await api.post<ApiResponse<ForumTopic>>(API_URLS.FORUM, {
+        title: payload.title,
+        content: payload.content,
+        category: payload.category,
+        tags: payload.tags ?? [],
+    });
+
+    return response.data.data;
+};
+
+export const getForumTopicReplies = async (topicId: string, page = 0, size = 20): Promise<PageResponse<ForumReply>> => {
+    const response = await api.get<ApiResponse<PageResponse<ForumReply>>>(`${API_URLS.FORUM}/${encodeURIComponent(topicId)}/replies`, {
+        params: { page, size },
+    });
 
     return response.data.data;
 };

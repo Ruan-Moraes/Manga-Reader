@@ -12,16 +12,18 @@ const useCommentsFetch = (
     id: string,
     page = 0,
     size = 20,
-    options: { crossLanguage?: boolean; targetType?: string } = {},
+    options: { crossLanguage?: boolean; targetType?: string; rootsOnly?: boolean } = {},
 ): UseQueryResult<PageResponse<CommentData>, Error> => {
-    const { crossLanguage = false, targetType = 'TITLE' } = options;
+    const { crossLanguage = false, targetType = 'TITLE', rootsOnly = false } = options;
     return useQuery<PageResponse<CommentData>, Error>({
-        queryKey: [QUERY_KEYS.COMMENTS, targetType, id, page, size, crossLanguage],
+        queryKey: rootsOnly
+            ? [QUERY_KEYS.COMMENTS, targetType, id, page, size, crossLanguage, 'roots']
+            : [QUERY_KEYS.COMMENTS, targetType, id, page, size, crossLanguage],
         enabled: !!id,
         queryFn: async () => {
             if (!id || id.trim() === '') throw new Error(ERROR_MESSAGES.INVALID_ID_ERROR);
             try {
-                return await getCommentsByTarget(targetType, id, page, size, { crossLanguage });
+                return await getCommentsByTarget(targetType, id, page, size, { crossLanguage, rootsOnly });
             } catch (err) {
                 if (import.meta.env.DEV) console.error('[useCommentsFetch]', err);
                 throw new Error(ERROR_MESSAGES.FETCH_COMMENTS_ERROR);

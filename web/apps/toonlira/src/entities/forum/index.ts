@@ -3,6 +3,8 @@ export {
     getForumTopics,
     getForumTopicById,
     getForumCategories,
+    createForumTopic,
+    getForumTopicReplies,
     voteForumTopic,
     createForumReply,
     removeForumTopicVote,
@@ -15,6 +17,7 @@ export {
     roleLabelKey,
     roleBadgeColor,
     TOPICS_PER_PAGE,
+    type CreateForumTopicPayload,
 } from './api/forumService';
 
 // Hooks

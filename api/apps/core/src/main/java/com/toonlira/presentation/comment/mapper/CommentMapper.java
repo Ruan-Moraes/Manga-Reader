@@ -18,6 +18,10 @@ public final class CommentMapper {
     private CommentMapper() {}
 
     public static CommentResponse toResponse(Comment comment) {
+        return toResponse(comment, 0L);
+    }
+
+    public static CommentResponse toResponse(Comment comment, long replyCount) {
         if (comment == null) return null;
 
         return new CommentResponse(
@@ -35,7 +39,8 @@ public final class CommentMapper {
                 comment.getTextContent(),
                 comment.getImageContent(),
                 comment.getUpvotes(),
-                comment.getDownvotes()
+                comment.getDownvotes(),
+                replyCount
         );
     }
 

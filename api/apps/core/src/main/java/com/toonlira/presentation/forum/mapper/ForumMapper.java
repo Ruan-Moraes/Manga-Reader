@@ -115,6 +115,23 @@ public class ForumMapper {
         );
     }
 
+    public Page<ForumReplyResponse> toReplyPage(Page<Comment> page) {
+        Map<String, User> users = fetchUsers(page.map(Comment::getUserId).getContent());
+        Map<String, ForumAuthorResponse> authorCache = new HashMap<>();
+
+        return page.map(reply -> new ForumReplyResponse(
+                reply.getId(),
+                author(reply.getUserId(), reply.getUserName(), reply.getUserPhoto(), users, authorCache),
+                reply.getTextContent(),
+                formatDateTime(reply.getCreatedAt()),
+                formatDateTime(reply.getUpdatedAt()),
+                reply.getUpvotes(),
+                reply.getDownvotes(),
+                reply.isEdited(),
+                reply.isHighlighted()
+        ));
+    }
+
     private ForumTopicSummaryResponse toSummary(ForumTopic topic, ForumAuthorResponse author, VoteValue myVote) {
         return new ForumTopicSummaryResponse(
                 topic.getId(),
