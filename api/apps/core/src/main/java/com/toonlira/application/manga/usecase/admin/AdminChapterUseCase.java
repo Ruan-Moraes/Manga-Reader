@@ -8,8 +8,11 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -57,6 +60,8 @@ public class AdminChapterUseCase {
     public record LegacyImportFailure(String legacyId, String reason) {}
     public record LegacyImportResult(List<String> accepted, List<String> skipped,
             List<LegacyImportFailure> rejected) {}
+    public record PageUploadInput(String originalFilename, String imageUrl, String thumbnailUrl,
+            int width, int height, long fileSize, String format) {}
 
     public Chapter create(CreateInput input, UUID actorId) {
         if (input.titleId() == null || input.titleId().isBlank() || titles.findById(input.titleId()).isEmpty()) {
@@ -178,6 +183,135 @@ public class AdminChapterUseCase {
                 .scanGroupName(source.getScanGroupName()).scanGroupLogo(source.getScanGroupLogo())
                 .createdAt(now).updatedAt(now).createdBy(actorId.toString()).build();
         return saveWithUniqueNumber(copy);
+    }
+
+    public Chapter addPages(String chapterId, List<PageUploadInput> inputs, UUID actorId) {
+        if (inputs == null || inputs.isEmpty()) {
+            throw new BusinessRuleException("At least one page is required", 422);
+        }
+        Chapter chapter = get(chapterId);
+        List<ChapterPage> current = new ArrayList<>(chapter.getPageItems() == null ? List.of() : chapter.getPageItems());
+        if (current.size() + inputs.size() > 500) {
+            throw new BusinessRuleException("A chapter cannot exceed 500 pages", 422);
+        }
+        Instant now = clock.instant();
+        int nextOrder = current.size();
+        for (PageUploadInput input : inputs) {
+            validateMediaUrl(input.imageUrl());
+            String thumb = (input.thumbnailUrl() == null || input.thumbnailUrl().isBlank())
+                    ? input.imageUrl()
+                    : input.thumbnailUrl();
+            validateMediaUrl(thumb);
+            current.add(ChapterPage.builder()
+                    .id(UUID.randomUUID().toString())
+                    .order(++nextOrder)
+                    .originalFilename(input.originalFilename())
+                    .imageUrl(input.imageUrl())
+                    .thumbnailUrl(thumb)
+                    .width(Math.max(0, input.width()))
+                    .height(Math.max(0, input.height()))
+                    .fileSize(Math.max(0L, input.fileSize()))
+                    .format(normalizePageFormat(input.format(), input.originalFilename()))
+                    .processingStatus("ready")
+                    .createdAt(now)
+                    .updatedAt(now)
+                    .build());
+        }
+        chapter.setPageItems(current);
+        chapter.setPages(String.valueOf(current.size()));
+        touch(chapter, actorId);
+        return chapters.save(chapter);
+    }
+
+    public Chapter replacePage(String chapterId, String pageId, PageUploadInput input, UUID actorId) {
+        Chapter chapter = get(chapterId);
+        validateMediaUrl(input.imageUrl());
+        String thumb = (input.thumbnailUrl() == null || input.thumbnailUrl().isBlank())
+                ? input.imageUrl()
+                : input.thumbnailUrl();
+        validateMediaUrl(thumb);
+
+        List<ChapterPage> current = new ArrayList<>(chapter.getPageItems() == null ? List.of() : chapter.getPageItems());
+        ChapterPage target = current.stream()
+                .filter(p -> pageId.equals(p.getId()))
+                .findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException("ChapterPage", "id", pageId));
+
+        target.setOriginalFilename(input.originalFilename());
+        target.setImageUrl(input.imageUrl());
+        target.setThumbnailUrl(thumb);
+        target.setWidth(Math.max(0, input.width()));
+        target.setHeight(Math.max(0, input.height()));
+        target.setFileSize(Math.max(0L, input.fileSize()));
+        target.setFormat(normalizePageFormat(input.format(), input.originalFilename()));
+        target.setProcessingStatus("ready");
+        target.setUpdatedAt(clock.instant());
+
+        chapter.setPageItems(current);
+        touch(chapter, actorId);
+        return chapters.save(chapter);
+    }
+
+    public Chapter removePages(String chapterId, List<String> pageIds, UUID actorId) {
+        Chapter chapter = get(chapterId);
+        var toRemove = new HashSet<>(pageIds == null ? List.of() : pageIds);
+        List<ChapterPage> remaining = new ArrayList<>();
+        Instant now = clock.instant();
+        int order = 0;
+        for (ChapterPage page : (chapter.getPageItems() == null ? List.<ChapterPage>of() : chapter.getPageItems())) {
+            if (!toRemove.contains(page.getId())) {
+                page.setOrder(++order);
+                page.setUpdatedAt(now);
+                remaining.add(page);
+            }
+        }
+        if (chapter.getStatus() == ChapterStatus.PUBLISHED && remaining.isEmpty()) {
+            throw new BusinessRuleException("Chapter publication requires at least one ready page", 422);
+        }
+        chapter.setPageItems(remaining);
+        chapter.setPages(String.valueOf(remaining.size()));
+        touch(chapter, actorId);
+        return chapters.save(chapter);
+    }
+
+    public Chapter reorderPages(String chapterId, List<String> orderedIds, UUID actorId) {
+        Chapter chapter = get(chapterId);
+        List<ChapterPage> current = chapter.getPageItems() == null ? List.of() : chapter.getPageItems();
+        var expectedIds = current.stream().map(ChapterPage::getId).collect(Collectors.toSet());
+        var suppliedIds = orderedIds == null ? Set.<String>of() : new HashSet<>(orderedIds);
+        if (orderedIds == null || orderedIds.size() != current.size()
+                || suppliedIds.size() != orderedIds.size() || !suppliedIds.equals(expectedIds)) {
+            throw new BusinessRuleException("Page reorder must contain the complete page set", 422);
+        }
+        Map<String, ChapterPage> byId = current.stream()
+                .collect(Collectors.toMap(ChapterPage::getId, p -> p));
+        Instant now = clock.instant();
+        List<ChapterPage> reordered = new ArrayList<>(orderedIds.size());
+        for (int index = 0; index < orderedIds.size(); index++) {
+            ChapterPage page = byId.get(orderedIds.get(index));
+            page.setOrder(index + 1);
+            page.setUpdatedAt(now);
+            reordered.add(page);
+        }
+        chapter.setPageItems(reordered);
+        touch(chapter, actorId);
+        return chapters.save(chapter);
+    }
+
+    private static String normalizePageFormat(String format, String filename) {
+        String raw = format;
+        if ((raw == null || raw.isBlank()) && filename != null && filename.contains(".")) {
+            raw = filename.substring(filename.lastIndexOf('.') + 1);
+        }
+        if (raw == null || raw.isBlank()) {
+            return "jpg";
+        }
+        String lower = raw.trim().toLowerCase(Locale.ROOT);
+        return switch (lower) {
+            case "png" -> "png";
+            case "webp", "avif" -> "webp";
+            default -> "jpg";
+        };
     }
 
     /**

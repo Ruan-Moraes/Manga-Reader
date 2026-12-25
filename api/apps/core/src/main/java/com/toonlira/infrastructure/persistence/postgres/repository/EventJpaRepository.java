@@ -1,5 +1,6 @@
 package com.toonlira.infrastructure.persistence.postgres.repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -13,6 +14,7 @@ import org.springframework.data.repository.query.Param;
 
 import com.toonlira.domain.event.entity.Event;
 import com.toonlira.domain.event.valueobject.EventStatus;
+import com.toonlira.domain.event.valueobject.EventType;
 
 /**
  * Repositório JPA para eventos.
@@ -25,6 +27,15 @@ import com.toonlira.domain.event.valueobject.EventStatus;
 public interface EventJpaRepository extends JpaRepository<Event, UUID> {
     @EntityGraph(attributePaths = "organizer")
     Optional<Event> findById(UUID id);
+
+    @EntityGraph(attributePaths = "organizer")
+    List<Event> findByIdIn(Collection<UUID> ids);
+
+    @EntityGraph(attributePaths = "organizer")
+    List<Event> findByTypeAndIdNotInOrderByStartDateDesc(EventType type, Collection<UUID> excludedIds, Pageable pageable);
+
+    @EntityGraph(attributePaths = "organizer")
+    List<Event> findByIdNotInOrderByStartDateDesc(Collection<UUID> excludedIds, Pageable pageable);
 
     @EntityGraph(attributePaths = "organizer")
     List<Event> findByStatus(EventStatus status);

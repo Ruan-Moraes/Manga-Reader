@@ -1,17 +1,20 @@
 package com.toonlira.infrastructure.persistence.postgres.adapter;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 import com.toonlira.application.event.port.EventRepositoryPort;
 import com.toonlira.domain.event.entity.Event;
 import com.toonlira.domain.event.valueobject.EventStatus;
+import com.toonlira.domain.event.valueobject.EventType;
 import com.toonlira.infrastructure.persistence.postgres.repository.EventJpaRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -32,6 +35,37 @@ public class EventRepositoryAdapter implements EventRepositoryPort {
     @Override
     public Optional<Event> findById(UUID id) {
         return repository.findById(id);
+    }
+
+    @Override
+    public List<Event> findByIds(Collection<UUID> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return repository.findByIdIn(ids);
+    }
+
+    @Override
+    public List<Event> findRelatedByTypeExcluding(EventType type, Collection<UUID> excludedIds, int limit) {
+        if (type == null || limit <= 0) {
+            return List.of();
+        }
+        return repository.findByTypeAndIdNotInOrderByStartDateDesc(
+                type,
+                excludedIds,
+                PageRequest.of(0, limit)
+        );
+    }
+
+    @Override
+    public List<Event> findRecentExcluding(Collection<UUID> excludedIds, int limit) {
+        if (limit <= 0) {
+            return List.of();
+        }
+        return repository.findByIdNotInOrderByStartDateDesc(
+                excludedIds,
+                PageRequest.of(0, limit)
+        );
     }
 
     @Override

@@ -81,6 +81,10 @@ spring:
       write-dates-as-timestamps: false
     deserialization:
       fail-on-unknown-properties: false
+  servlet:
+    multipart:
+      max-file-size: 15MB
+      max-request-size: 60MB
 mongock:
   migration-scan-package: com.toonlira.infrastructure.persistence.mongo.migration
   transactional: false
@@ -155,6 +159,16 @@ app:
     public-stats-ttl: ${CACHE_PUBLIC_STATS_TTL:30m}
     subscription-plans-ttl: ${CACHE_SUBSCRIPTION_PLANS_TTL:1h}
     user-social-counts-ttl: ${CACHE_USER_SOCIAL_COUNTS_TTL:5m}
+  storage:
+    s3:
+      endpoint: ${STORAGE_S3_ENDPOINT:http://localhost:9000}
+      public-base-url: ${STORAGE_S3_PUBLIC_BASE_URL:http://localhost:9000/toonlira-media}
+      region: ${STORAGE_S3_REGION:us-east-1}
+      bucket: ${STORAGE_S3_BUCKET:toonlira-media}
+      access-key: ${STORAGE_S3_ACCESS_KEY:manga}
+      secret-key: ${STORAGE_S3_SECRET_KEY:manga_secret}
+      path-style-access: ${STORAGE_S3_PATH_STYLE:true}
+      auto-create-bucket: ${STORAGE_S3_AUTO_CREATE_BUCKET:true}
 ---
 spring:
   config:

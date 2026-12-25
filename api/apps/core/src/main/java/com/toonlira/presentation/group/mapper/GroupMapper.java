@@ -11,6 +11,7 @@ import com.toonlira.domain.group.entity.Group;
 import com.toonlira.domain.group.entity.GroupUser;
 import com.toonlira.domain.group.entity.GroupWork;
 import com.toonlira.domain.group.valueobject.GroupUserType;
+import com.toonlira.presentation.group.dto.GroupMemberDetailResponse;
 import com.toonlira.presentation.group.dto.GroupMemberResponse;
 import com.toonlira.presentation.group.dto.GroupPreviewResponse;
 import com.toonlira.presentation.group.dto.GroupResponse;
@@ -79,6 +80,28 @@ public class GroupMapper {
                 group.getFocusTags(),
                 group.getRating(),
                 group.getPopularity()
+        );
+    }
+
+    public GroupMemberDetailResponse toMemberDetailResponse(Group group, GroupUser membership) {
+        if (group == null || membership == null || membership.getUser() == null) {
+            return null;
+        }
+        var user = membership.getUser();
+        return new GroupMemberDetailResponse(
+                user.getId().toString(),
+                user.getName(),
+                user.getUsername(),
+                user.getPhotoUrl(),
+                user.getBannerUrl(),
+                user.getBio(),
+                membership.getRole() != null ? membership.getRole().getDisplayName() : null,
+                membership.getRole() != null ? membership.getRole().name() : null,
+                formatDate(membership.getJoinedAt()),
+                user.isVerified(),
+                group.getId().toString(),
+                i18n.toResolvedString(group.getName()),
+                group.getUsername()
         );
     }
 

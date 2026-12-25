@@ -20,6 +20,7 @@ import com.toonlira.application.group.usecase.AddWorkToGroupUseCase;
 import com.toonlira.application.group.usecase.CreateGroupUseCase;
 import com.toonlira.application.group.usecase.GetGroupByIdUseCase;
 import com.toonlira.application.group.usecase.GetGroupByUsernameUseCase;
+import com.toonlira.application.group.usecase.GetGroupMemberDetailUseCase;
 import com.toonlira.application.group.usecase.GetGroupsByTitleIdUseCase;
 import com.toonlira.application.group.usecase.GetGroupsUseCase;
 import com.toonlira.application.group.usecase.GetGroupWorksUseCase;
@@ -32,6 +33,7 @@ import com.toonlira.application.group.usecase.UpdateGroupUseCase;
 import com.toonlira.domain.group.valueobject.GroupRole;
 import com.toonlira.presentation.group.dto.AddWorkRequest;
 import com.toonlira.presentation.group.dto.CreateGroupRequest;
+import com.toonlira.presentation.group.dto.GroupMemberDetailResponse;
 import com.toonlira.presentation.group.dto.GroupPreviewResponse;
 import com.toonlira.presentation.group.dto.GroupResponse;
 import com.toonlira.presentation.group.dto.UpdateGroupRequest;
@@ -61,6 +63,7 @@ public class GroupController {
     private final GetGroupWorksUseCase getGroupWorksUseCase;
     private final GetGroupByIdUseCase getGroupByIdUseCase;
     private final GetGroupByUsernameUseCase getGroupByUsernameUseCase;
+    private final GetGroupMemberDetailUseCase getGroupMemberDetailUseCase;
     private final GetGroupsByTitleIdUseCase getGroupsByTitleIdUseCase;
     private final CreateGroupUseCase createGroupUseCase;
     private final UpdateGroupUseCase updateGroupUseCase;
@@ -96,6 +99,18 @@ public class GroupController {
         var group = getGroupByIdUseCase.execute(id);
 
         return ResponseEntity.ok(ApiResponse.success(groupMapper.toResponse(group)));
+    }
+
+    @GetMapping("/{id}/members/{memberId}")
+    @Operation(summary = "Buscar membro do grupo", description = "Retorna os detalhes de um membro específico de um grupo")
+    public ResponseEntity<ApiResponse<GroupMemberDetailResponse>> getMemberDetail(
+            @PathVariable UUID id,
+            @PathVariable UUID memberId
+    ) {
+        var detail = getGroupMemberDetailUseCase.execute(id, memberId);
+        var response = groupMapper.toMemberDetailResponse(detail.group(), detail.membership());
+
+        return ResponseEntity.ok(ApiResponse.success(response));
     }
 
     @GetMapping("/{id}/works")

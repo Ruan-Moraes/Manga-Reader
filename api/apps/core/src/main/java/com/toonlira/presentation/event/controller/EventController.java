@@ -1,5 +1,6 @@
 package com.toonlira.presentation.event.controller;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.domain.Pageable;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.toonlira.application.event.usecase.GetEventByIdUseCase;
 import com.toonlira.application.event.usecase.GetEventsByStatusUseCase;
 import com.toonlira.application.event.usecase.GetEventsUseCase;
+import com.toonlira.application.event.usecase.GetRelatedEventsUseCase;
 import com.toonlira.domain.event.valueobject.EventStatus;
 import com.toonlira.presentation.event.dto.EventResponse;
 import com.toonlira.presentation.event.dto.EventSummaryResponse;
@@ -36,6 +38,7 @@ public class EventController {
     private final GetEventsUseCase getEventsUseCase;
     private final GetEventByIdUseCase getEventByIdUseCase;
     private final GetEventsByStatusUseCase getEventsByStatusUseCase;
+    private final GetRelatedEventsUseCase getRelatedEventsUseCase;
     private final EventMapper eventMapper;
 
     @GetMapping
@@ -57,6 +60,19 @@ public class EventController {
         var event = getEventByIdUseCase.execute(id);
 
         return ResponseEntity.ok(ApiResponse.success(eventMapper.toResponse(event)));
+    }
+
+    @GetMapping("/{id}/related")
+    @Operation(summary = "Listar eventos relacionados", description = "Retorna até 12 eventos relacionados por vínculo explícito, tipo ou recência")
+    public ResponseEntity<ApiResponse<List<EventSummaryResponse>>> getRelated(
+            @PathVariable UUID id,
+            @RequestParam(defaultValue = "4") int size
+    ) {
+        var related = getRelatedEventsUseCase.execute(id, size).stream()
+                .map(eventMapper::toSummary)
+                .toList();
+
+        return ResponseEntity.ok(ApiResponse.success(related));
     }
 
     @GetMapping("/status/{status}")

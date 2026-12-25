@@ -185,4 +185,38 @@ class AdminChapterUseCaseTest {
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessage("Chapter number already exists for this title");
     }
+
+    @Test
+    void managesChapterPagesAddReplaceReorderAndRemove() {
+        Chapter chapter = Chapter.builder().id("ch-1").titleId("title-1").number("1")
+                .status(ChapterStatus.DRAFT).pageItems(new java.util.ArrayList<>()).build();
+        when(chapters.findById("ch-1")).thenReturn(Optional.of(chapter));
+        when(chapters.save(org.mockito.ArgumentMatchers.any())).thenAnswer(inv -> inv.getArgument(0));
+
+        UUID actor = UUID.randomUUID();
+        Chapter afterAdd = useCase.addPages("ch-1", List.of(
+                new AdminChapterUseCase.PageUploadInput("01.png", "https://cdn.example/01.png", null, 800, 1200, 1024, "png"),
+                new AdminChapterUseCase.PageUploadInput("02.webp", "https://cdn.example/02.webp", null, 800, 1200, 2048, "webp")
+        ), actor);
+
+        org.assertj.core.api.Assertions.assertThat(afterAdd.getPageItems()).hasSize(2);
+        String p1Id = afterAdd.getPageItems().get(0).getId();
+        String p2Id = afterAdd.getPageItems().get(1).getId();
+
+        Chapter afterReorder = useCase.reorderPages("ch-1", List.of(p2Id, p1Id), actor);
+        org.assertj.core.api.Assertions.assertThat(afterReorder.getPageItems())
+                .extracting(ChapterPage::getId).containsExactly(p2Id, p1Id);
+
+        Chapter afterReplace = useCase.replacePage("ch-1", p1Id,
+                new AdminChapterUseCase.PageUploadInput("01-v2.jpg", "https://cdn.example/01-v2.jpg", null, 900, 1300, 4096, "jpg"), actor);
+        org.assertj.core.api.Assertions.assertThat(afterReplace.getPageItems().get(1).getImageUrl())
+                .isEqualTo("https://cdn.example/01-v2.jpg");
+
+        Chapter afterRemove = useCase.removePages("ch-1", List.of(p2Id), actor);
+        org.assertj.core.api.Assertions.assertThat(afterRemove.getPageItems()).singleElement()
+                .satisfies(remaining -> {
+                    org.assertj.core.api.Assertions.assertThat(remaining.getId()).isEqualTo(p1Id);
+                    org.assertj.core.api.Assertions.assertThat(remaining.getOrder()).isEqualTo(1);
+                });
+    }
 }
