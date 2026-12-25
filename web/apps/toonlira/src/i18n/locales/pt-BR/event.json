@@ -9,7 +9,6 @@
         "endAt": "Término: {{date}}",
         "timezone": "Fuso horário: {{timezone}}",
         "location": "Localização",
-        "mapMock": "Mapa integrado (mock)",
         "openMaps": "Abrir no Google Maps",
         "openWaze": "Abrir no Waze",
         "description": "Descrição",

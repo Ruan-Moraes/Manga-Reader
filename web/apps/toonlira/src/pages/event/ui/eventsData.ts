@@ -1,114 +1,91 @@
+import type { EventData } from '@entities/event';
+
 /**
- * Dados de exemplo de eventos — espelham o protótipo do handoff
- * (04-eventos/design/data-events.js). Eventos comunitários/sazonais (especiais +
- * normais) com countdown — modelo distinto do `EventData` real (convenções/ingressos).
- * No app real, mapeie para a fonte definitiva via React Query (`@entities/event`).
+ * Adaptadores puros de apresentação de `EventData` (`@entities/event`) para os
+ * cards e a página de detalhes de eventos (DT-44). Nenhum dado mock estático vive aqui.
  */
 
 export type EventKind = 'special' | 'normal';
 export type EventLiveStatus = 'upcoming' | 'active' | 'ended';
 
-export interface CommunityEvent {
+export interface CommunityEventView {
     id: string;
     type: EventKind;
+    categoryLabel: string;
     name: string;
     tagline?: string;
     description: string;
-    cover: string;
+    imageUrl?: string;
     start: string;
     end: string;
-    badge?: string;
-    accent?: string;
-    rewards?: string[];
-    participants?: number;
-    chapters?: number;
+    liveStatus: EventLiveStatus;
+    locationLabel?: string;
+    organizerName?: string;
+    priceLabel?: string;
+    schedule: string[];
+    specialGuests: string[];
+    participants: number;
+    interested: number;
 }
 
-export const eventStatus = (ev: CommunityEvent, now = new Date()): EventLiveStatus => {
-    const start = new Date(`${ev.start}T00:00:00`);
-    const end = new Date(`${ev.end}T23:59:59`);
-    if (now < start) return 'upcoming';
-    if (now > end) return 'ended';
-    return 'active';
+export const resolveEventLiveStatus = (ev: EventData, now = new Date()): EventLiveStatus => {
+    if (ev.status === 'ended' || ev.timeline === 'past') return 'ended';
+    if (ev.status === 'happening_now' || ev.timeline === 'ongoing') return 'active';
+
+    const start = new Date(ev.startDate);
+    const end = new Date(ev.endDate);
+    if (!Number.isNaN(end.getTime()) && now > end) return 'ended';
+    if (!Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime()) && now >= start && now <= end) {
+        return 'active';
+    }
+    return 'upcoming';
 };
 
-const fmtBR = (iso: string) => {
-    const [y, m, d] = iso.split('-');
-    return `${d}/${m}/${y.slice(2)}`;
+export const toCommunityEventView = (ev: EventData): CommunityEventView => {
+    const locationParts = ev.location
+        ? ev.location.isOnline
+            ? ['Online']
+            : [ev.location.label, ev.location.city].filter(Boolean)
+        : [];
+
+    return {
+        id: ev.id,
+        type: ev.isFeatured ? 'special' : 'normal',
+        categoryLabel: ev.type || '',
+        name: ev.title,
+        tagline: ev.subtitle || undefined,
+        description: ev.description || '',
+        imageUrl: ev.image || undefined,
+        start: ev.startDate,
+        end: ev.endDate,
+        liveStatus: resolveEventLiveStatus(ev),
+        locationLabel: locationParts.join(' · ') || undefined,
+        organizerName: ev.organizer?.name || undefined,
+        priceLabel: ev.priceLabel || undefined,
+        schedule: ev.schedule ?? [],
+        specialGuests: ev.specialGuests ?? [],
+        participants: ev.participants ?? 0,
+        interested: ev.interested ?? 0,
+    };
+};
+
+const extractDatePart = (iso: string): [string, string, string] | null => {
+    if (!iso) return null;
+    const datePart = iso.slice(0, 10);
+    const parts = datePart.split('-');
+    if (parts.length !== 3) return null;
+    return [parts[0], parts[1], parts[2]];
 };
 
 export const fmtRange = (s: string, e: string): string => {
-    if (s === e) return fmtBR(s);
-    const [, sm, sd] = s.split('-');
-    const [, em, ed] = e.split('-');
+    const start = extractDatePart(s);
+    const end = extractDatePart(e);
+    if (!start) return s;
+    const [sy, sm, sd] = start;
+    if (!end || (sy === end[0] && sm === end[1] && sd === end[2])) {
+        return `${sd}/${sm}/${sy.slice(2)}`;
+    }
+    const [, em, ed] = end;
     if (sm === em) return `${sd}–${ed}/${sm}`;
     return `${sd}/${sm} – ${ed}/${em}`;
 };
-
-export const EVENTS: CommunityEvent[] = [
-    {
-        id: 'evt-shounen-arena', type: 'special',
-        name: 'Shounen Arena: Torneio dos Heróis',
-        tagline: 'O maior crossover de shounens do ano',
-        description: 'Quatro semanas de batalhas em capítulos exclusivos, ranking semanal da comunidade e recompensas raras para quem participar até o fim.',
-        cover: 'linear-gradient(135deg,#ff784f 0%,var(--ui-accent) 100%)',
-        start: '2026-05-01', end: '2026-05-31', badge: 'Especial', accent: 'var(--ui-danger)',
-        rewards: ['Avatar exclusivo', 'Capítulo bônus', 'Badge de perfil'], participants: 12847, chapters: 24,
-    },
-    {
-        id: 'evt-aniversario', type: 'special',
-        name: 'Aniversário Toonlira: 3 anos',
-        tagline: 'Três anos lendo junto. Tem festa.',
-        description: 'Capítulos liberados, sorteios diários, lives com tradutores, e um grand finale com obra inédita revelada na última noite.',
-        cover: 'linear-gradient(135deg,#7c3aed 0%,var(--ui-accent) 100%)',
-        start: '2026-04-20', end: '2026-05-20', badge: 'Especial', accent: 'var(--ui-accent)',
-        rewards: ['10 capítulos premium grátis', 'Sorteio de mangás físicos', 'Tema escuro neon'], participants: 38291, chapters: 60,
-    },
-    {
-        id: 'evt-halloween', type: 'special',
-        name: 'Noite Sombria: Especial Horror',
-        tagline: 'Mangás de terror em destaque',
-        description: 'Curadoria de horror clássico e moderno com leituras guiadas, debates por capítulo e capa dark mode exclusiva durante o evento.',
-        cover: 'linear-gradient(135deg,#3a1f47 0%,#ff784f 100%)',
-        start: '2026-10-20', end: '2026-11-02', badge: 'Especial', accent: '#a855f7',
-        rewards: ['Tema noturno', 'Avatar fantasma', 'Coleção horror'], participants: 0, chapters: 14,
-    },
-    {
-        id: 'evt-leitura-coletiva-fr', type: 'normal',
-        name: 'Leitura coletiva: Fire Force',
-        description: 'Cinco capítulos por dia, discussões abertas no fórum.',
-        cover: 'var(--ui-danger)', start: '2026-05-05', end: '2026-05-12', chapters: 35,
-    },
-    {
-        id: 'evt-clube-shoujo', type: 'normal',
-        name: 'Clube do mês: Shoujo clássico',
-        description: 'Curadoria de cinco shoujos dos anos 90 para revisitar.',
-        cover: '#ec4899', start: '2026-05-01', end: '2026-05-31', chapters: 48,
-    },
-    {
-        id: 'evt-quiz-otaku', type: 'normal',
-        name: 'Quiz Otaku Semanal',
-        description: 'Trinta perguntas. Ranking sobe na sexta. Top 10 ganha avatar.',
-        cover: 'var(--ui-accent)', start: '2026-05-08', end: '2026-05-08', chapters: 0,
-    },
-    {
-        id: 'evt-fanart-marco', type: 'normal',
-        name: 'Concurso de fanart: Março',
-        description: 'Tema livre. Júri da comunidade vota até dia 31.',
-        cover: '#3b82f6', start: '2026-03-01', end: '2026-03-31', chapters: 0,
-    },
-    {
-        id: 'evt-maratona-isekai', type: 'normal',
-        name: 'Maratona Isekai',
-        description: 'Trinta e seis horas de leitura ininterrupta com badges por hora.',
-        cover: 'var(--ui-success)', start: '2026-06-15', end: '2026-06-16', chapters: 120,
-    },
-    {
-        id: 'evt-traducao-aberta', type: 'normal',
-        name: 'Tradução aberta: Capítulo 1000',
-        description: 'Acompanhe a tradução ao vivo com os scans parceiros.',
-        cover: '#06b6d4', start: '2026-05-15', end: '2026-05-15', chapters: 1,
-    },
-];
-
-export const findEvent = (id: string | undefined): CommunityEvent | undefined => EVENTS.find(e => e.id === id);

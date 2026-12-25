@@ -8,6 +8,7 @@ import { Button } from '@ui/Button';
 import { FormRow } from '@ui/FormRow';
 import { Switch } from '@ui/Switch';
 import { Input } from '@ui/Input';
+import { ImageUploadField } from '@ui/ImageUploadField';
 import { Select } from '@ui/Select';
 import { Textarea } from '@ui/Textarea';
 import LocalizedTextInput from '@ui/LocalizedTextInput';
@@ -189,7 +190,13 @@ const NewsFormModal =({ isOpen, onClose, onSubmit, news, isSubmitting, onDelete,
 
                 <FormRow columns={2}>
                     <Field label={t('newsForm.coverImage', 'Imagem de capa (URL)')} hint={coverImageInvalid ? t('newsForm.coverUrlInvalid') : undefined}>
-                        <Input type="text" placeholder="https://..." value={coverImage} onChange={e => setCoverImage(e.target.value)} />
+                        <ImageUploadField
+                            scope="NEWS_COVER"
+                            value={coverImage}
+                            onChange={setCoverImage}
+                            showPreview={false}
+                            inputAriaLabel={t('newsForm.coverImage', 'Imagem de capa (URL)')}
+                        />
                     </Field>
                     <Field label={t('newsForm.source', 'Fonte')}>
                         <Input type="text" value={source} onChange={e => setSource(e.target.value)} />

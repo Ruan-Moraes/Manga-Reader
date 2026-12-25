@@ -57,7 +57,9 @@
         "recentActivity": "Recent posts/comments",
         "noTitle": "No linked work",
         "searchPlaceholder": "Search member",
-        "membersHeader": "{{name}} • {{count}} members"
+        "membersHeader": "{{name}} • {{count}} members",
+        "viewFullProfile": "View full profile",
+        "noBio": "This member has not added a bio yet."
     },
     "page": {
         "eyebrow": "Community",

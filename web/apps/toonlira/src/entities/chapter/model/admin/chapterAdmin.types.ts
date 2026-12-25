@@ -90,9 +90,16 @@ export type CreateChapterRequest = {
 
 export type UpdateChapterRequest = Partial<Omit<CreateChapterRequest, 'titleId'>>;
 
-/** Entrada de página nova. Futuro (DT-44): carregará o `File` real + upload. */
+/** Entrada de página nova com suporte a upload binário via MediaStorage (DT-44). */
 export type NewPageInput = {
     originalFilename: string;
+    file?: File;
+    imageUrl?: string;
+    thumbnailUrl?: string;
+    width?: number;
+    height?: number;
+    fileSize?: number;
+    format?: ChapterPageFormat;
 };
 
 export type BulkResult = {

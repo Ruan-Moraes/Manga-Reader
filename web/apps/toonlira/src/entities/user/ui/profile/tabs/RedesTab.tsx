@@ -1,16 +1,18 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 import { showSuccessToast } from '@shared/service/util/toastService';
 
 import { updateProfile } from '../../../api/userService';
 import useDebouncedCallback from '../../../lib/useDebouncedCallback';
-import { type EnrichedProfile } from '../../../model/user.types';
+import { profileSocialSchema, type ProfileSocialFormValues } from '../../../model/profileEditSchemas';
+import type { EnrichedProfile } from '../../../model/user.types';
 import { PEField, peInputBare, peIntro } from './peShared';
 
 const AUTOSAVE_MS = 1000;
 
-const FIELDS: { key: string; label: string; prefix: string; placeholder: string }[] = [
+const FIELDS: { key: keyof ProfileSocialFormValues; label: string; prefix: string; placeholder: string }[] = [
     { key: 'twitter', label: 'Twitter / X', prefix: '@', placeholder: 'usuario' },
     { key: 'instagram', label: 'Instagram', prefix: '@', placeholder: 'usuario' },
     { key: 'myanimelist', label: 'MyAnimeList', prefix: 'myanimelist.net/profile/', placeholder: 'usuario' },
@@ -19,22 +21,41 @@ const FIELDS: { key: string; label: string; prefix: string; placeholder: string 
 
 const stripPrefix = (url: string, prefix: string) => (url.startsWith(prefix) ? url.slice(prefix.length) : url);
 
+const buildInitialValues = (profile: EnrichedProfile): ProfileSocialFormValues => {
+    const initial: ProfileSocialFormValues = {
+        twitter: '',
+        instagram: '',
+        myanimelist: '',
+        github: '',
+    };
+    for (const { key, prefix } of FIELDS) {
+        const link = profile.socialLinks.find(sl => sl.platform === key);
+        initial[key] = link ? stripPrefix(link.url, prefix) : '';
+    }
+    return initial;
+};
+
 type Props = { profile: EnrichedProfile; onSaved: () => void };
 
 const RedesTab = ({ profile, onSaved }: Props) => {
     const { t } = useTranslation('user');
 
-    const [handles, setHandles] = useState<Record<string, string>>(() => {
-        const initial: Record<string, string> = {};
-        for (const { key, prefix } of FIELDS) {
-            const link = profile.socialLinks.find(sl => sl.platform === key);
-            initial[key] = link ? stripPrefix(link.url, prefix) : '';
-        }
-        return initial;
+    const { watch, setValue, getValues } = useForm<ProfileSocialFormValues>({
+        resolver: zodResolver(profileSocialSchema),
+        mode: 'onChange',
+        defaultValues: buildInitialValues(profile),
     });
 
-    const save = useDebouncedCallback(async (next: Record<string, string>) => {
-        const socialLinks = FIELDS.filter(f => next[f.key]?.trim()).map(f => ({ platform: f.key, url: `${f.prefix}${next[f.key].trim()}` }));
+    const handles = watch();
+
+    const save = useDebouncedCallback(async (next: ProfileSocialFormValues) => {
+        const parsed = profileSocialSchema.safeParse(next);
+        if (!parsed.success) return;
+
+        const socialLinks = FIELDS.filter(f => parsed.data[f.key]?.trim()).map(f => ({
+            platform: f.key,
+            url: `${f.prefix}${parsed.data[f.key].trim()}`,
+        }));
         try {
             await updateProfile({ socialLinks });
             showSuccessToast(t('profile.edit.saved'));
@@ -44,10 +65,9 @@ const RedesTab = ({ profile, onSaved }: Props) => {
         }
     }, AUTOSAVE_MS);
 
-    const onChange = (key: string, value: string) => {
-        const next = { ...handles, [key]: value };
-        setHandles(next);
-        save(next);
+    const onChange = (key: keyof ProfileSocialFormValues, value: string) => {
+        setValue(key, value, { shouldDirty: true, shouldValidate: true });
+        save({ ...getValues(), [key]: value });
     };
 
     return (
@@ -62,6 +82,7 @@ const RedesTab = ({ profile, onSaved }: Props) => {
                         <input
                             value={handles[f.key] || ''}
                             placeholder={f.placeholder}
+                            maxLength={80}
                             onChange={e => onChange(f.key, e.target.value)}
                             className={peInputBare}
                         />

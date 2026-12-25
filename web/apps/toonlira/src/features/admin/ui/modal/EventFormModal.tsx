@@ -6,12 +6,13 @@ import { ModalActions } from '@ui/ModalActions';
 import { Button } from '@ui/Button';
 import { Switch } from '@ui/Switch';
 import { Input } from '@ui/Input';
+import { ImageUploadField } from '@ui/ImageUploadField';
 import { Select } from '@ui/Select';
 import LocalizedTextInput from '@ui/LocalizedTextInput';
+import { FormRow } from '@ui/FormRow';
 import { useDomainLabels, LABEL_TYPES } from '@entities/label';
 
 import useEventFormModalState from '../../model/useEventFormModalState';
-import { FormRow } from '@ui/FormRow';
 import Field from '../parts/Field';
 
 import type { AdminEvent, CreateEventRequest, UpdateEventRequest } from '../../model/admin.types';
@@ -24,7 +25,6 @@ type EventFormModalProps = {
     isSubmitting: boolean;
     onDelete?: () => void;
 };
-
 
 const EventFormModal = ({ isOpen, onClose, onSubmit, event, isSubmitting, onDelete }: EventFormModalProps) => {
     const { t } = useTranslation('admin');
@@ -65,11 +65,14 @@ const EventFormModal = ({ isOpen, onClose, onSubmit, event, isSubmitting, onDele
         setDescription,
         ptTitle,
         dirty,
+        errors,
         handleSubmit,
     } = useEventFormModalState(event, isOpen, onSubmit);
 
     const isEditing = Boolean(event);
-    const save = () => handleSubmit({ preventDefault: () => {} } as React.FormEvent);
+    const save = () => {
+        void handleSubmit();
+    };
 
     return (
         <Modal
@@ -100,16 +103,33 @@ const EventFormModal = ({ isOpen, onClose, onSubmit, event, isSubmitting, onDele
             }
         >
             <div className="flex flex-col gap-4">
-                <LocalizedTextInput label={t('eventForm.title', 'Título')} value={title} onChange={setTitle} maxLength={200} />
+                <div>
+                    <LocalizedTextInput label={t('eventForm.title', 'Título')} value={title} onChange={setTitle} maxLength={200} />
+                    {errors.title && (
+                        <p role="alert" className="mt-1 text-ui-tiny text-ui-danger">
+                            {errors.title}
+                        </p>
+                    )}
+                </div>
                 <LocalizedTextInput label={t('eventForm.subtitle', 'Subtítulo')} value={subtitle} onChange={setSubtitle} requiredLanguages={[]} maxLength={500} />
                 <LocalizedTextInput label={t('eventForm.description', 'Descrição')} value={description} onChange={setDescription} multiline rows={4} requiredLanguages={[]} />
 
                 <FormRow columns={2}>
                     <Field label={t('eventForm.startDate', 'Início')}>
-                        <Input type="datetime-local" value={startDate} onChange={e => setStartDate(e.target.value)} />
+                        <Input
+                            type="datetime-local"
+                            value={startDate}
+                            error={errors.startDate}
+                            onChange={e => setStartDate(e.target.value)}
+                        />
                     </Field>
                     <Field label={t('eventForm.endDate', 'Fim')}>
-                        <Input type="datetime-local" value={endDate} onChange={e => setEndDate(e.target.value)} />
+                        <Input
+                            type="datetime-local"
+                            value={endDate}
+                            error={errors.endDate}
+                            onChange={e => setEndDate(e.target.value)}
+                        />
                     </Field>
                 </FormRow>
 
@@ -134,17 +154,23 @@ const EventFormModal = ({ isOpen, onClose, onSubmit, event, isSubmitting, onDele
                     </Field>
                 </FormRow>
 
-                <FormRow columns={3}>
+                <FormRow columns={2}>
                     <Field label={t('eventForm.organizer', 'Organizador')}>
                         <Input type="text" value={organizerName} onChange={e => setOrganizerName(e.target.value)} />
                     </Field>
                     <Field label={t('eventForm.price', 'Preço')}>
                         <Input type="text" value={priceLabel} onChange={e => setPriceLabel(e.target.value)} />
                     </Field>
-                    <Field label={t('eventForm.image', 'Imagem (URL)')}>
-                        <Input type="text" placeholder="https://..." value={image} onChange={e => setImage(e.target.value)} />
-                    </Field>
                 </FormRow>
+
+                <Field label={t('eventForm.image', 'Imagem (URL)')}>
+                    <ImageUploadField
+                        scope="EVENT_MEDIA"
+                        value={image}
+                        onChange={setImage}
+                        inputAriaLabel={t('eventForm.image', 'Imagem (URL)')}
+                    />
+                </Field>
 
                 <div className="flex flex-wrap gap-x-7 gap-y-3 pt-1">
                     <Switch label={t('eventForm.online', 'Online')} checked={locationIsOnline} onChange={setLocationIsOnline} />

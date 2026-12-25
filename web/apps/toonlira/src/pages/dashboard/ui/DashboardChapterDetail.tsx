@@ -111,7 +111,6 @@ const DashboardChapterDetail = () => {
 
             {tab === 'pages' && (
                 <ChapterPageGrid
-                    readOnly
                     pages={pages}
                     isSubmitting={pagesActions.isSubmitting}
                     onAddPages={files => void pagesActions.addPages(files)}

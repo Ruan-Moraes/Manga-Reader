@@ -1,5 +1,5 @@
 export { default as useGroups } from './model/useGroups';
-export { getGroups, getGroupsByTitleId, getGroupWorks } from './api/groupService';
+export { getGroups, getGroupsByTitleId, getGroupWorks, getGroupMemberDetail } from './api/groupService';
 export { default as useGroupDetails } from './model/useGroupDetails';
 export { default as useSupportGroup } from './model/useSupportGroup';
 export { getGroupFollowersCount } from './model/groupFollowers';
@@ -14,4 +14,4 @@ export { default as GroupsContainer } from './ui/card/GroupsContainer';
 export { default as GroupsModal } from './ui/modal/GroupsModal';
 export { default as MemberListModal } from './ui/modal/MemberListModal';
 
-export type { Group, GroupSummary, GroupStatus, GroupMember, GroupSupporter, GroupWork } from './model/group.types';
+export type { Group, GroupSummary, GroupStatus, GroupMember, GroupMemberDetail, GroupSupporter, GroupWork } from './model/group.types';

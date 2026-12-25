@@ -46,8 +46,7 @@ describe('DashboardChapterDetail', () => {
 
         fireEvent.click(screen.getByRole('tab', { name: /Páginas/ }));
 
-        expect(await screen.findByRole('status')).toHaveTextContent('Gerenciamento de arquivos indisponível');
-        expect(screen.getByText(`${pages.length} páginas`)).toBeInTheDocument();
+        expect(await screen.findByText(`${pages.length} páginas`)).toBeInTheDocument();
         expect(screen.queryAllByLabelText(/Posição da página/).length).toBe(pages.length);
     });
 
@@ -71,7 +70,8 @@ describe('DashboardChapterDetail', () => {
         expect(screen.getByRole('button', { name: 'Prévia' })).toBeInTheDocument();
     });
 
-    it('expõe páginas como somente leitura enquanto o serviço de mídia está indisponível', async () => {
+    it('permite enviar novas páginas via serviço de mídia (DT-44)', async () => {
+        const user = userEvent.setup();
         const draft = await (async () => {
             await chapterAdminGateway.list({ page: 0, size: 1 });
             return chapterAdminGateway.create({ titleId: '1', title: 'Draft com páginas', number: '950' });
@@ -79,9 +79,15 @@ describe('DashboardChapterDetail', () => {
 
         renderDetail(draft.id);
         await screen.findByRole('heading', { name: /Draft com páginas/ }, { timeout: 5000 });
-        await userEvent.click(screen.getByRole('tab', { name: /Páginas/ }));
+        await user.click(screen.getByRole('tab', { name: /Páginas/ }));
 
-        expect(await screen.findByRole('status')).toHaveTextContent('Gerenciamento de arquivos indisponível');
-        expect(screen.getByRole('button', { name: 'Adicionar páginas' })).toBeDisabled();
+        const addButton = screen.getByRole('button', { name: 'Adicionar páginas' });
+        expect(addButton).not.toBeDisabled();
+
+        const fileInput = screen.getByTestId('add-pages-input');
+        const pageFile = new File(['png-bytes'], 'page-01.png', { type: 'image/png' });
+        fireEvent.change(fileInput, { target: { files: [pageFile] } });
+
+        expect(await screen.findByText('1 páginas')).toBeInTheDocument();
     });
 });

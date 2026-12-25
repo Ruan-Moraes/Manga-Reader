@@ -2,28 +2,33 @@ import { useTranslation } from 'react-i18next';
 
 import type { EventLiveStatus } from '../eventsData';
 
-/**
- * Pílula de status — **alinhada à paleta do sistema** (decisão do dono): "Ativo"
- * usa o accent amarelo-lima (com glow de "ao vivo"), **não** o verde do protótipo.
- */
-const MAP: Record<EventLiveStatus, { key: string; bg: string; fg: string; dot: string; glow: boolean }> = {
-    active: { key: 'statusActive', bg: 'var(--ui-accent-10)', fg: 'var(--ui-accent-fg)', dot: 'var(--ui-accent)', glow: true },
-    upcoming: { key: 'statusUpcoming', bg: 'var(--ui-surface-elevated)', fg: 'var(--ui-fg-muted)', dot: 'var(--ui-fg-subtle)', glow: false },
-    ended: { key: 'statusEnded', bg: 'var(--ui-surface-elevated)', fg: 'var(--ui-fg-disabled)', dot: 'var(--ui-fg-disabled)', glow: false },
+const PILL_STYLES: Record<EventLiveStatus, { key: string; wrapper: string; dot: string }> = {
+    active: {
+        key: 'statusActive',
+        wrapper: 'bg-ui-accent-10 text-ui-accent-fg',
+        dot: 'bg-ui-accent shadow-[0_0_8px_var(--ui-accent)]',
+    },
+    upcoming: {
+        key: 'statusUpcoming',
+        wrapper: 'bg-ui-surface-elevated text-ui-fg-muted',
+        dot: 'bg-ui-fg-subtle',
+    },
+    ended: {
+        key: 'statusEnded',
+        wrapper: 'bg-ui-surface-elevated text-ui-fg-disabled',
+        dot: 'bg-ui-fg-disabled',
+    },
 };
 
 export const StatusPill = ({ status }: { status: EventLiveStatus }) => {
     const { t } = useTranslation('event');
-    const cfg = MAP[status];
+    const cfg = PILL_STYLES[status];
+
     return (
         <span
-            style={{
-                display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 700,
-                padding: '4px 10px', borderRadius: 2, background: cfg.bg, color: cfg.fg,
-                letterSpacing: '.08em', textTransform: 'uppercase',
-            }}
+            className={`inline-flex items-center gap-1.5 rounded-ui-xs px-2.5 py-1 text-[11px] font-ui-bold uppercase tracking-[0.08em] ${cfg.wrapper}`}
         >
-            <span style={{ width: 6, height: 6, borderRadius: '50%', background: cfg.dot, boxShadow: cfg.glow ? `0 0 8px ${cfg.dot}` : 'none' }} />
+            <span className={`size-1.5 rounded-ui-full ${cfg.dot}`} />
             {t(`ui.${cfg.key}`)}
         </span>
     );

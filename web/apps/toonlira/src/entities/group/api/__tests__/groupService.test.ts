@@ -4,7 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { server } from '@/test/mocks/server';
 import { API_URLS } from '@shared/constant/API_URLS';
 
-import { getGroups, getGroupById, getGroupsByTitleId, getMemberById, getGroupStatusLabelKey, supportGroup, unsupportGroup } from '../groupService';
+import { getGroups, getGroupById, getGroupsByTitleId, getGroupMemberDetail, getGroupStatusLabelKey, supportGroup, unsupportGroup } from '../groupService';
 
 const buildGroup = (overrides = {}) => ({
     id: 'group-1',
@@ -84,13 +84,21 @@ describe('groupService', () => {
         });
     });
 
-    describe('getMemberById', () => {
-        it('deve retornar membro pelo id', async () => {
-            const member = { id: 'member-1', name: 'Member' };
+    describe('getGroupMemberDetail', () => {
+        it('deve retornar detalhe do membro no grupo via GET /api/groups/:id/members/:memberId', async () => {
+            const member = {
+                id: 'member-1',
+                name: 'Member',
+                role: 'Líder',
+                verified: true,
+                groupId: 'group-1',
+                groupName: 'Scan Group',
+                groupUsername: 'scangroup',
+            };
 
-            server.use(http.get(`*${API_URLS.GROUPS}/members/member-1`, () => HttpResponse.json({ data: member, success: true })));
+            server.use(http.get(`*${API_URLS.GROUPS}/group-1/members/member-1`, () => HttpResponse.json({ data: member, success: true })));
 
-            const result = await getMemberById('member-1');
+            const result = await getGroupMemberDetail('group-1', 'member-1');
 
             expect(result).toEqual(member);
         });
@@ -117,10 +125,10 @@ describe('groupService', () => {
         });
     });
 
-    describe('getMemberById — erro', () => {
+    describe('getGroupMemberDetail — erro', () => {
         it('deve lançar erro quando API retorna 500', async () => {
-            server.use(http.get(`*${API_URLS.GROUPS}/members/member-1`, () => HttpResponse.json(null, { status: 500 })));
-            await expect(getMemberById('member-1')).rejects.toThrow();
+            server.use(http.get(`*${API_URLS.GROUPS}/group-1/members/member-1`, () => HttpResponse.json(null, { status: 500 })));
+            await expect(getGroupMemberDetail('group-1', 'member-1')).rejects.toThrow();
         });
     });
 

@@ -3,16 +3,22 @@ import { useTranslation } from 'react-i18next';
 
 import { ROUTES } from '@shared/constant/ROUTES';
 import useAppNavigate from '@shared/hook/useAppNavigate';
+import { useEventDetails } from '@entities/event';
+import { Button } from '@ui/Button';
+import { Skeleton } from '@ui/Skeleton';
 
-import { eventStatus, findEvent, fmtRange, type EventLiveStatus } from './eventsData';
+import { fmtRange, toCommunityEventView, type EventLiveStatus } from './eventsData';
 import { CountdownBox } from './parts/CountdownBox';
+import { EventNormalCard } from './parts/EventNormalCard';
 import { StatusPill } from './parts/StatusPill';
 import './events.css';
 
-const Stat = ({ label, value, accent }: { label: string; value: string | number; accent?: string }) => (
-    <div style={{ padding: '12px 14px', background: 'var(--ui-surface-muted)', border: '1px solid var(--ui-border)', borderRadius: 4 }}>
-        <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--ui-fg-subtle)', textTransform: 'uppercase', letterSpacing: '.12em', marginBottom: 4 }}>{label}</div>
-        <div style={{ fontSize: 14, fontWeight: 700, color: accent || 'var(--ui-fg)', letterSpacing: '.0625rem' }}>{value}</div>
+const Stat = ({ label, value, highlight = false }: { label: string; value: string | number; highlight?: boolean }) => (
+    <div className="rounded-ui-xs border border-ui-border bg-ui-surface-muted px-3.5 py-3">
+        <div className="mb-1 text-[10px] font-ui-bold uppercase tracking-[0.12em] text-ui-fg-subtle">{label}</div>
+        <div className={`text-ui-body font-ui-bold tracking-mr ${highlight ? 'text-ui-accent-fg' : 'text-ui-fg'}`}>
+            {value}
+        </div>
     </div>
 );
 
@@ -22,22 +28,34 @@ const EventDetails = () => {
     const navigate = useAppNavigate();
     const back = () => navigate(ROUTES.EVENTS);
 
-    const event = findEvent(eventId);
+    const { event: rawEvent, relatedEvents: rawRelated, isLoading, isError } = useEventDetails(eventId ?? '');
 
-    if (!event) {
+    if (isLoading) {
         return (
-            <div className="events-page" style={{ textAlign: 'center', padding: '80px 20px' }}>
-                <div style={{ color: 'var(--ui-fg-subtle)' }}>{t('notFound')}</div>
-                <button type="button" onClick={back} style={{ marginTop: 16, padding: '10px 18px', background: 'var(--ui-accent)', color: 'var(--ui-on-accent)', border: 'none', borderRadius: 2, fontWeight: 800, cursor: 'pointer' }}>
+            <main className="events-page space-y-4 py-8">
+                <Skeleton className="h-56 w-full rounded-ui-md" />
+                <Skeleton className="h-10 w-2/3" />
+                <Skeleton className="h-24 w-full" />
+            </main>
+        );
+    }
+
+    if (isError || !rawEvent) {
+        return (
+            <div className="events-page px-5 py-20 text-center">
+                <div className="mb-4 text-ui-body text-ui-fg-subtle">{t('notFound')}</div>
+                <Button variant="primary" onClick={back}>
                     {t('backToEventsShort')}
-                </button>
+                </Button>
             </div>
         );
     }
 
-    const status = eventStatus(event);
-    const accent = event.accent || (event.type === 'special' ? 'var(--ui-accent)' : 'var(--ui-fg-disabled)');
+    const event = toCommunityEventView(rawEvent);
+    const related = rawRelated.map(toCommunityEventView);
+    const status = event.liveStatus;
     const isSpecial = event.type === 'special';
+
     const statusLabel: Record<EventLiveStatus, string> = {
         active: t('ui.statusActive'),
         upcoming: t('ui.statusUpcoming'),
@@ -46,73 +64,115 @@ const EventDetails = () => {
 
     return (
         <main>
-            <div style={{ position: 'relative', height: 'min(280px, 40vw)', minHeight: 200, background: event.cover, overflow: 'hidden' }}>
-                <div aria-hidden style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(circle at 30% 50%, rgba(255,255,255,0.2) 0%, transparent 60%)', mixBlendMode: 'overlay' }} />
-                <div aria-hidden style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg,rgba(0,0,0,0.2) 0%,rgba(22,22,22,1) 100%)' }} />
+            <div className="relative h-[min(280px,40vw)] min-h-[200px] overflow-hidden bg-gradient-to-br from-ui-accent-50 via-ui-surface-elevated to-ui-primary">
+                {event.imageUrl && (
+                    <img src={event.imageUrl} alt={event.name} className="size-full object-cover" />
+                )}
+                <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/20 to-ui-primary" />
                 <button
                     type="button"
                     onClick={back}
                     aria-label={t('backToEventsShort')}
-                    style={{ position: 'absolute', top: 16, left: 16, zIndex: 2, width: 40, height: 40, borderRadius: 2, background: 'var(--ui-overlay)', border: '1px solid var(--ui-border-subtle)', color: 'var(--ui-on-overlay)', fontSize: 18, cursor: 'pointer', backdropFilter: 'blur(8px)' }}
+                    className="ui-focus-ring absolute left-4 top-4 z-ui-base flex size-10 cursor-pointer items-center justify-center rounded-ui-xs border border-ui-border-subtle bg-ui-overlay text-lg text-ui-on-overlay backdrop-blur-sm"
                 >
                     ‹
                 </button>
             </div>
 
-            <div className="events-page" style={{ marginTop: -60, position: 'relative', zIndex: 1 }}>
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 12, flexWrap: 'wrap' }}>
+            <div className="events-page relative z-ui-base -mt-14">
+                <div className="mb-3 flex flex-wrap items-center gap-2">
                     {isSpecial && (
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--ui-overlay-strong)', color: accent, padding: '6px 12px', borderRadius: 2, fontSize: 11, fontWeight: 800, letterSpacing: '.12em', textTransform: 'uppercase', border: `1px solid ${accent}`, boxShadow: `0 0 12px ${accent}66` }}>
-                            <span style={{ width: 6, height: 6, borderRadius: '50%', background: accent }} />
+                        <span className="inline-flex items-center gap-1.5 rounded-ui-xs border border-ui-accent-border bg-ui-overlay-strong px-3 py-1.5 text-[11px] font-ui-extrabold uppercase tracking-[0.12em] text-ui-accent-fg">
+                            <span className="size-1.5 rounded-ui-full bg-ui-accent" />
                             {t('ui.special')}
                         </span>
                     )}
                     <StatusPill status={status} />
+                    {event.categoryLabel && (
+                        <span className="rounded-ui-xs border border-ui-border bg-ui-surface-muted px-2.5 py-1 text-[11px] font-ui-bold uppercase tracking-wider text-ui-fg-subtle">
+                            {event.categoryLabel}
+                        </span>
+                    )}
                 </div>
 
-                {event.tagline && <div style={{ fontSize: 12, fontWeight: 700, color: accent, letterSpacing: '.1em', textTransform: 'uppercase', marginBottom: 8 }}>{event.tagline}</div>}
-                <h1 style={{ fontSize: 'clamp(24px,5vw,36px)', fontWeight: 800, color: 'var(--ui-fg)', margin: '0 0 12px', letterSpacing: '.0625rem', lineHeight: 1.15 }}>{event.name}</h1>
-                <p style={{ fontSize: 15, color: 'var(--ui-fg-muted)', lineHeight: 1.65, margin: '0 0 24px', letterSpacing: '.0625rem', maxWidth: 680 }}>{event.description}</p>
+                {event.tagline && (
+                    <div className="mb-2 text-ui-tiny font-ui-bold uppercase tracking-[0.1em] text-ui-accent-fg">
+                        {event.tagline}
+                    </div>
+                )}
+                <h1 className="mb-3 text-[clamp(24px,5vw,36px)] font-ui-extrabold leading-tight tracking-mr text-ui-fg">
+                    {event.name}
+                </h1>
+                <p className="mb-6 max-w-[680px] text-ui-body leading-relaxed tracking-mr text-ui-fg-muted">
+                    {event.description}
+                </p>
 
-                <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(140px,1fr))', marginBottom: 24 }}>
+                <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
                     <Stat label={t('ui.statPeriod')} value={fmtRange(event.start, event.end)} />
-                    {!!event.chapters && event.chapters > 0 && <Stat label={t('ui.statChapters')} value={event.chapters} />}
-                    {!!event.participants && event.participants > 0 && <Stat label={t('ui.statParticipants')} value={event.participants.toLocaleString('pt-BR')} />}
-                    <Stat label={t('ui.statStatus')} value={statusLabel[status]} accent={accent} />
+                    {event.locationLabel && <Stat label={t('details.location')} value={event.locationLabel} />}
+                    {event.participants > 0 && (
+                        <Stat label={t('ui.statParticipants')} value={event.participants.toLocaleString('pt-BR')} />
+                    )}
+                    <Stat label={t('ui.statStatus')} value={statusLabel[status]} highlight={status === 'active'} />
                 </div>
 
                 {(status === 'active' || status === 'upcoming') && (
-                    <div style={{ marginBottom: 24 }}>
-                        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--ui-fg-disabled)', textTransform: 'uppercase', letterSpacing: '.12em', marginBottom: 8 }}>{status === 'active' ? t('ui.endsIn') : t('ui.startsIn')}</div>
-                        <CountdownBox targetIso={status === 'active' ? event.end : event.start} accent={accent} />
+                    <div className="mb-6">
+                        <div className="mb-2 text-[11px] font-ui-bold uppercase tracking-[0.12em] text-ui-fg-disabled">
+                            {status === 'active' ? t('ui.endsIn') : t('ui.startsIn')}
+                        </div>
+                        <CountdownBox targetIso={status === 'active' ? event.end : event.start} />
                     </div>
                 )}
 
-                {event.rewards && event.rewards.length > 0 && (
-                    <div style={{ marginBottom: 24 }}>
-                        <h3 style={{ fontSize: 14, fontWeight: 800, color: 'var(--ui-fg)', margin: '0 0 12px', letterSpacing: '.08em', textTransform: 'uppercase' }}>{t('ui.rewards')}</h3>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                            {event.rewards.map((r, i) => (
-                                <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '10px 14px', background: 'var(--ui-surface-muted)', border: '1px solid var(--ui-border)', borderRadius: 4 }}>
-                                    <span style={{ color: accent, fontSize: 14 }}>◆</span>
-                                    <span style={{ fontSize: 13, color: 'var(--ui-fg-muted)', letterSpacing: '.0625rem' }}>{r}</span>
+                {event.schedule.length > 0 && (
+                    <div className="mb-6">
+                        <h3 className="mb-3 text-ui-small font-ui-extrabold uppercase tracking-[0.08em] text-ui-fg">
+                            {t('details.schedule')}
+                        </h3>
+                        <div className="flex flex-col gap-2">
+                            {event.schedule.map((item, index) => (
+                                <div
+                                    key={`${index}-${item}`}
+                                    className="flex items-center gap-2.5 rounded-ui-xs border border-ui-border bg-ui-surface-muted px-3.5 py-2.5"
+                                >
+                                    <span className="text-ui-small text-ui-accent-fg">◆</span>
+                                    <span className="text-ui-small tracking-mr text-ui-fg-muted">{item}</span>
                                 </div>
                             ))}
                         </div>
                     </div>
                 )}
 
-                <button
+                <Button
                     type="button"
+                    variant="primary"
                     disabled={status === 'ended'}
-                    style={{
-                        width: '100%', maxWidth: 320, padding: '14px 20px', background: status === 'ended' ? 'var(--ui-surface-elevated)' : accent, color: status === 'ended' ? 'var(--ui-fg-disabled)' : 'var(--ui-on-accent)',
-                        border: 'none', borderRadius: 2, fontWeight: 800, fontSize: 13, letterSpacing: '.12em', textTransform: 'uppercase',
-                        cursor: status === 'ended' ? 'not-allowed' : 'pointer', boxShadow: status === 'active' ? `0 4px 16px ${accent}44` : 'none', fontFamily: 'inherit',
-                    }}
+                    className="w-full max-w-[320px] uppercase tracking-[0.12em]"
                 >
-                    {status === 'active' ? t('ui.ctaActive') : status === 'upcoming' ? t('ui.ctaUpcoming') : t('ui.ctaEnded')}
-                </button>
+                    {status === 'active'
+                        ? t('ui.ctaActive')
+                        : status === 'upcoming'
+                          ? t('ui.ctaUpcoming')
+                          : t('ui.ctaEnded')}
+                </Button>
+
+                {related.length > 0 && (
+                    <section className="mt-12 border-t border-ui-separator pt-8" aria-label={t('details.related')}>
+                        <h2 className="mb-4 text-ui-body font-ui-extrabold uppercase tracking-[0.08em] text-ui-fg">
+                            {t('details.related')}
+                        </h2>
+                        <div className="events-normal-grid">
+                            {related.map(rel => (
+                                <EventNormalCard
+                                    key={rel.id}
+                                    event={rel}
+                                    onOpen={id => navigate(ROUTES.EVENT_DETAIL(id))}
+                                />
+                            ))}
+                        </div>
+                    </section>
+                )}
             </div>
         </main>
     );

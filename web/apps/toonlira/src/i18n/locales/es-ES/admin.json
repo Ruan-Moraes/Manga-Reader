@@ -211,7 +211,13 @@
         "online": "Online",
         "organizer": "Organizador",
         "price": "Precio (etiqueta)",
-        "featured": "Destacado"
+        "featured": "Destacado",
+        "errors": {
+            "titleRequired": "El título en portugués es obligatorio.",
+            "startDateRequired": "La fecha de inicio es obligatoria.",
+            "endDateRequired": "La fecha de fin es obligatoria.",
+            "endBeforeStart": "La fecha de fin debe ser igual o posterior al inicio."
+        }
     },
     "planForm": {
         "editTitle": "Editar Plan",

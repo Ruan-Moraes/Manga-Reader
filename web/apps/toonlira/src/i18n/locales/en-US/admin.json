@@ -211,7 +211,13 @@
         "online": "Online",
         "organizer": "Organizer",
         "price": "Price (label)",
-        "featured": "Featured"
+        "featured": "Featured",
+        "errors": {
+            "titleRequired": "Portuguese title is required.",
+            "startDateRequired": "Start date is required.",
+            "endDateRequired": "End date is required.",
+            "endBeforeStart": "End date must be on or after the start date."
+        }
     },
     "planForm": {
         "editTitle": "Edit Plan",
