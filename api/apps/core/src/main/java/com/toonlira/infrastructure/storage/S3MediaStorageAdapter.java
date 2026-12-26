@@ -170,10 +170,16 @@ public class S3MediaStorageAdapter implements MediaStoragePort, NewsCoverStorage
                   ]
                 }
                 """.formatted(bucket);
-        s3Client.putBucketPolicy(PutBucketPolicyRequest.builder()
-                .bucket(bucket)
-                .policy(policy)
-                .build());
+        try {
+            s3Client.putBucketPolicy(PutBucketPolicyRequest.builder()
+                    .bucket(bucket)
+                    .policy(policy)
+                    .build());
+        } catch (S3Exception ex) {
+            log.warn("Política pública de leitura não pôde ser aplicada ao bucket '{}' (status {}): "
+                    + "configure acesso público/CDN ou desative STORAGE_S3_AUTO_CREATE_BUCKET.",
+                    bucket, ex.statusCode());
+        }
     }
 
     private String buildPublicUrl(String key) {

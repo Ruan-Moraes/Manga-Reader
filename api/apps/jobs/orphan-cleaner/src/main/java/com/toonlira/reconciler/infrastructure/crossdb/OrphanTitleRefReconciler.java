@@ -106,15 +106,18 @@ public class OrphanTitleRefReconciler {
     }
 
     private int flushVisibilityBatch(List<Object[]> batch) {
+        int[] results = jdbcTemplate.batchUpdate("""
+                INSERT INTO title_visibility_flags (title_id, adult, updated_at)
+                VALUES (?, ?, now())
+                ON CONFLICT (title_id) DO UPDATE
+                SET adult = EXCLUDED.adult, updated_at = now()
+                WHERE title_visibility_flags.adult IS DISTINCT FROM EXCLUDED.adult
+                """, batch);
         int changed = 0;
-        for (Object[] row : batch) {
-            changed += jdbcTemplate.update("""
-                    INSERT INTO title_visibility_flags (title_id, adult, updated_at)
-                    VALUES (?, ?, now())
-                    ON CONFLICT (title_id) DO UPDATE
-                    SET adult = EXCLUDED.adult, updated_at = now()
-                    WHERE title_visibility_flags.adult IS DISTINCT FROM EXCLUDED.adult
-                    """, row[0], row[1]);
+        for (int updated : results) {
+            if (updated > 0) {
+                changed += updated;
+            }
         }
         return changed;
     }

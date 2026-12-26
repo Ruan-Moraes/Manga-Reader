@@ -5,6 +5,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
 
 import com.toonlira.domain.media.valueobject.MediaScope;
@@ -26,13 +29,24 @@ public class MediaUploadValidator {
 
     private static final Set<String> AVIF_BRANDS = Set.of("avif", "avis", "mif1");
 
+    private final MessageSource messageSource;
+
+    public MediaUploadValidator() {
+        this(null);
+    }
+
+    @Autowired
+    public MediaUploadValidator(MessageSource messageSource) {
+        this.messageSource = messageSource;
+    }
+
     public record ValidatedMedia(String contentType, String extension, long sizeBytes) {
     }
 
     public ValidatedMedia validate(MediaScope scope, byte[] content, String declaredContentType) {
         if (content == null || content.length == 0) {
             throw new BusinessRuleException(
-                    "O arquivo enviado está vazio.",
+                    resolveMessage("media.file.empty", "O arquivo enviado está vazio."),
                     400,
                     ApiErrorCode.VALIDATION_BAD_REQUEST
             );
@@ -41,7 +55,12 @@ public class MediaUploadValidator {
         if (content.length > scope.getMaxBytes()) {
             long maxMb = scope.getMaxBytes() / (1024 * 1024);
             throw new BusinessRuleException(
-                    "O arquivo excede o tamanho máximo permitido de " + maxMb + " MB para " + scope.name() + ".",
+                    resolveMessage(
+                            "media.validation.tooLarge",
+                            "O arquivo excede o tamanho máximo permitido de " + maxMb + " MB para " + scope.name() + ".",
+                            maxMb,
+                            scope.name()
+                    ),
                     422,
                     ApiErrorCode.BUSINESS_RULE_VIOLATION
             );
@@ -51,7 +70,10 @@ public class MediaUploadValidator {
         String extension = EXTENSION_BY_MIME.get(normalizedMime);
         if (extension == null) {
             throw new BusinessRuleException(
-                    "Formato de imagem não suportado. Use JPEG, PNG, WebP ou AVIF.",
+                    resolveMessage(
+                            "media.validation.unsupportedType",
+                            "Formato de imagem não suportado. Use JPEG, PNG, WebP ou AVIF."
+                    ),
                     422,
                     ApiErrorCode.BUSINESS_RULE_VIOLATION
             );
@@ -60,13 +82,24 @@ public class MediaUploadValidator {
         String detectedMime = detectMagicMime(content);
         if (!normalizedMime.equals(detectedMime)) {
             throw new BusinessRuleException(
-                    "O conteúdo binário do arquivo não corresponde ao formato declarado (" + normalizedMime + ").",
+                    resolveMessage(
+                            "media.validation.mimeMismatch",
+                            "O conteúdo binário do arquivo não corresponde ao formato declarado (" + normalizedMime + ").",
+                            normalizedMime
+                    ),
                     422,
                     ApiErrorCode.BUSINESS_RULE_VIOLATION
             );
         }
 
         return new ValidatedMedia(normalizedMime, extension, content.length);
+    }
+
+    private String resolveMessage(String key, String fallback, Object... args) {
+        if (messageSource == null) {
+            return fallback;
+        }
+        return messageSource.getMessage(key, args, fallback, LocaleContextHolder.getLocale());
     }
 
     private static String normalizeMime(String rawMime) {

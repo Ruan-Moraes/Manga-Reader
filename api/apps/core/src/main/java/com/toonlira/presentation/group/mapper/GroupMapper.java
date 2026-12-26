@@ -5,11 +5,14 @@ import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
+import com.toonlira.application.label.service.DomainLabelService;
 import com.toonlira.domain.group.entity.Group;
 import com.toonlira.domain.group.entity.GroupUser;
 import com.toonlira.domain.group.entity.GroupWork;
+import com.toonlira.domain.group.valueobject.GroupRole;
 import com.toonlira.domain.group.valueobject.GroupUserType;
 import com.toonlira.presentation.group.dto.GroupMemberDetailResponse;
 import com.toonlira.presentation.group.dto.GroupMemberResponse;
@@ -29,8 +32,10 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class GroupMapper {
     private static final DateTimeFormatter FMT = DateTimeFormatter.ISO_LOCAL_DATE;
+    private static final String GROUP_ROLE_LABEL_TYPE = "group_role";
 
     private final LocalizedMappingHelper i18n;
+    private final ObjectProvider<DomainLabelService> domainLabelServiceProvider;
 
     public GroupResponse toResponse(Group group) {
         if (group == null) return null;
@@ -95,7 +100,7 @@ public class GroupMapper {
                 user.getPhotoUrl(),
                 user.getBannerUrl(),
                 user.getBio(),
-                membership.getRole() != null ? membership.getRole().getDisplayName() : null,
+                resolveGroupRoleLabel(membership.getRole()),
                 membership.getRole() != null ? membership.getRole().name() : null,
                 formatDate(membership.getJoinedAt()),
                 user.isVerified(),
@@ -103,6 +108,15 @@ public class GroupMapper {
                 i18n.toResolvedString(group.getName()),
                 group.getUsername()
         );
+    }
+
+    private String resolveGroupRoleLabel(GroupRole role) {
+        if (role == null) return null;
+        DomainLabelService labels = domainLabelServiceProvider.getIfAvailable();
+        if (labels == null) {
+            return role.getDisplayName();
+        }
+        return labels.resolveLabel(GROUP_ROLE_LABEL_TYPE, role.name(), role.getDisplayName());
     }
 
     private static List<GroupUser> filterByType(List<GroupUser> groupUsers, GroupUserType type) {

@@ -170,58 +170,81 @@ public class ExportUserDataUseCase {
         UUID userId = header.userId();
         String userIdString = userId.toString();
 
-        JsonGenerator generator = objectMapper.createGenerator(outputStream);
-        generator.disable(JsonGenerator.Feature.AUTO_CLOSE_TARGET);
+        try (JsonGenerator generator = objectMapper.createGenerator(outputStream)) {
+            generator.disable(JsonGenerator.Feature.AUTO_CLOSE_TARGET);
 
-        generator.writeStartObject();
-        generator.writeFieldName("generatedAt");
-        generator.writeObject(Instant.now());
-        generator.writeFieldName("account");
-        generator.writeObject(header.account());
-        generator.writeFieldName("privacy");
-        generator.writeObject(header.privacy());
+            generator.writeStartObject();
+            generator.writeFieldName("generatedAt");
+            generator.writeObject(Instant.now());
+            generator.writeFieldName("account");
+            generator.writeObject(header.account());
+            generator.writeFieldName("privacy");
+            generator.writeObject(header.privacy());
 
-        writeSlicedArray(generator, "library",
-                page -> inReadOnlyTx(() -> libraryRepository.sliceByUserId(
-                        userId, PageRequest.of(page, batchSize, LIBRARY_SORT))),
-                item -> new LibraryItem(item.getTitleId(), item.getName(), item.getType(), item.getList(),
-                        item.getSavedAt()));
+            writeSlicedArray(generator, "library",
+                    page -> inReadOnlyTx(() -> libraryRepository.sliceByUserId(
+                            userId, PageRequest.of(page, batchSize, LIBRARY_SORT))),
+                    item -> new LibraryItem(item.getTitleId(), item.getName(), item.getType(), item.getList(),
+                            item.getSavedAt()));
 
-        writeSlicedArray(generator, "recommendations",
-                page -> inReadOnlyTx(() -> recommendationRepository.sliceByUserIdOrderByPosition(
-                        userId, PageRequest.of(page, batchSize, RECOMMENDATION_SORT))),
-                item -> new Recommendation(item.getTitleId(), item.getTitleName(), item.getPosition(),
-                        item.getCreatedAt()));
+            writeSlicedArray(generator, "recommendations",
+                    page -> inReadOnlyTx(() -> recommendationRepository.sliceByUserIdOrderByPosition(
+                            userId, PageRequest.of(page, batchSize, RECOMMENDATION_SORT))),
+                    item -> new Recommendation(item.getTitleId(), item.getTitleName(), item.getPosition(),
+                            item.getCreatedAt()));
 
-        writeSlicedArray(generator, "readingProgress",
-                page -> readingProgressRepository.sliceByUserId(
-                        userIdString, PageRequest.of(page, batchSize, READING_PROGRESS_SORT)),
-                item -> new ReadingProgressItem(item.getTitleId(), item.getChapterNumber(),
-                        item.getCurrentPage(), item.getTotalPages(), item.isCompleted(), item.getUpdatedAt()));
+            writeSlicedArray(generator, "readingProgress",
+                    page -> readingProgressRepository.sliceByUserId(
+                            userIdString, PageRequest.of(page, batchSize, READING_PROGRESS_SORT)),
+                    item -> new ReadingProgressItem(item.getTitleId(), item.getChapterNumber(),
+                            item.getCurrentPage(), item.getTotalPages(), item.isCompleted(), item.getUpdatedAt()));
 
-        writeSlicedArray(generator, "viewHistory",
-                page -> viewHistoryRepository.sliceByUserId(
-                        userIdString, PageRequest.of(page, batchSize, VIEW_HISTORY_SORT)),
-                item -> new ViewHistoryItem(item.getTitleId(), item.getTitleName(), item.getViewedAt()));
+            writeSlicedArray(generator, "viewHistory",
+                    page -> viewHistoryRepository.sliceByUserId(
+                            userIdString, PageRequest.of(page, batchSize, VIEW_HISTORY_SORT)),
+                    item -> new ViewHistoryItem(item.getTitleId(), item.getTitleName(), item.getViewedAt()));
 
-        writeSlicedArray(generator, "chapterReads",
-                page -> chapterReadRepository.sliceByUserId(
-                        userIdString, PageRequest.of(page, batchSize, CHAPTER_READ_SORT)),
-                item -> new ChapterReadItem(item.getTitleId(), item.getChapterNumber(), item.getReadAt()));
+            writeSlicedArray(generator, "chapterReads",
+                    page -> chapterReadRepository.sliceByUserId(
+                            userIdString, PageRequest.of(page, batchSize, CHAPTER_READ_SORT)),
+                    item -> new ChapterReadItem(item.getTitleId(), item.getChapterNumber(), item.getReadAt()));
 
-        writeSlicedArray(generator, "activities",
-                page -> activityEventRepository.sliceByUserId(
-                        userIdString, PageRequest.of(page, batchSize, ACTIVITY_SORT)),
-                item -> new ActivityItem(item.getId(), item.getType().name(), item.getPayload(),
-                        item.getOccurredAt(), item.isHidden()));
+            writeSlicedArray(generator, "activities",
+                    page -> activityEventRepository.sliceByUserId(
+                            userIdString, PageRequest.of(page, batchSize, ACTIVITY_SORT)),
+                    item -> new ActivityItem(item.getId(), item.getType().name(), item.getPayload(),
+                            item.getOccurredAt(), item.isHidden()));
 
-        writeSlicedArray(generator, "behaviorEvents",
-                page -> behaviorEventRepository.sliceByUserId(
-                        userIdString, PageRequest.of(page, batchSize, BEHAVIOR_SORT)),
-                Function.identity());
+            writeBehaviorEventsCursor(generator, userIdString, batchSize);
 
-        generator.writeEndObject();
-        generator.flush();
+            generator.writeEndObject();
+            generator.flush();
+        }
+    }
+
+    private void writeBehaviorEventsCursor(JsonGenerator generator, String userIdString, int batchSize)
+            throws IOException {
+        generator.writeArrayFieldStart("behaviorEvents");
+        Instant afterOccurredAt = null;
+        String afterEventId = null;
+        while (true) {
+            List<BehaviorEvent> batch = behaviorEventRepository.findBatchByUserIdAfterCursor(
+                    userIdString, afterOccurredAt, afterEventId, batchSize);
+            if (batch.isEmpty()) {
+                break;
+            }
+            for (BehaviorEvent event : batch) {
+                generator.writeObject(event);
+            }
+            generator.flush();
+            if (batch.size() < batchSize) {
+                break;
+            }
+            BehaviorEvent last = batch.getLast();
+            afterOccurredAt = last.occurredAt();
+            afterEventId = last.eventId();
+        }
+        generator.writeEndArray();
     }
 
     private <S, T> void writeSlicedArray(

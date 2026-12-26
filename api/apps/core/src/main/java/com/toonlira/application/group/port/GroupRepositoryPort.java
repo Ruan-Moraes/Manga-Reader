@@ -8,6 +8,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import com.toonlira.domain.group.entity.Group;
+import com.toonlira.domain.group.entity.GroupUser;
 import com.toonlira.application.manga.port.TitleReferenceMatch;
 
 /**
@@ -60,4 +61,8 @@ public interface GroupRepositoryPort {
     List<TitleReferenceMatch> searchTitleReferences(String query);
 
     long count();
+
+    boolean existsActiveMemberByUserId(UUID userId);
+
+    Optional<GroupUser> findMemberByGroupIdAndMemberId(UUID groupId, UUID memberId);
 }

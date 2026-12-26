@@ -12,6 +12,7 @@ import org.springframework.stereotype.Component;
 import com.toonlira.application.group.port.GroupRepositoryPort;
 import com.toonlira.application.group.port.GroupWorkReference;
 import com.toonlira.domain.group.entity.Group;
+import com.toonlira.domain.group.entity.GroupUser;
 import com.toonlira.infrastructure.persistence.postgres.repository.GroupJpaRepository;
 import com.toonlira.application.manga.port.TitleReferenceMatch;
 import com.toonlira.domain.manga.valueobject.TitleSearchMatchType;
@@ -174,5 +175,15 @@ public class GroupRepositoryAdapter implements GroupRepositoryPort {
     @Override
     public long count() {
         return repository.count();
+    }
+
+    @Override
+    public boolean existsActiveMemberByUserId(UUID userId) {
+        return repository.existsActiveMemberByUserId(userId);
+    }
+
+    @Override
+    public Optional<GroupUser> findMemberByGroupIdAndMemberId(UUID groupId, UUID memberId) {
+        return repository.findMemberByGroupIdAndMemberId(groupId, memberId);
     }
 }
