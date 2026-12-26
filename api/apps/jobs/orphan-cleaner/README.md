@@ -56,13 +56,15 @@ Por que um serviço separado (e não dentro da API):
 | Mongo    | `reviews.upvotes/downvotes`      | `COUNT(reviews_votes)` por valor UP/DOWN         |
 | Mongo    | `forum_topics.upvotes/downvotes` | `COUNT(forum_topics_votes)` por valor UP/DOWN    |
 
-### Órfãos cross-DB (`DELETE` por `title_id` ausente, diário)
+### Órfãos cross-DB (`DELETE` por `title_id` / `userId` ausente e projeção de visibilidade, diário)
 
 Tabelas Postgres varridas (todas com ref `title_id` sem FK física):
 
-`user_libraries`, `group_works`, `store_titles`, `title_authors`, `title_publishers`.
+`user_libraries`, `group_works`, `store_titles`, `title_authors`, `title_publishers`, `title_visibility_flags`.
 
-Após limpar `group_works`, `groups.total_titles` é reconciliado na mesma passada.
+- Após limpar `group_works`, `groups.total_titles` é reconciliado na mesma passada.
+- `title_visibility_flags` também tem a flag `adult` ressincronizada a partir dos documentos `titles` no Mongo (DT-72).
+- **Neo4j (`(:UserNode)`)**: `Neo4jOrphanUserReconciler` varre os nós `(:UserNode {userId})` no Neo4j, confere em lote quais contas seguem ativas em `users` no Postgres (`deleted_at IS NULL`) e executa `DETACH DELETE` nos nós órfãos ou desativados, mantendo guard anti-wipe caso `users` retorne vazio (DT-48).
 
 Toda operação é **idempotente**: rodar duas vezes seguidas dá o mesmo resultado, sem efeito
 cumulativo.
@@ -79,7 +81,8 @@ CounterReconciliationJob          scheduling/      orquestra + agenda (@Schedule
  ├─ PostgresCounterReconciler     infrastructure/postgres/  SQL nativo (JdbcTemplate)
  ├─ ForumReplyCountReconciler     infrastructure/mongo/     replyCount dos tópicos
  ├─ VoteCounterReconciler         infrastructure/mongo/     upvotes/downvotes (3 pais)
- └─ OrphanTitleRefReconciler      infrastructure/crossdb/   DELETE de title_id órfão (Postgres×Mongo)
+ ├─ OrphanTitleRefReconciler      infrastructure/crossdb/   DELETE de title_id órfão + sync title_visibility_flags
+ └─ Neo4jOrphanUserReconciler     infrastructure/crossdb/   DETACH DELETE de (:UserNode) órfão/inativo (Postgres×Neo4j)
 AdminReconcileController          web/             gatilho manual POST /admin/reconcile
 ReconciliationReport             scheduling/      record com os contadores afetados
 ```
@@ -100,27 +103,30 @@ apenas as disparam e logam.
   `<pai>_votes` somando UP/DOWN condicionalmente e faz *bulk update*. Pais **sem voto algum**
   mas com contador `> 0` são zerados via `$nin`. IDs de pai aceitam `ObjectId` ou `String`
   (seeds/UUIDs migrados do Postgres).
-- **OrphanTitleRefReconciler** — coleta os `title_id` distintos das 5 tabelas de ref,
+- **OrphanTitleRefReconciler** — coleta os `title_id` distintos das tabelas de ref,
   confere quais ainda existem em `titles` (batch `$in`, tratando `_id` `ObjectId` **ou**
-  `String`) e apaga, em lotes, as linhas dos `title_id` ausentes. **Guard anti-wipe:** se há
-  refs mas o Mongo não devolve **nenhum** título existente, aborta sem apagar nada (mais
-  provável falha de conexão do que 100% de órfãos).
+  `String`), apaga em lotes as linhas dos `title_id` ausentes e reconcilia `title_visibility_flags.adult`.
+  **Guard anti-wipe:** se há refs mas o Mongo não devolve **nenhum** título existente, aborta
+  sem apagar nada (mais provável falha de conexão do que 100% de órfãos).
+- **Neo4jOrphanUserReconciler** — pagina `(:UserNode)` em lotes determinísticos, verifica no
+  Postgres quais `UUID` continuam ativos (`deleted_at IS NULL`) e remove com `DETACH DELETE`
+  os nós órfãos/desativados (com guard anti-wipe se a tabela `users` estiver vazia/inacessível).
 
 ---
 
 ## Dependências
 
-- **PostgreSQL 17** — fonte de `groups`/`events` + tabelas de ref `title_id` (leitura das
-  fontes + update dos contadores + delete dos órfãos).
+- **PostgreSQL 17** — fonte de `groups`/`events`/`users` + tabelas de ref `title_id` e `title_visibility_flags`.
 - **MongoDB 8.0** — fonte de `comments`/`forum_topics`/`reviews`, coleções de voto e
-  `titles` (verificação de existência).
+  `titles` (verificação de existência e flag `adult`).
+- **Neo4j 5** — grafo social `(:UserNode)` para limpeza de nós órfãos/desativados.
 - A infra é **subida pela API principal** (`api/apps/core`, via `spring-boot-docker-compose`);
   este serviço apenas se conecta. Por isso `spring.docker.compose.enabled=false`.
 - Contadores e refs são **mantidos** pelos use cases do `api/apps/core`; este serviço só os
   corrige/limpa.
 
-Stack: Spring Boot 3.5.16, Java 25, Spring Data MongoDB, Spring JDBC, Actuator, Lombok.
-Testes: JUnit 5, Mockito, Testcontainers (Postgres + Mongo).
+Stack: Spring Boot 3.5.16, Java 25, Spring Data MongoDB, Spring Data Neo4j (`Neo4jClient`), Spring JDBC, Actuator, Lombok.
+Testes: JUnit 5, Mockito, Testcontainers (Postgres + Mongo + Neo4j).
 
 ---
 
@@ -137,6 +143,9 @@ opcional no diretório de execução também é carregado como properties.
 | `spring.datasource.username`      | `SPRING_DATASOURCE_USERNAME` | `manga`                                         |
 | `spring.datasource.password`      | `SPRING_DATASOURCE_PASSWORD` | `manga_secret`                                  |
 | `spring.data.mongodb.uri`         | `SPRING_DATA_MONGODB_URI`    | `mongodb://localhost:27017/toonlira`         |
+| `spring.neo4j.uri`                | `SPRING_NEO4J_URI`           | `bolt://localhost:7687`                         |
+| `spring.neo4j.authentication.username` | `SPRING_NEO4J_AUTHENTICATION_USERNAME` | `neo4j`                          |
+| `spring.neo4j.authentication.password` | `SPRING_NEO4J_AUTHENTICATION_PASSWORD` | `manga_secret`                   |
 | `reconciler.reconciliation.cron`  | `RECONCILER_RECONCILIATION_CRON` | `0 0 * * * *` (contadores, de hora em hora) |
 | `reconciler.orphan.cron`          | `RECONCILER_ORPHAN_CRON`     | `0 30 3 * * *` (órfãos, diária às 03:30)        |
 | `reconciler.admin.token`          | `RECONCILER_ADMIN_TOKEN`     | *(vazio → endpoint manual desativado)*          |

@@ -52,14 +52,54 @@ responsabilidades implementadas.
 
 | Tecnologia                          | Papel principal                                                                                                                                                                                      |
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| PostgreSQL + JPA/Hibernate + Flyway | Usuários, grupos, eventos, biblioteca, lojas, tags, assinaturas, pagamentos, autores, editoras e labels de domínio. As tabelas antigas do fórum permanecem apenas para rollback da migração. |
-| MongoDB + Spring Data + Mongock     | Títulos, capítulos, comentários polimórficos, avaliações, tópicos do fórum, votos, notícias, histórico de leitura e projeções `reviews_aggregate`/`title_trend_daily`.                               |
-| Neo4j + `Neo4jClient`               | Grafo social de seguidores, seguindo e remoção dos nós relacionados à conta.                                                                                                                         |
-| Redis                               | Cache de aplicação; não é fonte canônica de dados de negócio.                                                                                                                                        |
+| PostgreSQL + JPA/Hibernate + Flyway | Usuários, grupos, eventos, biblioteca, lojas, tags, assinaturas, pagamentos, autores, editoras, junções canônicas de título, projeção `title_visibility_flags`, `outbox_events` e labels de domínio. |
+| MongoDB + Spring Data + Mongock     | Títulos, capítulos, comentários polimórficos, avaliações, tópicos do fórum, votos, notícias, histórico de leitura, `outbox_events` e projeções `reviews_aggregate`/`title_trend_daily`.              |
+| Neo4j + `Neo4jClient`               | Grafo social de seguidores, seguindo e remoção dos nós relacionados à conta (com cache de contadores em Redis e varredura no `orphan-cleaner`).                                                      |
+| Redis                               | Cache de aplicação (`userSocialCounts`, sessões efêmeras); não é fonte canônica de dados de negócio.                                                                                                 |
+| Object Storage S3 / MinIO (`AWS SDK v2`) | Armazenamento binário de avatares, capas de obras/notícias/grupos/eventos e páginas de capítulos (`MediaStoragePort`, bucket `toonlira-media`).                                                 |
 
 PostgreSQL, MongoDB e Neo4j possuem transações independentes. Operações entre
-tecnologias não são atomicamente distribuídas; use cases, eventos e jobs de
-reconciliação tratam as janelas de divergência conhecidas.
+tecnologias não são atomicamente distribuídas; o outbox transacional dual-DB
+garante entrega `at-least-once` de eventos e sincronização de projeções/junções,
+enquanto o `orphan-cleaner` atua como rede de segurança idempotente no caminho frio.
+
+### Transactional Outbox Dual-DB e junções canônicas de títulos (DT-69 / DT-52)
+
+Toda mutação que publica eventos no RabbitMQ ou sincroniza projeções cross-DB grava
+um registro em `outbox_events` **na mesma transação do banco proprietário**:
+
+- **PostgreSQL (`V54__create_outbox_events.sql`)**: `PostgresOutboxStoreAdapter` grava na
+  mesma transação JPA (`BEFORE_COMMIT` para eventos comportamentais) e faz claim de
+  lotes pendentes via `FOR UPDATE SKIP LOCKED`.
+- **MongoDB (Mongock `V029`)**: `MongoOutboxStoreAdapter` participa da `ClientSession`
+  ativa do `MongoTransactionManager` (replica set) e faz claim atômico com `findAndModify`.
+- **Relay e handlers**: `OutboxRelayService` processa lotes pendentes com *publisher confirms*
+  síncronos no RabbitMQ (`RabbitBrokerTransport`) ou despacha para handlers internos
+  (`TitleRelationalOutboxHandler`), aplicando backoff exponencial e status `DEAD` após
+  esgotar tentativas.
+- **Associações canônicas de títulos (DT-52)**: os campos texto `author`/`artist`/`publisher`
+  foram removidos do documento `Title` (Mongock `V029` faz backfill idempotente). As tabelas
+  `title_authors`, `title_publishers` e `store_titles` no PostgreSQL são a única fonte canônica,
+  sincronizadas via outbox Mongo (`TITLE_ASSOCIATIONS_SYNCED` / `TITLE_ASSOCIATIONS_DELETED`)
+  e lidas em lote por `TitleAssociationReader` nos mappers de resposta.
+
+### Projeção SQL de visibilidade adulta na biblioteca (DT-72)
+
+Para paginar `user_libraries` diretamente em SQL quando a preferência do usuário é `HIDE`,
+a tabela `title_visibility_flags (title_id PRIMARY KEY, adult, updated_at)` (`V55`) mantém no
+PostgreSQL uma projeção mínima da flag `adult` dos títulos do MongoDB, atualizada via outbox
+em `CreateTitle`/`UpdateTitle`/`DeleteTitle` e reconciliada diariamente pelo `orphan-cleaner`.
+As consultas de `LibraryJpaRepository` aplicam `LEFT JOIN title_visibility_flags` com índices
+compostos `(user_id, saved_at DESC)` e `(user_id, list, saved_at DESC)`, executando no máximo
+duas queries SQL (`SELECT` da página + `COUNT`) independentemente do tamanho da biblioteca.
+
+### Exportação de dados pessoais em streaming (DT-71)
+
+`GET /api/users/me/export` retorna `StreamingResponseBody` serializado incrementalmente via
+`Jackson JsonGenerator`, lendo todas as coleções PostgreSQL e MongoDB em fatias (`Slice`) de
+500 registros. Cada fatia PostgreSQL executa dentro de uma transação curta `readOnly` isolada
+(`TransactionOperations`), garantindo que nenhuma conexão ou transação JPA permaneça aberta
+durante leituras no MongoDB ou escrita no socket HTTP.
 
 ### Encerramento de conta e sessões
 
@@ -118,10 +158,12 @@ Job Spring Boot separado, porta 8083, que lê sinais temporais em lote do Postgr
 ### Job de Reconciliação (`api/apps/jobs/orphan-cleaner`)
 
 Serviço separado, porta 8082, responsável pelo caminho frio de consistência
-entre PostgreSQL e MongoDB. Reconcilia contadores desnormalizados a partir das
-fontes canônicas e remove referências PostgreSQL cujo `title_id` não existe mais
-no MongoDB. As operações são idempotentes e incluem proteção contra remoção em
-massa quando a verificação de títulos não retorna resultados confiáveis.
+entre PostgreSQL, MongoDB e Neo4j. Reconcilia contadores desnormalizados a partir das
+fontes canônicas, remove referências PostgreSQL cujo `title_id` não existe mais
+no MongoDB, ressincroniza `title_visibility_flags.adult` e remove nós `(:UserNode)`
+órfãos ou desativados no Neo4j (`Neo4jOrphanUserReconciler`). As operações são
+idempotentes e incluem proteção anti-wipe quando a verificação da fonte não
+retorna resultados confiáveis.
 
 Detalhes operacionais ficam no
 [`README` do serviço](../api/apps/jobs/orphan-cleaner/README.md).
@@ -273,18 +315,23 @@ com resultado delimitado pelo contrato, como categorias do fórum e planos de
 assinatura, podem retornar `ApiResponse<List<T>>`. Consultas de item único
 retornam `ApiResponse<T>`.
 
-### Notícias — workflow editorial e mídia provisória
+### Armazenamento de mídia S3/MinIO e workflow editorial de notícias (DT-44)
+
+`MediaStoragePort` centraliza o upload binário autenticado (`POST /api/media/upload`)
+para avatares, capas de obras/notícias/grupos/eventos e páginas de capítulos.
+`MediaUploadValidator` aplica limites de tamanho por escopo e valida MIME + *magic bytes*
+(`JPEG`, `PNG`, `WebP`, `AVIF`), rejeitando `SVG`, `HTML` e arquivos políglotas.
+Em produção e desenvolvimento local, `S3MediaStorageAdapter` (`@Profile("!test")`,
+implementando `MediaStoragePort` e `NewsCoverStoragePort`) grava no bucket S3/R2/MinIO
+(`toonlira-media`); em `@Profile("test")`, `InMemoryMediaStorageAdapter` evita dependência
+de rede.
 
 `NewsItem` é um agregado de domínio puro; `NewsDocument` concentra o mapeamento Spring Data
 e o adapter converte entre ambos. O workflow `DRAFT → SCHEDULED/PUBLISHED → UNPUBLISHED`
 é validado no domínio e usa `Instant`/`Clock`; um job UTC promove agendamentos vencidos de
 forma idempotente. Leituras públicas filtram exclusivamente `PUBLISHED`, enquanto a listagem
-admin aceita status/categoria e ordenação allow-listed.
-
-`slug` é chave candidata única além de `_id`. SEO e textos localizados são subdocumentos do
-mesmo agregado. A URL da capa é temporariamente uma referência externa: o admin pode informar
-uma URL ou gerar `https://picsum.photos/seed/{slug}/1600/900`. `NewsCoverStoragePort` registra
-o seam para S3/Cloudinary/R2, mas nenhum upload binário é simulado antes desse adapter existir.
+admin aceita status/categoria e ordenação allow-listed. `slug` é chave candidata única além
+de `_id`, e a capa pode ser enviada via `ImageUploadField` (`POST /api/media/upload`) ou URL.
 
 ### Capítulos admin — ports & gateways HTTP
 
@@ -297,12 +344,22 @@ hidden/unavailable/archived`), validações como funções puras que retornam
   **codes** (i18n só na UI), e 3 ports: `ChapterAdminGateway` (CRUD, bulk,
   reorder atômico, páginas), `ChapterPublicGateway` (leitor: só `published`,
   `'blocked'` para o resto) e `ChapterAnalyticsGateway` (métricas).
-- `api/admin/` — gateways HTTP para CRUD admin, leitura pública, progresso e
-  analytics. `chapterGateways.ts` é o ponto único de composição; status é
-  convertido entre minúsculo no frontend e maiúsculo na API. Os adapters de
-  `localStorage` existem somente para testes e importação controlada do legado.
+- `api/admin/` — gateways HTTP para CRUD admin (incluindo upload binário de páginas
+  via `POST /api/media/upload` + mutações `POST/PATCH/DELETE /api/admin/chapters/{id}/pages`,
+  `bulk-delete` e `reorder`), leitura pública, progresso e analytics.
+  `chapterGateways.ts` é o ponto único de composição; status é convertido entre
+  minúsculo no frontend e maiúsculo na API. Os adapters de `localStorage` existem
+  somente para testes e importação controlada do legado.
 
 Consumo: `features/admin` (hooks React Query + UI, padrão Titles) e
 `pages/chapter` (leitor via `useReaderPages`). Regras de negócio nunca ficam em
 componentes; as validações puras continuam compartilhadas com os formulários.
-Upload binário de páginas permanece separado em `docs/tech-debt.md` DT-44.
+
+### Threads de comentários polimórficos com lazy-load (DT-50)
+
+A coleção única `comments` armazena raízes e respostas para `TITLE`, `CHAPTER`,
+`REVIEW` e `FORUM_TOPIC`, indexada por `(targetType, targetId, parentCommentId, createdAt)`
+(Mongock `V030`). Listagens iniciais (`GET /api/comments/target/{targetType}/{targetId}?rootsOnly=true`)
+retornam apenas comentários raiz paginados acompanhados de `replyCount` agregado em lote
+(sem carregar subárvores profundas em memória), enquanto respostas filhas são expandidas sob
+demanda via `GET /api/comments/{id}/replies` e `GET /api/forum/{id}/replies`.
