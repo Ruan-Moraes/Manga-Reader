@@ -156,4 +156,46 @@ class AdminNewsControllerTest {
         mockMvc.perform(delete("/api/admin/news/news-1"))
                 .andExpect(status().isNoContent());
     }
+
+    @Test
+    @DisplayName("POST /api/admin/news/{id}/publish — deve retornar 200")
+    void devePublicar() throws Exception {
+        when(changeNewsStatusUseCase.publish("news-1")).thenReturn(buildNews());
+
+        mockMvc.perform(post("/api/admin/news/news-1/publish"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.id").value("news-1"));
+    }
+
+    @Test
+    @DisplayName("POST /api/admin/news/{id}/unpublish — deve retornar 200")
+    void deveDespublicar() throws Exception {
+        when(changeNewsStatusUseCase.unpublish("news-1")).thenReturn(buildNews());
+
+        mockMvc.perform(post("/api/admin/news/news-1/unpublish"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.id").value("news-1"));
+    }
+
+    @Test
+    @DisplayName("POST /api/admin/news/{id}/draft — deve retornar 200")
+    void deveMoverParaRascunho() throws Exception {
+        when(changeNewsStatusUseCase.moveToDraft("news-1")).thenReturn(buildNews());
+
+        mockMvc.perform(post("/api/admin/news/news-1/draft"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.id").value("news-1"));
+    }
+
+    @Test
+    @DisplayName("POST /api/admin/news/{id}/schedule — deve retornar 200")
+    void deveAgendar() throws Exception {
+        when(changeNewsStatusUseCase.schedule(eq("news-1"), any())).thenReturn(buildNews());
+
+        mockMvc.perform(post("/api/admin/news/news-1/schedule")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"scheduledAt\": \"2027-01-01T12:00:00Z\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.id").value("news-1"));
+    }
 }
