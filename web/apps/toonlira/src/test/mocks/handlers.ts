@@ -1,3 +1,4 @@
+import { File as NodeFile } from 'node:buffer';
 import { http, HttpResponse } from 'msw';
 
 import { buildAuthResponse } from '@/test/factories';
@@ -6,6 +7,23 @@ import { createLocalStorageChapterAdminGateway } from '@entities/chapter/api/adm
 import { createLocalStorageChapterAnalyticsGateway } from '@entities/chapter/api/admin/localStorageChapterAnalyticsGateway';
 import { createLocalStorageChapterPublicGateway } from '@entities/chapter/api/admin/localStorageChapterPublicGateway';
 import type { ChapterMetricsFilter, ChapterStatus, CreateChapterRequest, MetricsGranularity, UpdateChapterRequest } from '@entities/chapter';
+
+// Undici valida os arquivos multipart com File do Node. O jsdom usa outro
+// construtor para inputs. Restaure-o quando a última leitura terminar.
+let activeUploads = 0;
+let browserFile: typeof File;
+
+async function readUpload(request: Request) {
+    if (activeUploads++ === 0) {
+        browserFile = globalThis.File;
+        Object.assign(globalThis, { File: NodeFile });
+    }
+    try {
+        return await request.formData();
+    } finally {
+        if (--activeUploads === 0) globalThis.File = browserFile;
+    }
+}
 
 const wrap = <T>(data: T) => ({ data, success: true });
 
@@ -266,7 +284,7 @@ export const handlers = [
     }),
 
     http.post('*/api/media/upload', async ({ request }) => {
-        const formData = await request.formData();
+        const formData = await readUpload(request);
         const scope = String(formData.get('scope') ?? 'AVATAR').toLowerCase();
         const explicitName = formData.get('filename');
         const file = formData.get('file') as { name?: string; size?: number; type?: string } | null;
