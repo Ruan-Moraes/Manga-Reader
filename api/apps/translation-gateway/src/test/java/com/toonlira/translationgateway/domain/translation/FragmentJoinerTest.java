@@ -34,6 +34,19 @@ class FragmentJoinerTest {
     }
 
     @Test
+    void providerGetsContinuousOrderEvenAfterMultipleJoins() {
+        for (var original : List.of(request("ja", "あ", "ら", "大丈夫?", "え", "え", "次です"),
+            request("zh-Hant", "你", "好", "你好嗎"), request("ko", "안", "녕", "하세요"))) {
+            var joined = FragmentJoiner.of(original).request();
+            assertThat(joined.regions()).hasSizeLessThan(original.regions().size());
+            new TranslationValidator(java.util.Set.of(original.pair())).validateRequest(joined);
+            for (var region : joined.regions()) {
+                assertThat(original.regions()).extracting(TranslationRequest.Region::id).contains(region.id());
+            }
+        }
+    }
+
+    @Test
     void wordsLonelySyllablesApartSpacedScriptsAndPunctuationAreLeftAlone() {
         // Not consecutive in reading order, a lone fragment, real words, digits and punctuation only.
         for (var request : List.of(request("ja", "あ", "大丈夫?", "ら"), request("ja", "あ"), request("ja", "まあね", "うん"),

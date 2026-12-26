@@ -95,8 +95,8 @@
       "font" : 13,
       "residualInk" : 1
     }, {
-      "overflow" : true,
-      "font" : 0,
+      "overflow" : false,
+      "font" : 12,
       "residualInk" : 0
     } ]
   }

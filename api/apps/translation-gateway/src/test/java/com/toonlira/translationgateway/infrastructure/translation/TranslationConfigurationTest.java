@@ -32,7 +32,7 @@ class TranslationConfigurationTest {
         var factory = mock(TranslationClientFactory.class);
         var environment = new MockEnvironment();
         environment.setActiveProfiles("worker");
-        assertThatThrownBy(() -> new TranslationConfiguration().translationPort(properties, environment, factory))
+        assertThatThrownBy(() -> new TranslationConfiguration(cents -> actual -> {}).translationPort(properties, environment, factory))
             .isInstanceOf(IllegalStateException.class).hasMessage("Translation enabled pairs are invalid");
         verify(factory, never()).create();
     }
@@ -49,7 +49,7 @@ class TranslationConfigurationTest {
         when(factory.create()).thenReturn(mock(TranslationServiceClient.class));
         var environment = new MockEnvironment();
         environment.setActiveProfiles("worker");
-        assertThat(new TranslationConfiguration().translationPort(properties, environment, factory))
+        assertThat(new TranslationConfiguration(cents -> actual -> {}).translationPort(properties, environment, factory))
             .isInstanceOf(CloudTranslationAdapter.class);
         verify(factory).create();
     }
@@ -67,7 +67,7 @@ class TranslationConfigurationTest {
         var environment = new MockEnvironment();
         environment.setActiveProfiles("worker");
 
-        assertThatThrownBy(() -> new TranslationConfiguration().translationPort(properties, environment, factory))
+        assertThatThrownBy(() -> new TranslationConfiguration(cents -> actual -> {}).translationPort(properties, environment, factory))
             .isInstanceOf(IllegalStateException.class);
         verify(factory, never()).create();
     }
@@ -79,7 +79,7 @@ class TranslationConfigurationTest {
         var environment = new MockEnvironment().withProperty("spring.profiles.active", "worker");
         environment.setActiveProfiles("worker");
 
-        var port = new TranslationConfiguration().translationPort(properties, environment, factory);
+        var port = new TranslationConfiguration(cents -> actual -> {}).translationPort(properties, environment, factory);
 
         assertThatThrownBy(() -> port.translate(new TranslationRequest(UUID.randomUUID(),
             new LanguagePair("en", "pt-BR"), List.of()))).isInstanceOf(IllegalStateException.class);
@@ -95,7 +95,7 @@ class TranslationConfigurationTest {
         var environment = new MockEnvironment();
         environment.setActiveProfiles("worker");
 
-        assertThatThrownBy(() -> new TranslationConfiguration().translationPort(properties, environment, factory))
+        assertThatThrownBy(() -> new TranslationConfiguration(cents -> actual -> {}).translationPort(properties, environment, factory))
             .isInstanceOf(IllegalStateException.class);
         verify(factory, never()).create();
     }
@@ -107,12 +107,12 @@ class TranslationConfigurationTest {
         worker.setActiveProfiles("worker");
         var defaults = refineProperties();
         defaults.getTranslation().getRefine().setMode(GatewayProperties.Translation.Refine.Mode.DISABLED);
-        assertThat(new TranslationConfiguration().translationRefiner(defaults, worker, factory)).isSameAs(TranslationRefinerPort.NONE);
-        assertThat(new TranslationConfiguration().translationRefiner(refineProperties(), new MockEnvironment(), factory))
+        assertThat(new TranslationConfiguration(cents -> actual -> {}).translationRefiner(defaults, worker, factory)).isSameAs(TranslationRefinerPort.NONE);
+        assertThat(new TranslationConfiguration(cents -> actual -> {}).translationRefiner(refineProperties(), new MockEnvironment(), factory))
             .isSameAs(TranslationRefinerPort.NONE);
         var translationOff = refineProperties();
         translationOff.getTranslation().setMode(GatewayProperties.Translation.Mode.DISABLED);
-        assertThat(new TranslationConfiguration().translationRefiner(translationOff, worker, factory)).isSameAs(TranslationRefinerPort.NONE);
+        assertThat(new TranslationConfiguration(cents -> actual -> {}).translationRefiner(translationOff, worker, factory)).isSameAs(TranslationRefinerPort.NONE);
         verify(factory, never()).create(any(), any(), any(), any());
         assertThat(new GatewayProperties().getTranslation().getRefine().getMode())
             .isEqualTo(GatewayProperties.Translation.Refine.Mode.DISABLED);
@@ -125,7 +125,7 @@ class TranslationConfigurationTest {
         var worker = new MockEnvironment();
         worker.setActiveProfiles("worker");
 
-        var refiner = new TranslationConfiguration().translationRefiner(refineProperties(), worker, factory);
+        var refiner = new TranslationConfiguration(cents -> actual -> {}).translationRefiner(refineProperties(), worker, factory);
 
         assertThat(refiner).isInstanceOf(GeminiTranslationRefiner.class);
         verify(factory).create("test-project", "us", "gemini-3.8-flash", Duration.ofSeconds(20));
@@ -138,14 +138,16 @@ class TranslationConfigurationTest {
         worker.setActiveProfiles("worker");
         var badModel = refineProperties();
         badModel.getTranslation().getRefine().setModel("../other");
+        var unpricedModel = refineProperties();
+        unpricedModel.getTranslation().getRefine().setModel("gemini-other");
         var badTimeout = refineProperties();
         badTimeout.getTranslation().getRefine().setTimeout(Duration.ofMinutes(5));
         var badBudget = refineProperties();
         badBudget.getTranslation().getRefine().setMaxChars(0);
         var badLocation = refineProperties();
         badLocation.getTranslation().getRefine().setLocation("");
-        for (var properties : List.of(badModel, badTimeout, badBudget, badLocation)) {
-            assertThatThrownBy(() -> new TranslationConfiguration().translationRefiner(properties, worker, factory))
+        for (var properties : List.of(badModel, unpricedModel, badTimeout, badBudget, badLocation)) {
+            assertThatThrownBy(() -> new TranslationConfiguration(cents -> actual -> {}).translationRefiner(properties, worker, factory))
                 .isInstanceOf(IllegalStateException.class).hasMessage("Translation refine configuration is invalid");
         }
         verify(factory, never()).create(any(), any(), any(), any());

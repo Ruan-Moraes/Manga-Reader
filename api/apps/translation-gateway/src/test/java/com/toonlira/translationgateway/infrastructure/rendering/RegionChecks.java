@@ -71,6 +71,10 @@ final class RegionChecks {
      * new text itself, drawn over the old position, is not.
      */
     static int residualInk(BufferedImage before, BufferedImage after, Rectangle region) {
+        return residualInk(before, after, region, List.of());
+    }
+
+    static int residualInk(BufferedImage before, BufferedImage after, Rectangle region, List<Rectangle> verifiedArt) {
         int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, maxX = -1, maxY = -1;
         var area = region.intersection(new Rectangle(0, 0, before.getWidth(), before.getHeight()));
         for (int y = area.y; y < area.y + area.height; y++) for (int x = area.x; x < area.x + area.width; x++) {
@@ -82,7 +86,11 @@ final class RegionChecks {
         for (int y = area.y; y < area.y + area.height; y++) for (int x = area.x; x < area.x + area.width; x++) {
             // A few pixels of slack: new strokes that land exactly on old ones were ink already and do not mark the box.
             boolean insideNewText = maxX >= 0 && x >= minX - SLACK && x <= maxX + SLACK && y >= minY - SLACK && y <= maxY + SLACK;
-            if (!insideNewText && ink(before.getRGB(x, y)) && ink(after.getRGB(x, y))) residual++;
+            if (!insideNewText && ink(before.getRGB(x, y)) && ink(after.getRGB(x, y))) {
+                boolean art = false;
+                for (var frame : verifiedArt) if (frame.contains(x, y)) art = true;
+                if (!art) residual++;
+            }
         }
         return residual;
     }

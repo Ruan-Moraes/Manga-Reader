@@ -14,6 +14,7 @@ import com.toonlira.translationgateway.domain.GatewayException;
 import com.toonlira.translationgateway.domain.OcrGeometry;
 import com.toonlira.translationgateway.domain.OcrManifest;
 import com.toonlira.translationgateway.domain.OcrParagraph;
+import java.awt.image.BufferedImage;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -26,6 +27,10 @@ public final class VisionResponseMapper {
     }
 
     public List<OcrParagraph> mapParagraphs(BatchAnnotateImagesResponse batch, Context command) {
+        return mapParagraphs(batch, command, null);
+    }
+
+    public List<OcrParagraph> mapParagraphs(BatchAnnotateImagesResponse batch, Context command, BufferedImage raster) {
         if (batch == null || batch.getSerializedSize() > MAX_RESPONSE_BYTES || batch.getResponsesCount() != 1) invalid();
         var response = batch.getResponses(0);
         if (response.hasError() && response.getError().getCode() != 0) {
@@ -41,13 +46,15 @@ public final class VisionResponseMapper {
         if (page.getWidth() != command.widthPx() || page.getHeight() != command.heightPx()) invalid();
         var regions = new ArrayList<OcrParagraph>();
         var seen = new HashSet<RegionContent>();
-        int paragraphCount = 0;
+        // Optional segmentation must not crowd later provider paragraphs out of the manifest.
+        int spare = MAX_REGIONS;
+        for (var block : page.getBlocksList()) spare -= block.getParagraphsCount();
+        if (spare < 0) invalid();
         int totalText = 0;
         boolean hasText = !annotation.getText().isBlank() || response.getTextAnnotationsCount() != 0;
         for (int blockIndex = 0; blockIndex < page.getBlocksCount(); blockIndex++) {
             var block = page.getBlocks(blockIndex);
             for (int paragraphIndex = 0; paragraphIndex < block.getParagraphsCount(); paragraphIndex++) {
-                if (++paragraphCount > MAX_REGIONS) invalid();
                 var paragraph = block.getParagraphs(paragraphIndex);
                 var words = new ArrayList<OcrParagraph.Word>();
                 var text = text(paragraph, words, command);
@@ -56,11 +63,15 @@ public final class VisionResponseMapper {
                 hasText |= !text.isBlank();
                 var polygon = polygon(paragraph.getBoundingBox(), command);
                 if (text.isBlank() || !OcrGeometry.valid(polygon)) continue;
-                if (!seen.add(new RegionContent(text, polygon))) continue;
                 // Structural position (not the text) gives stable opaque IDs within the job.
                 var identity = command.operationRef() + ":vision:0:" + blockIndex + ":" + paragraphIndex;
                 var id = UUID.nameUUIDFromBytes(identity.getBytes(StandardCharsets.UTF_8));
-                regions.add(new OcrParagraph(new OcrManifest.Region(id, regions.size(), text, polygon), words));
+                var mapped = new OcrParagraph(new OcrManifest.Region(id, regions.size(), text, polygon), words);
+                mapped = VisionFrameEdge.correct(mapped, paragraph, command, raster);
+                if (!seen.add(new RegionContent(mapped.region().sourceText(), mapped.region().polygon()))) continue;
+                var parts = spare > 0 ? VisionLineGaps.separate(mapped, paragraph, command) : List.of(mapped);
+                spare -= parts.size() - 1;
+                regions.addAll(parts);
             }
         }
         if (hasText && regions.isEmpty()) invalid();
@@ -106,7 +117,7 @@ public final class VisionResponseMapper {
         });
     }
 
-    private List<OcrManifest.Vertex> polygon(BoundingPoly box, Context command) {
+    static List<OcrManifest.Vertex> polygon(BoundingPoly box, Context command) {
         if (box.getVerticesCount() != 4 || box.getNormalizedVerticesCount() != 0) return List.of();
         return box.getVerticesList().stream().map(vertex -> new OcrManifest.Vertex(
             (double) vertex.getX() / command.widthPx(), (double) vertex.getY() / command.heightPx())).toList();

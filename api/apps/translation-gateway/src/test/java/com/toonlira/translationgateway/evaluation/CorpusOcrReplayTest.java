@@ -4,15 +4,23 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.google.cloud.vision.v1.BatchAnnotateImagesResponse;
 import com.toonlira.translationgateway.domain.OcrManifest;
+import com.toonlira.translationgateway.domain.OcrParagraph;
 import com.toonlira.translationgateway.domain.layout.LayoutBox;
+import com.toonlira.translationgateway.domain.layout.TextBox;
 import com.toonlira.translationgateway.domain.ocr.OcrAssembly;
+import com.toonlira.translationgateway.domain.translation.FragmentJoiner;
+import com.toonlira.translationgateway.domain.translation.LanguagePair;
+import com.toonlira.translationgateway.domain.translation.TranslationRequest;
+import com.toonlira.translationgateway.domain.translation.TranslationValidator;
 import com.toonlira.translationgateway.infrastructure.json.GatewayJsonMapper;
 import com.toonlira.translationgateway.infrastructure.ocr.ClasspathLexicons;
 import com.toonlira.translationgateway.infrastructure.ocr.VisionResponseMapper;
+import java.awt.image.BufferedImage;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
 import javax.imageio.ImageIO;
@@ -27,7 +35,7 @@ import tools.jackson.databind.JsonNode;
  * regions (text and box) must match {@code <page>.regions.json}. Paid re-reading is not replayed.
  * {@code UPDATE_VISUAL_FIXTURES=1} records the current regions as the new baseline: review that diff in the commit.
  */
-class CorpusOcrReplayTest {
+public class CorpusOcrReplayTest {
     private static final Path REPLAY = Path.of("src/test/resources/corpus-replay");
     static final Path CORPUS = Path.of("../../../web/apps/gateway-tester/corpus");
     private static final UUID JOB = new UUID(0, 1);
@@ -49,28 +57,14 @@ class CorpusOcrReplayTest {
         var image = ImageIO.read(CORPUS.resolve(chapterId).resolve(file(chapter, base)).toFile());
         int w = image.getWidth(), h = image.getHeight();
 
-        var response = BatchAnnotateImagesResponse.parseFrom(Files.readAllBytes(vision));
-        var read = new VisionResponseMapper().mapParagraphs(response, new VisionResponseMapper.Context(JOB, w, h));
-        var detections = mapper.readTree(Files.readAllBytes(vision.resolveSibling(base + ".detections.json")));
-        List<LayoutBox> bubbles = null;
-        var texts = new ArrayList<com.toonlira.translationgateway.domain.layout.TextBox>();
-        for (var t : detections.path("texts")) {
-            var box = t.path("box");
-            texts.add(new com.toonlira.translationgateway.domain.layout.TextBox(t.path("id").asText(),
-                com.toonlira.translationgateway.domain.layout.TextBox.Kind.valueOf(t.path("kind").asText()),
-                new LayoutBox(box.get(0).asDouble(), box.get(1).asDouble(), box.get(2).asDouble(), box.get(3).asDouble()),
-                t.path("confidence").asDouble()));
-        }
-        if (!detections.has("failed")) {
-            bubbles = new ArrayList<>();
-            for (var b : detections.path("bubbles")) {
-                var box = b.path("box");
-                bubbles.add(new LayoutBox(box.get(0).asDouble(), box.get(1).asDouble(), box.get(2).asDouble(), box.get(3).asDouble()));
-            }
-        }
-        var regions = OcrAssembly.finish(OcrAssembly.fitTextBoxes(OcrAssembly.group(read, bubbles, language, w, h), texts), language,
-            new ClasspathLexicons().forLanguage(language));
+        var replay = replay(vision, image, language);
+        var regions = replay.regions();
+        var read = replay.paragraphs();
 
+        // Without the detector more single-character fragments survive into the provider request.
+        validateTranslationOrder(language, regions);
+        var proximity = OcrAssembly.group(OcrParagraph.withoutGuesses(read), null, language, w, h);
+        validateTranslationOrder(language, OcrAssembly.finish(proximity, language, new ClasspathLexicons().forLanguage(language)));
         var observed = mapper.createArrayNode();
         for (var region : regions) {
             var node = observed.addObject();
@@ -87,6 +81,45 @@ class CorpusOcrReplayTest {
         var expected = mapper.readTree(Files.readAllBytes(baseline));
         assertThat(texts(observed)).as("region texts of " + chapterId + "/" + base).isEqualTo(texts(expected));
         assertThat(observed).as("region boxes of " + chapterId + "/" + base).isEqualTo(expected);
+    }
+
+    public record Replay(List<OcrParagraph> paragraphs, List<OcrManifest.Region> regions, List<TextBox> texts) { }
+
+    public static Replay replay(Path vision, BufferedImage image, String language) throws Exception {
+        var mapper = GatewayJsonMapper.create();
+        var base = vision.getFileName().toString().replace(".vision.pb", "");
+        int w = image.getWidth(), h = image.getHeight();
+        var response = BatchAnnotateImagesResponse.parseFrom(Files.readAllBytes(vision));
+        var read = new VisionResponseMapper().mapParagraphs(response, new VisionResponseMapper.Context(JOB, w, h), image);
+        var detections = mapper.readTree(Files.readAllBytes(vision.resolveSibling(base + ".detections.json")));
+        List<LayoutBox> bubbles = null;
+        var texts = new ArrayList<TextBox>();
+        for (var t : detections.path("texts")) {
+            var box = t.path("box");
+            texts.add(new TextBox(t.path("id").asText(),
+                TextBox.Kind.valueOf(t.path("kind").asText()),
+                new LayoutBox(box.get(0).asDouble(), box.get(1).asDouble(), box.get(2).asDouble(), box.get(3).asDouble()),
+                t.path("confidence").asDouble()));
+        }
+        if (!detections.has("failed")) {
+            bubbles = new ArrayList<>();
+            for (var b : detections.path("bubbles")) {
+                var box = b.path("box");
+                bubbles.add(new LayoutBox(box.get(0).asDouble(), box.get(1).asDouble(), box.get(2).asDouble(), box.get(3).asDouble()));
+            }
+        }
+        var regions = OcrAssembly.finish(OcrAssembly.fitTextBoxes(OcrAssembly.group(read, bubbles, language, w, h), texts,
+            language, new OcrAssembly.Raster(w, h, image::getRGB)), language,
+            new ClasspathLexicons().forLanguage(language));
+
+        return new Replay(read, regions, texts);
+    }
+
+    private static void validateTranslationOrder(String language, List<OcrManifest.Region> regions) {
+        var pair = new LanguagePair(language, "pt-BR");
+        var request = new TranslationRequest(JOB, pair, regions.stream()
+            .map(r -> new TranslationRequest.Region(r.id(), r.readingOrder(), r.sourceText())).toList());
+        new TranslationValidator(Set.of(pair)).validateRequest(FragmentJoiner.of(request).request());
     }
 
     static JsonNode chapter(tools.jackson.databind.ObjectMapper mapper, String id) throws Exception {

@@ -1,5 +1,6 @@
 package com.toonlira.translationgateway.domain.rendering;
 
+import com.toonlira.translationgateway.domain.layout.LayoutGeometry;
 import com.toonlira.translationgateway.domain.ocr.Lexicon;
 import java.util.HashSet;
 import java.util.Locale;
@@ -102,7 +103,9 @@ public final class CaptionFilter {
             // Free text of one word that is a sound of the language ("shuffle", "Pooof"): a drawn effect too. Single-word
             // speech outside balloons ("Indeed!", "stop!") is not a sound and is still retyped.
             boolean sound = "text_free".equals(kind) && stems(region.sourceText()) == 1 && lexicon.isSound(soundCore(region.sourceText()));
-            if (!"unknown".equals(kind) && !sound) continue;
+            boolean strip = "text_free".equals(kind) && "ja".equals(request.pair().source())
+                && repeatedSoundStrip(region, request);
+            if (!"unknown".equals(kind) && !sound && !strip) continue;
             double x = 0, y = 0;
             for (var vertex : region.polygon()) { x += vertex.x() / region.polygon().size(); y += vertex.y() / region.polygon().size(); }
             double cx = x, cy = y;
@@ -111,6 +114,24 @@ public final class CaptionFilter {
             if (!inBalloon) result.add(region.id());
         }
         return Set.copyOf(result);
+    }
+
+    // A long strip of a repeated katakana unit is part of the drawing. Allow one stray OCR
+    // character at the end, but require four complete repeats and a wide horizontal band.
+    private static boolean repeatedSoundStrip(RenderRequest.Region region, RenderRequest request) {
+        var text = region.sourceText().strip();
+        if (text.length() < 8 || !text.codePoints().allMatch(c -> Character.UnicodeScript.of(c) == Character.UnicodeScript.KATAKANA))
+            return false;
+        var bounds = LayoutGeometry.bounds(region.polygon());
+        double w = (bounds.right() - bounds.left()) * request.source().widthPx();
+        double h = (bounds.bottom() - bounds.top()) * request.source().heightPx();
+        if (w < 5 * h) return false;
+        for (int period = 2; period <= 3; period++) {
+            int repeats = text.length() / period;
+            if (repeats >= 4 && text.length() % period <= 1 && text.startsWith(text.substring(0, period).repeat(repeats)))
+                return true;
+        }
+        return false;
     }
 
     /** The core of the first word of a one-word region (a repeated sound counts as one word). */

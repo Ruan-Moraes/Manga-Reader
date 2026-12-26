@@ -1,5 +1,7 @@
 package com.toonlira.translationgateway.infrastructure.translation;
 
+import com.toonlira.translationgateway.application.port.GcpBudget;
+import com.toonlira.translationgateway.infrastructure.GcpRates;
 import com.google.cloud.translate.v3.TranslateTextRequest;
 import com.google.cloud.translate.v3.TranslateTextResponse;
 import com.google.cloud.translate.v3.TranslationServiceClient;
@@ -31,7 +33,10 @@ public final class CloudTranslationAdapter implements TranslationPort, AutoClose
     private final TranslationEnvelopeCodec codec = new TranslationEnvelopeCodec();
     private final TranslationValidator validator = new TranslationValidator(Set.copyOf(LanguagePair.all()));
 
-    public CloudTranslationAdapter(TranslationServiceClient client, String projectId) {
+    private final GcpBudget budget;
+
+    public CloudTranslationAdapter(TranslationServiceClient client, String projectId, GcpBudget budget) {
+        this.budget = budget;
         if (client == null || projectId == null || !PROJECT.matcher(projectId).matches()) {
             throw new IllegalArgumentException("Invalid translation configuration");
         }
@@ -99,6 +104,7 @@ public final class CloudTranslationAdapter implements TranslationPort, AutoClose
         var rpc = TranslateTextRequest.newBuilder().setParent(parent).setModel(model)
             .setMimeType("text/html").setSourceLanguageCode(request.pair().source())
             .setTargetLanguageCode(request.pair().target()).addContents(content).build();
+        var reservation = budget.reserve(GcpRates.translationReservation(content));
         TranslateTextResponse response;
         try {
             response = client.translateText(rpc);
@@ -109,8 +115,10 @@ public final class CloudTranslationAdapter implements TranslationPort, AutoClose
             || !expectedModel(response.getTranslations(0).getModel())) {
             throw new GatewayException(GatewayErrorCode.TRANSLATION_INVALID_RESPONSE, 422, false);
         }
+        var output = response.getTranslations(0).getTranslatedText();
+        reservation.settle(GcpRates.translation(content, output));
         try {
-            var translated = codec.decode(response.getTranslations(0).getTranslatedText());
+            var translated = codec.decode(output);
             validator.validateResponse(request, translated);
             return codec.restoreProtected(request, translated);
         } catch (TranslationValidationException error) {

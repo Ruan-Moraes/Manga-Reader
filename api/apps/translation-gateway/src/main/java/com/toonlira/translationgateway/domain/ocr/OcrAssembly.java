@@ -1,10 +1,13 @@
 package com.toonlira.translationgateway.domain.ocr;
 
+import com.toonlira.translationgateway.domain.OcrLimits;
 import com.toonlira.translationgateway.domain.OcrManifest;
 import com.toonlira.translationgateway.domain.OcrParagraph;
 import com.toonlira.translationgateway.domain.OcrRegionGrouper;
 import com.toonlira.translationgateway.domain.layout.LayoutBox;
+import com.toonlira.translationgateway.domain.layout.TextBox;
 import java.util.List;
+import java.util.function.IntBinaryOperator;
 
 /**
  * The deterministic part of the OCR stage, shared by the worker and the offline corpus replay: provider paragraphs
@@ -19,9 +22,11 @@ public final class OcrAssembly {
                                                  int widthPx, int heightPx) {
         var kept = OcrParagraph.withoutGuesses(read);
         var paragraphs = bubbles == null ? kept.stream().map(OcrParagraph::region).toList()
-            : OcrRegionGrouper.splitByBubbles(kept, bubbles);
+            : OcrRegionGrouper.splitByBubbles(kept, bubbles, sourceLanguage, widthPx, heightPx);
         return OcrRegionGrouper.group(paragraphs, sourceLanguage, widthPx, heightPx, bubbles);
     }
+
+    public record Raster(int width, int height, IntBinaryOperator rgb) { }
 
     /**
      * A balloon's text box (detector {@code text_bubble}) holding exactly one region, and no part of another, is that
@@ -30,11 +35,17 @@ public final class OcrAssembly {
      * stayed beside the translation, which was also confined to the read columns. Tilted regions keep their own shape.
      */
     public static List<OcrManifest.Region> fitTextBoxes(List<OcrManifest.Region> regions,
-                                                        List<com.toonlira.translationgateway.domain.layout.TextBox> texts) {
+                                                        List<TextBox> texts) {
+        return fitTextBoxes(regions, texts, null, null);
+    }
+
+    public static List<OcrManifest.Region> fitTextBoxes(List<OcrManifest.Region> regions,
+            List<TextBox> texts, String language, Raster page) {
         if (texts == null || texts.isEmpty() || regions.isEmpty()) return regions;
         var result = new java.util.ArrayList<>(regions);
+        int remaining = OcrLimits.MAX_TEXT_TOTAL - regions.stream().mapToInt(r -> r.sourceText().length()).sum();
         for (var text : texts) {
-            if (text.kind() != com.toonlira.translationgateway.domain.layout.TextBox.Kind.text_bubble) continue;
+            if (text.kind() != TextBox.Kind.text_bubble) continue;
             var box = text.bounds();
             int only = -1;
             boolean shared = false;
@@ -57,7 +68,12 @@ public final class OcrAssembly {
             double right = Math.max(bounds[2], box.right()), bottom = Math.max(bounds[3], box.bottom());
             var polygon = List.of(new OcrManifest.Vertex(left, top), new OcrManifest.Vertex(right, top),
                 new OcrManifest.Vertex(right, bottom), new OcrManifest.Vertex(left, bottom));
-            result.set(only, new OcrManifest.Region(region.id(), region.readingOrder(), region.sourceText(), polygon));
+            var source = region.sourceText();
+            if (page != null && "ja".equals(language) && remaining > 0 && source.length() < OcrLimits.MAX_TEXT_PER_REGION) {
+                source = VerticalKanaMark.recover(source, bounds, box, page);
+                remaining -= source.length() - region.sourceText().length();
+            }
+            result.set(only, new OcrManifest.Region(region.id(), region.readingOrder(), source, polygon));
         }
         return List.copyOf(result);
     }

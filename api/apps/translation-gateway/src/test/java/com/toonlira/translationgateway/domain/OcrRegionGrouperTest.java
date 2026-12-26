@@ -86,6 +86,43 @@ class OcrRegionGrouperTest {
     }
 
     @Test
+    void independentLatinLabelsOutsideBalloonsDoNotJoinAdjacentCjkRows() {
+        var heading = region(0, "設定", 100, 100, 240, 130);
+        var label = region(1, "Alpha", 105, 135, 245, 165);
+        var other = region(2, "Beta", 103, 170, 220, 200);
+        var rows = List.of(heading, label, other);
+        assertThat(OcrRegionGrouper.group(rows, "ja", W, H, List.of())).containsExactlyElementsOf(rows);
+        assertThat(OcrRegionGrouper.group(rows, "ja", W, H, List.of(box(80, 70, 280, 230)))).hasSize(1);
+    }
+
+    @Test
+    void repeatedOrSuperimposedEffectsStayTogetherAndSpacedScriptsKeepTheirSeparator() {
+        var sound = region(0, "Tap", 100, 100, 180, 130);
+        var echo = region(1, "Tap", 100, 135, 180, 165);
+        var overlaid = region(1, "音", 105, 105, 165, 135);
+        assertThat(OcrRegionGrouper.group(List.of(sound, echo), "ja", W, H)).hasSize(1);
+        assertThat(OcrRegionGrouper.group(List.of(sound, overlaid), "ja", W, H)).hasSize(1);
+        var next = region(1, "Beta", 100, 135, 180, 165);
+        assertThat(OcrRegionGrouper.group(List.of(sound, next), "ko", W, H).getFirst().sourceText()).isEqualTo("Tap Beta");
+        assertThat(OcrRegionGrouper.group(List.of(sound, next), "zh-Hans", W, H)).hasSize(2);
+    }
+
+    @Test
+    void wideBlankSeparatesUnspacedMixedScriptOnlyOutsideSpeech() {
+        var row = region(0, "ABCと本棚", 50, 100, 260, 130);
+        var free = new OcrParagraph(row, List.of(word("ABC", 50, 100, 130, 130),
+            word("と", 130, 100, 160, 130), word("本棚", 195, 100, 260, 130)));
+        var parts = OcrRegionGrouper.splitByBubbles(List.of(free), List.of(), "ja", W, H);
+        assertThat(parts).extracting(OcrManifest.Region::sourceText).containsExactly("ABCと", "本棚");
+        assertThat(parts.getFirst().polygon().get(1).x()).isEqualTo(.16);
+        assertThat(parts.getLast().polygon().getFirst().x()).isEqualTo(.195);
+        assertThat(OcrRegionGrouper.splitByBubbles(List.of(free), List.of(box(40, 80, 280, 155)), "ja", W, H)).containsExactly(row);
+        assertThat(OcrRegionGrouper.splitByBubbles(List.of(free), List.of(), "en", W, H)).containsExactly(row);
+        // The same normalized gap on a narrow, tall page is too small in pixels.
+        assertThat(OcrRegionGrouper.splitByBubbles(List.of(free), List.of(), "ja", W / 2, H)).containsExactly(row);
+    }
+
+    @Test
     void horizontalCjkLinesJoinTopDownAndKoreanKeepsItsSpaces() {
         var lines = List.of(region(0, "LiveCD,\n", 59, 439, 138, 457), region(1, "てゆーらしい\n", 59, 461, 152, 480),
             region(2, "ですよ\n", 63, 483, 121, 500));

@@ -19,6 +19,8 @@ import com.google.cloud.vision.v1.Word;
 import com.toonlira.translationgateway.application.port.OcrPort;
 import com.toonlira.translationgateway.domain.GatewayErrorCode;
 import com.toonlira.translationgateway.domain.GatewayException;
+import java.awt.Color;
+import java.awt.image.BufferedImage;
 import java.util.UUID;
 import java.util.Arrays;
 import org.junit.jupiter.api.Test;
@@ -35,6 +37,94 @@ class VisionResponseMapperTest {
     @CsvSource({"ja,ja", "en,en", "es,es", "ko,ko", "zh-Hans,zh-Hans", "zh-Hant,zh-Hant", "pt-BR,pt"})
     void mapsOnlyExplicitHints(String language, String hint) {
         assertThat(VisionOcrAdapter.languageHint(language)).isEqualTo(hint);
+    }
+
+    @Test
+    void removesOnlyADoubtfulLeadingFrameAndRebuildsWordAndRegionTogether() {
+        var image = new BufferedImage(100, 200, BufferedImage.TYPE_INT_RGB);
+        var g = image.createGraphics();
+        try {
+            g.setColor(Color.WHITE);
+            g.fillRect(0, 0, 100, 200);
+            g.setColor(Color.BLACK);
+            g.fillRect(0, 50, 100, 3);
+            g.fillRect(16, 29, 2, 21);
+            g.drawLine(16, 26, 7, 18);
+            g.drawLine(17, 26, 28, 18);
+            for (int x = 34; x < 88; x += 14) g.fillRect(x, 30, 6, 20);
+        } finally {
+            g.dispose();
+        }
+        var mapper = new VisionResponseMapper();
+        var raw = framedWord(.59f);
+        var corrected = mapper.mapParagraphs(raw, CONTEXT, image).getFirst();
+        assertThat(corrected.region().sourceText()).isEqualTo("nova");
+        assertThat(corrected.words().getFirst().text()).isEqualTo("nova");
+        assertThat(corrected.words().getFirst().polygon()).isEqualTo(corrected.region().polygon());
+        assertThat(corrected.region().polygon().getFirst().x()).isEqualTo(.30);
+        var unchanged = mapper.mapParagraphs(raw, CONTEXT).getFirst();
+        assertThat(unchanged.region().sourceText()).isEqualTo("xnova");
+        assertThat(corrected.region().id()).isEqualTo(unchanged.region().id());
+        for (float confidence : new float[]{0, .98f}) {
+            assertThat(mapper.mapParagraphs(framedWord(confidence), CONTEXT, image).getFirst().region().sourceText())
+                .isEqualTo("xnova");
+        }
+        for (int y = 26; y < 29; y++) image.setRGB(16, y, Color.BLACK.getRGB());
+        assertThat(mapper.mapParagraphs(raw, CONTEXT, image)).containsExactly(unchanged);
+        for (int y = 27; y < 29; y++) image.setRGB(16, y, Color.WHITE.getRGB());
+        // A crossbar inside the doubtful character is evidence of a real glyph.
+        for (int x = 11; x < 24; x++) image.setRGB(x, 40, Color.BLACK.getRGB());
+        assertThat(mapper.mapParagraphs(raw, CONTEXT, image)).containsExactly(unchanged);
+    }
+
+    private BatchAnnotateImagesResponse framedWord(float confidence) {
+        var word = Word.newBuilder().setBoundingBox(box(10, 20, 86, 50)).setConfidence(.88f);
+        word.addSymbols(Symbol.newBuilder().setText("x").setConfidence(confidence).setBoundingBox(box(10, 20, 30, 50)));
+        int left = 30;
+        for (var letter : "nova".split("")) {
+            word.addSymbols(Symbol.newBuilder().setText(letter).setConfidence(.96f).setBoundingBox(box(left, 20, left + 14, 50)));
+            left += 14;
+        }
+        return response(Paragraph.newBuilder().setBoundingBox(word.getBoundingBox()).addWords(word).build());
+    }
+
+    @Test
+    void separatesOneWordSpanningAGutterWithoutInventingCharacters() {
+        var word = Word.newBuilder().setBoundingBox(box(5, 8, 85, 22)).setConfidence(.91f);
+        for (int x : new int[]{5, 15, 65, 75})
+            word.addSymbols(Symbol.newBuilder().setText(x < 50 ? "a" : "b").setBoundingBox(box(x, 8, x + 10, 22)));
+        var paragraph = Paragraph.newBuilder().setBoundingBox(word.getBoundingBox()).addWords(word).build();
+        var mapper = new VisionResponseMapper();
+        var parts = mapper.mapParagraphs(response(paragraph), CONTEXT);
+        assertThat(parts).hasSize(2).isEqualTo(mapper.mapParagraphs(response(paragraph), CONTEXT));
+        assertThat(parts.getFirst().region().sourceText()).isEqualTo("aa");
+        assertThat(parts.getLast().region().sourceText()).isEqualTo("bb");
+        assertThat(parts.getFirst().region().polygon().get(1).x()).isEqualTo(.25);
+        assertThat(parts.getLast().region().polygon().getFirst().x()).isEqualTo(.65);
+        assertThat(parts.getLast().region().readingOrder()).isOne();
+        assertThat(parts.getFirst().region().id()).isNotEqualTo(parts.getLast().region().id());
+        assertThat(parts.getLast().words().getFirst().confidence()).isEqualTo((double) .91f);
+
+        var full = new Paragraph[1024];
+        full[0] = paragraph;
+        for (int i = 1; i < full.length; i++) full[i] = paragraph("item" + i, box(0, 30, 20, 50));
+        var retained = mapper.mapParagraphs(response(full), CONTEXT);
+        assertThat(retained).hasSize(full.length);
+        assertThat(retained.getFirst().region().sourceText()).isEqualTo("aabb");
+        assertThat(retained.getLast().region().sourceText()).isEqualTo("item1023");
+    }
+
+    @Test
+    void ordinarySpacingMissingGeometryAndDifferentBaselinesAreNotGutters() {
+        for (var third : new BoundingPoly[]{box(30, 8, 40, 22), box(65, 28, 75, 42), BoundingPoly.getDefaultInstance()}) {
+            var word = Word.newBuilder().setBoundingBox(box(5, 8, 85, 42));
+            for (var bounds : new BoundingPoly[]{box(5, 8, 15, 22), box(15, 8, 25, 22), third, box(75, 8, 85, 22)})
+                word.addSymbols(Symbol.newBuilder().setText("A").setBoundingBox(bounds));
+            var paragraph = Paragraph.newBuilder().setBoundingBox(word.getBoundingBox()).addWords(word).build();
+            var parts = new VisionResponseMapper().mapParagraphs(response(paragraph), CONTEXT);
+            assertThat(parts).hasSize(1);
+            assertThat(parts.getFirst().region().sourceText()).isEqualTo("AAAA");
+        }
     }
 
     @Test

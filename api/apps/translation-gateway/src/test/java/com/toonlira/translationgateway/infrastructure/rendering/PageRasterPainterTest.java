@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.toonlira.translationgateway.domain.OcrManifest;
+import com.toonlira.translationgateway.domain.layout.LayoutBox;
 import com.toonlira.translationgateway.domain.rendering.RenderManifest;
 import com.toonlira.translationgateway.domain.rendering.RenderPolicy;
 import com.toonlira.translationgateway.domain.rendering.RenderRequest;
@@ -13,9 +14,17 @@ import com.toonlira.translationgateway.domain.translation.LanguagePair;
 import com.toonlira.translationgateway.domain.translation.TranslationRequest;
 import com.toonlira.translationgateway.domain.translation.TranslationResponse;
 import com.toonlira.translationgateway.domain.translation.TranslationValidator;
+import java.awt.Color;
+import java.awt.font.FontRenderContext;
+import java.awt.font.TextAttribute;
+import java.awt.font.TextLayout;
 import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
+import java.text.AttributedString;
+import java.text.BreakIterator;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -682,6 +691,33 @@ class PageRasterPainterTest {
         assertThat(result.getFirst().fontSizePx()).isLessThan(normal);
     }
 
+    @Test
+    void aShallowCaptionCanUseThePaperInsideItsFrameWithoutClippingAccents() {
+        var strip = CleanBoxPainterTest.rectangle(80 / 360.0, 90 / 220.0, 280 / 360.0, 112 / 220.0);
+        var image = blankPage();
+        outline(image, 72, 85, 288, 117, 0xff202020);
+        var before = copy(image);
+        var result = painter.paint(image, request("pt-BR",
+            "Atenção aos horários de saída e às condições da viagem", strip, "Next train"));
+        assertThat(result.getFirst().overflow()).isFalse();
+        assertThat(result.getFirst().fontSizePx()).isGreaterThanOrEqualTo(10);
+        for (int y = 0; y < HEIGHT; y++) for (int x = 0; x < WIDTH; x++)
+            if (x <= 72 || x >= 288 || y <= 85 || y >= 117)
+                assertThat(image.getRGB(x, y)).isEqualTo(before.getRGB(x, y));
+    }
+
+    @Test
+    void aCaptionThatWouldNeedTinyTypeKeepsItsOriginalAndFrame() {
+        var strip = CleanBoxPainterTest.rectangle(80 / 360.0, 90 / 220.0, 280 / 360.0, 112 / 220.0);
+        var image = blankPage();
+        outline(image, 72, 85, 288, 117, 0xff202020);
+        var before = copy(image);
+        var result = painter.paint(image, request("pt-BR",
+            "Atenção aos horários de saída e às condições da viagem", strip, "Go"));
+        assertThat(result.getFirst().overflow()).isTrue();
+        assertThat(RegionChecks.changedOutside(before, image, List.of())).isZero();
+    }
+
     private static BufferedImage blankPage() {
         var page = new BufferedImage(360, 220, BufferedImage.TYPE_INT_ARGB);
         for (int y = 0; y < 220; y++) for (int x = 0; x < 360; x++) page.setRGB(x, y, 0xffffffff);
@@ -1029,5 +1065,114 @@ class PageRasterPainterTest {
         var path = shape(polygon);
         for (int y = 0; y < HEIGHT; y++) for (int x = 0; x < WIDTH; x++)
             if (!path.contains(x + .5, y + .5)) assertThat(image.getRGB(x, y)).isEqualTo(original);
+    }
+
+    @Test
+    void compactLeadingRecoversSmallTextInsideTheSameFrame() {
+        var image = blankPage();
+        RegionChecks.outline(image, 96, 76, 254, 144);
+        RegionChecks.bars(image, 130, 94, 207, 110);
+        var before = copy(image);
+        var box = CleanBoxPainterTest.rectangle(100 / 360.0, 80 / 220.0, 250 / 360.0, 140 / 220.0);
+        var result = painter.paint(image, request("pt-BR", "Água\npara\nhoje", box, "Water"));
+        assertThat(result.getFirst().fontSizePx()).isGreaterThanOrEqualTo(15);
+        assertThat(RegionChecks.changedOutside(before, image, List.of(RegionChecks.bounds(box, WIDTH, HEIGHT)))).isZero();
+    }
+
+    @Test
+    void compactLeadingDoesNotRemoveAnExplicitEmptyLine() {
+        var image = blankPage();
+        RegionChecks.outline(image, 96, 76, 254, 144);
+        RegionChecks.bars(image, 130, 94, 207, 110);
+        var box = CleanBoxPainterTest.rectangle(100 / 360.0, 80 / 220.0, 250 / 360.0, 140 / 220.0);
+        var result = painter.paint(image, request("pt-BR", "Água\n\nhoje", box, "Water"));
+        assertThat(result.getFirst().fontSizePx()).isBetween(12, 14);
+    }
+
+    @Test
+    void isolatedHeadingUsesDisplaySizeButSpeechKeepsItsCeiling() {
+        var box = CleanBoxPainterTest.rectangle(.05, .05, .95, .40);
+        var request = request("pt-BR", "Mar", box, "海");
+        var page = blankPage();
+        RegionChecks.bars(page, 58, 23, 290, 72);
+        var heading = painter.paint(copy(page), request).getFirst();
+        assertThat(heading.fontSizePx()).isGreaterThan(request.policy().maximumFontPx())
+            .isLessThanOrEqualTo(request.policy().largestFontPx());
+
+        var balloon = request.withBubbles(List.of(new LayoutBox(0, 0, 1, .5)));
+        assertThat(painter.paint(copy(page), balloon).getFirst().fontSizePx())
+            .isEqualTo(request.policy().maximumFontPx());
+    }
+
+    @Test
+    void tallBalloonCanUseMoreLinesWithoutTouchingItsBorder() {
+        var page = blankPage();
+        var graphics = page.createGraphics();
+        graphics.setColor(Color.BLACK);
+        graphics.drawOval(110, 15, 130, 180);
+        graphics.dispose();
+        RegionChecks.bars(page, 150, 52, 200, 160);
+        var before = copy(page);
+        var box = CleanBoxPainterTest.rectangle(138 / 360.0, 41 / 220.0, 212 / 360.0, 169 / 220.0);
+        var request = RegionChecks.request(page, "ja", List.of(new RegionChecks.Text("本当だね", "Perfeitamente normal!", box)))
+            .withBubbles(List.of(new LayoutBox(.29, .05, .69, .91)));
+        var result = painter.paint(page, request).getFirst();
+        assertThat(result.fontSizePx()).isGreaterThanOrEqualTo(20);
+        for (int y = 0; y < HEIGHT; y++) for (int x = 0; x < WIDTH; x++)
+            if (before.getRGB(x, y) == 0xff000000 && (x < 138 || x >= 212 || y < 41 || y >= 169))
+                assertThat(page.getRGB(x, y)).isEqualTo(before.getRGB(x, y));
+    }
+
+    @ParameterizedTest
+    @MethodSource("lineEndings")
+    void balancesOnlyShortEndingsWithRoomForAWholeWord(String upper, String lower, String expectedFirst) {
+        var context = new FontRenderContext(null, true, true);
+        var paragraph = upper + lower;
+        var text = new AttributedString(paragraph);
+        text.addAttribute(TextAttribute.FONT, FONTS.fontFor("pt-BR", 24));
+        var breaks = new UnbrokenSpanBreaks(BreakIterator.getLineInstance(Locale.forLanguageTag("pt-BR")));
+        breaks.setText(text.getIterator());
+        var lines = new ArrayList<>(List.of(
+            new TextLayout(text.getIterator(null, 0, upper.length()), context),
+            new TextLayout(text.getIterator(null, upper.length(), paragraph.length()), context)));
+        PageRasterPainter.balanceLines(lines, 0, paragraph, text, breaks);
+        assertThat(lines).hasSize(2);
+        assertThat(lines.getFirst().getCharacterCount()).isEqualTo(expectedFirst.length());
+        assertThat(lines.getLast().getCharacterCount()).isEqualTo(paragraph.length() - expectedFirst.length());
+    }
+
+    static Stream<Arguments> lineEndings() {
+        return Stream.of(
+            Arguments.of("Vamos andar ", "já!", "Vamos "),
+            Arguments.of("Vamos andar ", "amanhã!", "Vamos andar "),
+            Arguments.of("A demonstração ", "é", "A demonstração "),
+            Arguments.of("https://example.org/teste ", "já!", "https://example.org/teste "));
+    }
+
+    @Test
+    void balancesThreeLinesWithoutBorrowingFromAnotherParagraph() {
+        var context = new FontRenderContext(null, true, true);
+        var paragraph = "Caminhos muito bem iluminados de madrugada";
+        var text = new AttributedString(paragraph);
+        text.addAttribute(TextAttribute.FONT, FONTS.fontFor("pt-BR", 24));
+        var breaks = new UnbrokenSpanBreaks(BreakIterator.getLineInstance(Locale.forLanguageTag("pt-BR")));
+        breaks.setText(text.getIterator());
+        var lines = new ArrayList<TextLayout>();
+        int start = 0;
+        for (String part : List.of("Caminhos muito ", "bem iluminados ", "de ", "madrugada")) {
+            lines.add(new TextLayout(text.getIterator(null, start, start + part.length()), context));
+            start += part.length();
+        }
+        var original = List.copyOf(lines);
+        String rest = paragraph.substring("Caminhos muito ".length());
+        var remaining = new AttributedString(text.getIterator(), paragraph.length() - rest.length(), paragraph.length());
+        breaks.setText(remaining.getIterator());
+        PageRasterPainter.balanceLines(lines, 1, rest, remaining, breaks);
+        assertThat(lines).containsExactlyElementsOf(original);
+        breaks.setText(text.getIterator());
+        PageRasterPainter.balanceLines(lines, 0, paragraph, text, breaks);
+        assertThat(lines).extracting(TextLayout::getCharacterCount).containsExactly(
+            "Caminhos ".length(), "muito bem ".length(), "iluminados de ".length(), "madrugada".length());
+        assertThat(lines.getLast()).isSameAs(original.getLast());
     }
 }

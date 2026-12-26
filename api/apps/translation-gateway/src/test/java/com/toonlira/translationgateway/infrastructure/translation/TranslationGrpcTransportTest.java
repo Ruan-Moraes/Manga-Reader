@@ -29,7 +29,7 @@ class TranslationGrpcTransportTest {
     @ValueSource(strings = {"zh-Hans", "zh-Hant", "pt-BR"})
     void sendsOneWholePageUsingTheExplicitGlobalModel(String target) throws Exception {
         try (var server = new FakeTranslationServer();
-             var adapter = new CloudTranslationAdapter(server.client(DEADLINE), "test-project")) {
+             var adapter = new CloudTranslationAdapter(server.client(DEADLINE), "test-project", cents -> actual -> {})) {
             var request = request(target);
             var result = adapter.translate(request);
             assertThat(server.calls).hasValue(1);
@@ -51,7 +51,7 @@ class TranslationGrpcTransportTest {
     @Test
     void unavailableDoesNotRetryOrLeakTheRawResponse(CapturedOutput output) throws Exception {
         try (var server = new FakeTranslationServer();
-             var adapter = new CloudTranslationAdapter(server.client(DEADLINE), "test-project")) {
+             var adapter = new CloudTranslationAdapter(server.client(DEADLINE), "test-project", cents -> actual -> {})) {
             server.handler = (request, observer) -> observer.onError(Status.UNAVAILABLE
                 .withDescription(SECRET).asRuntimeException());
             assertCode(() -> adapter.translate(request("pt-BR")), GatewayErrorCode.TRANSLATION_UNAVAILABLE);
@@ -63,7 +63,7 @@ class TranslationGrpcTransportTest {
     @Test
     void acceptedButUnansweredCallTimesOutWithoutAnotherAttempt() throws Exception {
         try (var server = new FakeTranslationServer();
-             var adapter = new CloudTranslationAdapter(server.client(Duration.ofSeconds(1)), "test-project")) {
+             var adapter = new CloudTranslationAdapter(server.client(Duration.ofSeconds(1)), "test-project", cents -> actual -> {})) {
             server.handler = (request, observer) -> { /* Accepted response intentionally withheld. */ };
             assertCode(() -> adapter.translate(request("pt-BR")), GatewayErrorCode.TRANSLATION_UNAVAILABLE);
             assertThat(server.calls).hasValue(1);
@@ -73,7 +73,7 @@ class TranslationGrpcTransportTest {
     @Test
     void invalidResponseFailsWithoutRetryOrModelFallback() throws Exception {
         try (var server = new FakeTranslationServer();
-             var adapter = new CloudTranslationAdapter(server.client(DEADLINE), "test-project")) {
+             var adapter = new CloudTranslationAdapter(server.client(DEADLINE), "test-project", cents -> actual -> {})) {
             server.handler = (request, observer) -> {
                 var response = TranslateTextResponse.newBuilder();
                 response.addTranslationsBuilder().setModel("projects/test-project/locations/global/models/general/nmt")
@@ -89,7 +89,7 @@ class TranslationGrpcTransportTest {
     @Test
     void oversizedTransportResponseFailsWithoutRetry() throws Exception {
         try (var server = new FakeTranslationServer();
-             var adapter = new CloudTranslationAdapter(server.client(DEADLINE), "test-project")) {
+             var adapter = new CloudTranslationAdapter(server.client(DEADLINE), "test-project", cents -> actual -> {})) {
             server.handler = (request, observer) -> {
                 var response = TranslateTextResponse.newBuilder();
                 response.addTranslationsBuilder().setModel(request.getModel())
@@ -105,7 +105,7 @@ class TranslationGrpcTransportTest {
     @Test
     void emptyOrOversizedInputNeverReachesTheTransport() throws Exception {
         try (var server = new FakeTranslationServer();
-             var adapter = new CloudTranslationAdapter(server.client(DEADLINE), "test-project")) {
+             var adapter = new CloudTranslationAdapter(server.client(DEADLINE), "test-project", cents -> actual -> {})) {
             var pair = new LanguagePair("en", "pt-BR");
             assertThat(adapter.translate(new TranslationRequest(UUID.randomUUID(), pair, List.of())).regions()).isEmpty();
             var regions = IntStream.range(0, 8)
@@ -118,7 +118,7 @@ class TranslationGrpcTransportTest {
 
     @Test
     void permitsExactlyThirtyThousandCodepointsIncludingMarkersAndRejectsTheNextBeforeRpc() throws Exception {
-        try (var server = new FakeTranslationServer(); var adapter = new CloudTranslationAdapter(server.client(DEADLINE), "test-project")) {
+        try (var server = new FakeTranslationServer(); var adapter = new CloudTranslationAdapter(server.client(DEADLINE), "test-project", cents -> actual -> {})) {
             var regions = IntStream.range(0, 8).mapToObj(index -> new TranslationRequest.Region(UUID.randomUUID(), index,
                 "x".repeat(index == 0 ? 3695 : 3690))).toList();
             var page = new TranslationRequest(UUID.randomUUID(), new LanguagePair("en", "pt-BR"), regions);
@@ -137,7 +137,7 @@ class TranslationGrpcTransportTest {
 
     @Test
     void measuresEscapedHtmlRatherThanOnlyVisibleSourceText() throws Exception {
-        try (var server = new FakeTranslationServer(); var adapter = new CloudTranslationAdapter(server.client(DEADLINE), "test-project")) {
+        try (var server = new FakeTranslationServer(); var adapter = new CloudTranslationAdapter(server.client(DEADLINE), "test-project", cents -> actual -> {})) {
             // One letter per region: a region of symbols only never reaches the provider (it keeps its text).
             var regions = IntStream.range(0, 8).mapToObj(index -> new TranslationRequest.Region(UUID.randomUUID(), index, "a" + "&".repeat(749))).toList();
             assertThat(regions.stream().mapToInt(region -> region.sourceText().length()).sum()).isEqualTo(6000);
@@ -149,7 +149,7 @@ class TranslationGrpcTransportTest {
 
     @Test
     void countsSupplementaryUnicodeAsCodepointsWithoutDiscardingText() throws Exception {
-        try (var server = new FakeTranslationServer(); var adapter = new CloudTranslationAdapter(server.client(DEADLINE), "test-project")) {
+        try (var server = new FakeTranslationServer(); var adapter = new CloudTranslationAdapter(server.client(DEADLINE), "test-project", cents -> actual -> {})) {
             // One letter per region: a region of emoji only never reaches the provider (it keeps its text).
             var regions = IntStream.range(0, 8).mapToObj(index -> new TranslationRequest.Region(UUID.randomUUID(), index, "a" + "😀".repeat(1899))).toList();
             var translated = adapter.translate(new TranslationRequest(UUID.randomUUID(), new LanguagePair("en", "pt-BR"), regions));

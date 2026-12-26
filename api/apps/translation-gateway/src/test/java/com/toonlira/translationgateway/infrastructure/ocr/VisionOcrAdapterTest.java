@@ -12,7 +12,10 @@ import com.toonlira.translationgateway.application.port.OcrPort;
 import com.toonlira.translationgateway.domain.GatewayErrorCode;
 import com.toonlira.translationgateway.domain.GatewayException;
 import com.toonlira.translationgateway.domain.OcrLimits;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -27,7 +30,7 @@ class VisionOcrAdapterTest {
     void sendsVolatileBytesInlineInOneRegionalOnlineRpcWithoutContentUri(String language, String hint) throws Exception {
         var original = new byte[]{1, 2, 3, 4};
         try (var server = new FakeVisionServer();
-             var adapter = new VisionOcrAdapter(server.client(Duration.ofSeconds(5)), "test-project")) {
+             var adapter = new VisionOcrAdapter(server.client(Duration.ofSeconds(5)), "test-project", cents -> actual -> {})) {
             assertThat(adapter.recognize(original, language, COMMAND.jobRef(), 100, 200)).isEmpty();
             assertThat(server.calls).hasValue(1);
             assertThat(server.lastRequest.getParent()).isEqualTo("projects/test-project/locations/us");
@@ -41,9 +44,28 @@ class VisionOcrAdapterTest {
     }
 
     @Test
+    void checksFramePixelsWithOneRecordedVisionResponse() throws Exception {
+        var path = Path.of("../../../web/apps/gateway-tester/corpus/ubunchu-ja-ch01/p06.png");
+        var bytes = Files.readAllBytes(path);
+        var page = ImageIO.read(path.toFile());
+        var response = BatchAnnotateImagesResponse.parseFrom(
+            Files.readAllBytes(Path.of("src/test/resources/corpus-replay/ubunchu-ja-ch01/p06.vision.pb")));
+        try (var server = new FakeVisionServer();
+             var adapter = new VisionOcrAdapter(server.client(Duration.ofSeconds(5)), "test-project", cents -> actual -> {})) {
+            server.handler = (request, observer) -> {
+                observer.onNext(response);
+                observer.onCompleted();
+            };
+            var read = adapter.recognizeParagraphs(bytes, "ja", COMMAND.jobRef(), page.getWidth(), page.getHeight(), page);
+            assertThat(server.calls).hasValue(1);
+            assertThat(read).extracting(p -> p.region().sourceText().strip()).contains("ubuntu特集").doesNotContain("rubuntu特集");
+        }
+    }
+
+    @Test
     void inlineFailuresNeverRetryOrRetainRawProviderErrors(CapturedOutput output) throws Exception {
         try (var server = new FakeVisionServer();
-             var adapter = new VisionOcrAdapter(server.client(Duration.ofSeconds(2)), "test-project")) {
+             var adapter = new VisionOcrAdapter(server.client(Duration.ofSeconds(2)), "test-project", cents -> actual -> {})) {
             server.handler = (request, observer) -> observer.onError(io.grpc.Status.UNAVAILABLE
                 .withDescription("private-inline-image-and-text").asRuntimeException());
             assertThatThrownBy(() -> adapter.recognize(new byte[]{1}, "ja", COMMAND.jobRef(), 100, 200))
@@ -62,7 +84,7 @@ class VisionOcrAdapterTest {
 
     @Test
     void inlineBoundsAndOperationAreValidatedBeforeCallingTheProvider() throws Exception {
-        try (var server = new FakeVisionServer(); var adapter = new VisionOcrAdapter(server.client(Duration.ofSeconds(2)), "test-project")) {
+        try (var server = new FakeVisionServer(); var adapter = new VisionOcrAdapter(server.client(Duration.ofSeconds(2)), "test-project", cents -> actual -> {})) {
             for (var dimensions : new int[][] {{0, 1}, {1, 0}, {12001, 1}, {1, 12001}, {10000, 8001}})
                 assertThatThrownBy(() -> adapter.recognize(new byte[]{1}, "ja", COMMAND.jobRef(), dimensions[0], dimensions[1]))
                     .isInstanceOfSatisfying(GatewayException.class, error -> assertThat(error.code()).isEqualTo(GatewayErrorCode.OCR_INVALID_MEDIA));
@@ -98,7 +120,7 @@ class VisionOcrAdapterTest {
     @Test
     void neverRetriesTransportFailureAndDoesNotLeakRawErrors(CapturedOutput output) throws Exception {
         try (var server = new FakeVisionServer();
-             var adapter = new VisionOcrAdapter(server.client(Duration.ofSeconds(2)), "test-project")) {
+             var adapter = new VisionOcrAdapter(server.client(Duration.ofSeconds(2)), "test-project", cents -> actual -> {})) {
             server.handler = (request, observer) -> observer.onError(io.grpc.Status.UNAVAILABLE
                 .withDescription("sensitive-provider-response-gs://private-fixtures").asRuntimeException());
             assertUnavailable(adapter);
@@ -110,7 +132,7 @@ class VisionOcrAdapterTest {
     @Test
     void neverRetriesAnAmbiguousTimeout() throws Exception {
         try (var server = new FakeVisionServer();
-             var adapter = new VisionOcrAdapter(server.client(Duration.ofMillis(400)), "test-project")) {
+             var adapter = new VisionOcrAdapter(server.client(Duration.ofMillis(400)), "test-project", cents -> actual -> {})) {
             server.handler = (request, observer) -> { /* Accepted, but response lost. */ };
             assertUnavailable(adapter);
             assertThat(server.calls).hasValue(1);
@@ -120,7 +142,7 @@ class VisionOcrAdapterTest {
     @Test
     void rejectsEmbeddedProviderErrorAndOversizedTransportResponse() throws Exception {
         try (var server = new FakeVisionServer();
-             var adapter = new VisionOcrAdapter(server.client(Duration.ofSeconds(5)), "test-project")) {
+             var adapter = new VisionOcrAdapter(server.client(Duration.ofSeconds(5)), "test-project", cents -> actual -> {})) {
             server.handler = (request, observer) -> {
                 observer.onNext(BatchAnnotateImagesResponse.newBuilder().addResponses(AnnotateImageResponse.newBuilder()
                     .setError(Status.newBuilder().setCode(8).setMessage("raw-provider-error"))).build());

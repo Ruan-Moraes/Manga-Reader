@@ -6,6 +6,7 @@ import static com.toonlira.translationgateway.infrastructure.rendering.RenderPai
 import com.toonlira.translationgateway.domain.rendering.RenderManifest;
 import com.toonlira.translationgateway.domain.rendering.RenderPolicy;
 import com.toonlira.translationgateway.domain.rendering.RenderRequest;
+import com.toonlira.translationgateway.domain.rendering.RenderTextCounts;
 import com.toonlira.translationgateway.domain.rendering.UnchangedText;
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -23,9 +24,11 @@ import java.text.AttributedString;
 import java.text.BreakIterator;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.BitSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 
 /** Explicit local raster compositor, not a bean or worker entry point. Text is inert and fallback is never truncated. */
 public final class PageRasterPainter {
@@ -56,11 +59,22 @@ public final class PageRasterPainter {
     private final BundledRenderingFonts fonts;
     private final CleanBoxPainter boxes = new CleanBoxPainter();
     private final Inpainter inpainter;
+    private final LineObserver observer;
+
+    /** Optional offline diagnostics for the final drawing only. No source or translation text. */
+    interface LineObserver {
+        void record(UUID region, Rectangle2D bounds, boolean insertedHyphen);
+    }
 
     public PageRasterPainter(BundledRenderingFonts fonts) { this(fonts, null); }
 
     /** {@code inpainter} may be null: text over artwork then keeps its original lettering. */
     public PageRasterPainter(BundledRenderingFonts fonts, Inpainter inpainter) {
+        this(fonts, inpainter, null);
+    }
+
+    PageRasterPainter(BundledRenderingFonts fonts, Inpainter inpainter, LineObserver observer) {
+        this.observer = observer;
         if (fonts == null) throw new RenderPaintingException(INVALID_INPUT);
         this.fonts = fonts;
         this.inpainter = inpainter;
@@ -98,7 +112,7 @@ public final class PageRasterPainter {
                     : planFor(region, request, policy.maximumFontPx());
                 if (ordinary == null) {
                     lettering[i] = inpaint[i] = true;
-                    letteringPlans[i] = planLettering(region, request);
+                    letteringPlans[i] = planLettering(region, request, false);
                     continue;
                 }
             }
@@ -158,18 +172,64 @@ public final class PageRasterPainter {
             if (plans[i] != null || preserved[i] || lettering[i] || inpaint[i]) continue;
             plans[i] = compact(image, regions, obstacles, i, plans, request, cap);
         }
+        for (int i = 0; i < plans.length; i++) {
+            if (plans[i] != null && !inpaint[i] && !preserved[i])
+                plans[i] = recomposeSmallText(image, regions, obstacles, plans, i, request, cap);
+        }
         for (int i = 0; i < plans.length; i++) if (lettering[i]) plans[i] = letteringPlans[i];
+        // Reserve both rows before cleanup. A detected frame must never reach rectangular inpainting,
+        // even when the translation cannot be split or the background is unsafe.
+        var divided = new DividedCaption[plans.length];
+        for (int i = 0; i < plans.length; i++) {
+            if (plans[i] == null) continue;
+            var caption = DividedCaption.detect(image, regions.get(i).polygon());
+            if (caption == null) continue;
+            divided[i] = caption;
+            plans[i] = caption.onPaper(image) && isolated(regions, plans, i)
+                ? planDivided(regions.get(i), request, caption, cap) : null;
+        }
+        // The subtitle may overlap the lower edge of a coloured logo. Its two rows are
+        // cleaned independently so the rectangle is never handed to the inpainter.
+        var outlined = new OutlinedRows[plans.length];
+        for (int i = 0; i < plans.length; i++) {
+            if (kept[i] || swallowed[i] || divided[i] != null) continue;
+            var region = regions.get(i);
+            var text = region.region();
+            int logo = -1;
+            if (lettering[i] && plans[i] != null) {
+                for (int j = 0; j < regions.size(); j++) {
+                    if (j != i && preserved[j] && plans[j] == null && OutlinedRows.logo(image, regions.get(j), region)) {
+                        logo = j;
+                        break;
+                    }
+                }
+            }
+            var credits = plans[i] == null && !preserved[i] && !inpaint[i] && region.limit() == null
+                ? OutlinedRows.credits(text.sourceText(), text.translatedText()) : null;
+            if (logo < 0 && credits == null) continue;
+            // Even a failed layout must not send an overlapping rectangle to inpainting.
+            plans[i] = null;
+            if (!isolated(regions, plans, i, logo)) continue;
+            var rows = OutlinedRows.detect(image, region.polygon(), credits != null);
+            if (rows == null) continue;
+            var candidate = planRows(region, request, credits == null ? text.translatedText().strip() : credits,
+                rows.room(0), rows.room(1), region.polygon().bounds(), policy.maximumFontPx(), rows);
+            if (candidate == null) continue;
+            plans[i] = candidate;
+            outlined[i] = rows;
+            if (logo >= 0) kept[logo] = true;
+        }
         // Halo sets are computed on the untouched raster, so no region erases text another one already drew.
         var halos = new ArrayList<List<Integer>>(plans.length);
         for (int i = 0; i < plans.length; i++) {
             var reserved = new ArrayList<RasterPolygon.Bounds>();
             for (int j = 0; j < plans.length; j++) if (j != i && plans[j] != null) reserved.add(plans[j].clipBox());
-            halos.add(plans[i] == null || inpaint[i] ? List.of() : CleanBoxPainter.halo(image, regions.get(i), reserved));
+            halos.add(plans[i] == null || inpaint[i] || divided[i] != null || outlined[i] != null ? List.of() : CleanBoxPainter.halo(image, regions.get(i), reserved));
         }
         // Speech over artwork: the artwork under it is reconstructed before any text is drawn. If that fails the
         // region keeps its original lettering, exactly as without an inpainter.
         for (int i = 0; i < plans.length; i++) {
-            if (!inpaint[i] || plans[i] == null) continue;
+            if (!inpaint[i] || plans[i] == null || divided[i] != null || outlined[i] != null) continue;
             CleanBoxPainter.checkInterrupted();
             var bounds = regions.get(i).polygon().bounds();
             // The text's own corners: a slanted lettering's axis-aligned box is mostly art that must stay.
@@ -179,21 +239,94 @@ public final class PageRasterPainter {
                 quad[2 * v] = vertices.get(v).x() * image.getWidth();
                 quad[2 * v + 1] = vertices.get(v).y() * image.getHeight();
             }
-            if (!inpainter.inpaint(image, new int[]{bounds.left() - INPAINT_MARGIN, bounds.top() - INPAINT_MARGIN,
-                bounds.right() + INPAINT_MARGIN, bounds.bottom() + INPAINT_MARGIN}, quad)) plans[i] = null;
+            int[] box = {bounds.left() - INPAINT_MARGIN, bounds.top() - INPAINT_MARGIN,
+                bounds.right() + INPAINT_MARGIN, bounds.bottom() + INPAINT_MARGIN};
+            var frames = FrameLines.capture(image, box);
+            if (!inpainter.inpaint(image, box, quad)) plans[i] = null;
+            else frames.restore(image);
         }
         for (int i = 0; i < plans.length; i++) {
             CleanBoxPainter.checkInterrupted();
             var region = regions.get(i);
             var plan = plans[i];
+            if (plan == null && divided[i] == null && !preserved[i] && !inpaint[i] && region.limit() != null
+                && !unsupportedControl(region.region().translatedText()) && isolated(regions, plans, i)) {
+                var caption = SteppedCaption.detect(image, region);
+                if (caption != null) {
+                    var candidate = compose(region.region().translatedText().strip(), request.pair().target(),
+                        caption.room(), policy, cap, caption.room(), false, false, readableMinimum(region), false, Spacing.INK_BOUNDS);
+                    if (candidate != null && fitsPolygon(candidate, region.polygon())) {
+                        caption.erase(image, region.polygon());
+                        draw(image, canvas, region, candidate.clipBox(), candidate.lines(), BLACK, 0, 0);
+                        placements.add(new RenderManifest.Placement(region.region().id(), false, candidate.size()));
+                        continue;
+                    }
+                }
+            }
+            if (plan == null && !preserved[i] && !inpaint[i] && divided[i] == null && region.limit() == null
+                && !UnchangedText.unchanged(region.region().sourceText(), region.region().translatedText())
+                && isolated(regions, plans, i)) {
+                var strokes = OverlappingLettering.detect(image, region.polygon(), StrayLetters.reach(region));
+                if (strokes != null) {
+                    var room = strokes.room();
+                    var candidate = compose(region.region().translatedText().strip(), request.pair().target(),
+                        room, policy, cap, room, false, false, readableMinimum(region), false, Spacing.INK_BOUNDS);
+                    if (candidate != null) {
+                        strokes.erase(image);
+                        var original = region.region().sourceText().strip();
+                        if ("ja".equals(request.pair().source()) && original.length() >= 2 && original.length() <= 6
+                            && original.codePoints().allMatch(c -> Character.UnicodeScript.of(c) == Character.UnicodeScript.HIRAGANA)) {
+                            var area = RepeatedLettering.window(region.polygon().bounds(), strokes.rowHeight());
+                            if (clearOfNeighbours(regions, plans, i, -1, area)) RepeatedLettering.erase(image, strokes, area);
+                        }
+                        draw(image, canvas, region, room, candidate.lines(), BLACK, 0, 0);
+                        placements.add(new RenderManifest.Placement(region.region().id(), false, candidate.size()));
+                        continue;
+                    }
+                }
+            }
+            if (plan == null && preserved[i] && !kept[i] && !swallowed[i] && region.limit() == null
+                && !UnchangedText.unchanged(region.region().sourceText(), region.region().translatedText())
+                && isolated(regions, plans, i)) {
+                var heading = FramedHeading.detect(image, region.polygon());
+                if (heading != null) {
+                    var room = heading.room();
+                    var title = compose(region.region().translatedText().strip(), request.pair().target(),
+                        room, policy, cap, room, false, false, readableMinimum(region), false, Spacing.INK_BOUNDS);
+                    if (title != null) {
+                        heading.erase(image);
+                        draw(image, canvas, region, room, title.lines(), BLACK, 0, 0);
+                        placements.add(new RenderManifest.Placement(region.region().id(), false, title.size()));
+                        continue;
+                    }
+                }
+                var candidate = planLettering(region, request, true);
+                if (candidate != null && fitsPolygon(candidate, region.polygon()) && IsolatedLettering.erase(image, region)) {
+                    draw(image, canvas, region, candidate.clipBox(), candidate.lines(), BLACK, 0, 0);
+                    placements.add(new RenderManifest.Placement(region.region().id(), false, candidate.size()));
+                    continue;
+                }
+            }
+            if (!kept[i] && !swallowed[i] && !inpaint[i] && region.limit() == null
+                && (plan == null || plan.size() < readableMinimum(region))) {
+                var label = freeLabel(image, canvas, regions, plans, i, request, cap);
+                if (label != null) { placements.add(label); continue; }
+            }
             if (plan == null) {
                 // Not drawn (no fit, text over artwork, or nothing to replace): the original stays untouched.
                 placements.add(new RenderManifest.Placement(region.region().id(), true, 0, kept[i]));
                 continue;
             }
-            if (inpaint[i]) {
+            if (outlined[i] != null) {
+                outlined[i].erase(image);
+                draw(image, canvas, region, plan.clipBox(), plan.lines(), BLACK, WHITE, 2);
+                outlined[i].protect(image);
+            } else if (divided[i] != null) {
+                divided[i].erase(image);
+                draw(image, canvas, region, plan.clipBox(), plan.lines(), BLACK, 0, 0);
+            } else if (inpaint[i]) {
                 // Over reconstructed artwork: dark lettering with a light outline, readable on any drawing.
-                draw(image, canvas, region.polygon(), plan.clipBox(), plan.lines(), BLACK, WHITE,
+                draw(image, canvas, region, plan.clipBox(), plan.lines(), BLACK, WHITE,
                     lettering[i] ? letteringOutline(plan.size()) : outline(plan.size()));
             } else {
                 var before = snapshot(image, region, plan);
@@ -201,6 +334,12 @@ public final class PageRasterPainter {
                 if (plan.grown()) fillBox(image, plan.clipBox(), region.argb());
                 // Letters of the source the mask kept as art (a stroke running out of the box) go with the others.
                 StrayLetters.erase(image, region, (x, y) -> before.pixel(image, x, y));
+                int current = i;
+                StackedRepeat.erase(image, region.polygon(), region.region().sourceText(),
+                    (x, y) -> before.pixel(image, x, y), area -> !clearOfNeighbours(regions, plans, current, -1, area));
+                OutlinedInitial.erase(image, region.polygon(), region.region().sourceText(), (x, y) -> before.pixel(image, x, y));
+                PairedPunctuation.erase(image, region.polygon(), region.region().sourceText(), region.argb(),
+                    (x, y) -> before.pixel(image, x, y));
                 // Never type over the source lettering: when the flat clean left too much of it where the new text goes
                 // (letters the mask took for art), the region is put back as it was and keeps its original.
                 if (leftover(before, image, region, plan.clipBox()) > MAX_LEFTOVER_INK) {
@@ -208,7 +347,7 @@ public final class PageRasterPainter {
                     placements.add(new RenderManifest.Placement(region.region().id(), true, 0, false));
                     continue;
                 }
-                draw(image, canvas, region.polygon(), plan.clipBox(), plan.lines(), contrast(region.argb()), 0, 0);
+                draw(image, canvas, region, plan.clipBox(), plan.lines(), contrast(region.argb()), 0, 0);
             }
             placements.add(new RenderManifest.Placement(region.region().id(), false, plan.size()));
         }
@@ -224,6 +363,103 @@ public final class PageRasterPainter {
         if (inpainter == null || UnchangedText.unchanged(text.sourceText(), text.translatedText())) return false;
         if (region.mask().screentone() && region.mask().enclosedInk() >= MIN_ENCLOSED_INK) return true;
         return request.captionHints().contains(text.id()) && region.mask().enclosedInk() < MIN_ENCLOSED_INK;
+    }
+
+    private RenderManifest.Placement freeLabel(BufferedImage image, BufferedImage canvas,
+            List<CleanBoxPainter.CleanRegion> regions, Plan[] plans, int i, RenderRequest request, int cap) {
+        var region = regions.get(i);
+        var text = region.region();
+        if (!"ja".equals(request.pair().source()) || UnchangedText.unchanged(text.sourceText(), text.translatedText()))
+            return null;
+        var mask = FreeLettering.detect(image, region);
+        if (mask == null) return null;
+        var room = mask.room(regions, i);
+        if (room == null) return null;
+        for (int j = 0; j < plans.length; j++)
+            if (i != j && plans[j] != null && mask.intersects(plans[j].clipBox(), room)) return null;
+        var label = compose(text.translatedText().strip(), request.pair().target(), room, request.policy(),
+            cap, room, false, mask.outlined(), readableMinimum(region), false, Spacing.INK_BOUNDS);
+        if (label == null) return null;
+        mask.erase(image);
+        draw(image, canvas, region, room, label.lines(), BLACK, WHITE, mask.outlined() ? 2 : 0);
+        return new RenderManifest.Placement(text.id(), false, label.size());
+    }
+
+    private Plan planDivided(CleanBoxPainter.CleanRegion region, RenderRequest request, DividedCaption caption, int cap) {
+        return planRows(region, request, region.region().translatedText().strip(),
+            caption.upper(), caption.lower(), caption.box(), cap, null);
+    }
+
+    private Plan planRows(CleanBoxPainter.CleanRegion region, RenderRequest request, String text,
+                          RasterPolygon.Bounds upper, RasterPolygon.Bounds lower, RasterPolygon.Bounds clip,
+                          int cap, OutlinedRows rows) {
+        boolean heavy = rows != null;
+        var target = request.pair().target();
+        // Bound repeated layout passes to short labels.
+        if (text.chars().filter(c -> c == ' ').count() > 12) return null;
+        int readable = Math.max(request.policy().minimumFontPx(), readableMinimum(region));
+        int minimum = readable;
+        Plan best = null;
+        boolean preferred = false;
+        for (int split = 1; split < text.length() - 1; split++) {
+            if (text.charAt(split) != ' ' || text.charAt(split - 1) == ' ') continue;
+            // Keep a numbered prefix or a quoted title together when both halves remain readable.
+            boolean boundary = heavy && ":”»\"".indexOf(text.charAt(split - 1)) >= 0;
+            if (preferred && !boundary) continue;
+            int floor = boundary && !preferred ? readable : minimum;
+            var top = compose(text.substring(0, split), target, upper, request.policy(), cap,
+                upper, false, heavy, floor, false, Spacing.INK_BOUNDS);
+            if (top == null) continue;
+            var bottom = compose(text.substring(split + 1), target, lower, request.policy(), cap,
+                lower, false, heavy, floor, false, Spacing.INK_BOUNDS);
+            if (bottom == null) continue;
+            if (rows != null) {
+                top = fitWords(rows, text.substring(0, split), target, upper, top, floor);
+                if (top == null) continue;
+                bottom = fitWords(rows, text.substring(split + 1), target, lower, bottom, floor);
+                if (bottom == null) continue;
+            }
+            int size = Math.min(top.size(), bottom.size());
+            var lines = new ArrayList<>(top.lines());
+            lines.addAll(bottom.lines());
+            preferred = boundary;
+            best = new Plan(size, lines, clip, false);
+            minimum = size + 1;
+        }
+        return best;
+    }
+
+    private Plan fitWords(OutlinedRows rows, String text, String target, RasterPolygon.Bounds room, Plan plan, int floor) {
+        String[] words = text.split(" +");
+        if (plan.lines().size() != 1 || words.length == 0) return null;
+        for (int size = plan.size(); size >= floor; size--) {
+            CleanBoxPainter.checkInterrupted();
+            boolean bold = !rows.hasAddress();
+            var font = bold ? fonts.letteringFontFor(target, size) : fonts.fontFor(target, size);
+            var line = new TextLayout(attributed(text, font, bold).getIterator(), FONT_CONTEXT).getBounds();
+            double baseline = (room.top() + room.bottom() - line.getHeight()) / 2 - line.getMinY();
+            int slack = Math.min(6, (int) ((room.bottom() - room.top() - line.getHeight()) / 2));
+            for (int step = 0; step <= 2 * slack; step++) {
+                int dy = step % 2 == 0 ? step / 2 : -(step + 1) / 2;
+                int start = room.left();
+                var placed = new ArrayList<GlyphLine>();
+                for (String word : words) {
+                    if (word.isBlank()) return null;
+                    var glyphs = new TextLayout(attributed(word, font, bold).getIterator(), FONT_CONTEXT);
+                    Shape shape = glyphs.getOutline(AffineTransform.getTranslateInstance(0, baseline));
+                    var b = shape.getBounds();
+                    if (b.isEmpty() || b.y + dy < room.top() || b.y + b.height + dy > room.bottom()) break;
+                    int last = placed.isEmpty() ? room.right() : start + 3 * size;
+                    int x = rows.position(shape, room, start, last, dy);
+                    if (x < 0) break;
+                    var shifted = AffineTransform.getTranslateInstance(x - b.x, dy).createTransformedShape(shape);
+                    placed.add(new GlyphLine(shifted, shifted.getBounds2D(), false));
+                    start = x + b.width + Math.max(3, size / 3);
+                }
+                if (placed.size() == words.length) return new Plan(size, placed, room, false);
+            }
+        }
+        return null;
     }
 
     private Plan plan(CleanBoxPainter.CleanRegion region, RenderRequest request, int maximumFontPx, boolean inpainted) {
@@ -269,9 +505,10 @@ public final class PageRasterPainter {
     /**
      * A shout in the heavy face, filling the original drawing's own box and slanted like it: the box follows the OCR
      * polygon's sides (not the axis-aligned bounds), the text is composed upright in it and rotated by the polygon's
-     * tilt from the nearest axis (at most {@link #MAX_TILT} radians).
+     * tilt from the nearest axis. Isolated strokes must follow their actual slant, with no reconstructed
+     * margin available. The inpainting path limits tilt to {@link #MAX_TILT} radians.
      */
-    private Plan planLettering(CleanBoxPainter.CleanRegion region, RenderRequest request) {
+    private Plan planLettering(CleanBoxPainter.CleanRegion region, RenderRequest request, boolean isolated) {
         var vertices = region.region().polygon();
         int width = request.source().widthPx(), height = request.source().heightPx();
         double[] xs = new double[4], ys = new double[4];
@@ -280,28 +517,36 @@ public final class PageRasterPainter {
         double lengthA = Math.hypot(ax, ay), lengthB = Math.hypot(bx, by);
         double angleA = Math.atan2(ay, ax);
         double tilt = angleA - Math.round(angleA / (Math.PI / 2)) * (Math.PI / 2);
-        if (Math.abs(tilt) < MIN_TILT) tilt = 0;
-        tilt = Math.clamp(tilt, -MAX_TILT, MAX_TILT);
+        if (!isolated && Math.abs(tilt) < MIN_TILT) tilt = 0;
+        if (!isolated) tilt = Math.clamp(tilt, -MAX_TILT, MAX_TILT);
         // Side A runs along x when its angle is nearer the horizontal axis.
         boolean aHorizontal = Math.abs(Math.cos(angleA)) >= Math.abs(Math.sin(angleA));
         double boxWidth = aHorizontal ? lengthA : lengthB, boxHeight = aHorizontal ? lengthB : lengthA;
         double cx = (xs[0] + xs[1] + xs[2] + xs[3]) / 4, cy = (ys[0] + ys[1] + ys[2] + ys[3]) / 4;
-        int padding = request.policy().paddingPx();
+        int padding = isolated ? 0 : request.policy().paddingPx();
         var box = new RasterPolygon.Bounds((int) Math.round(cx - boxWidth / 2) + padding, (int) Math.round(cy - boxHeight / 2) + padding,
             (int) Math.round(cx + boxWidth / 2) - padding, (int) Math.round(cy + boxHeight / 2) - padding);
         var bounds = region.polygon().bounds();
         var clip = new RasterPolygon.Bounds(bounds.left() - INPAINT_MARGIN, bounds.top() - INPAINT_MARGIN,
             bounds.right() + INPAINT_MARGIN, bounds.bottom() + INPAINT_MARGIN);
-        // A title or a big shout keeps its weight on the page: its size may go up to the source letters' own, past the
-        // ceiling that keeps speech balloons even.
-        var upright = compose(region.region().translatedText(), request.pair().target(), box, request.policy(),
-            Math.clamp(sourcePitch(region), request.policy().maximumFontPx(), request.policy().largestFontPx()), clip, false, true, minimumFor(region, request.policy()));
+        Plan upright;
+        var text = region.region().translatedText();
+        var policy = request.policy();
+        if (isolated) {
+            if (text.isBlank() || unsupportedControl(text)) return null;
+            upright = compose(text.strip(), request.pair().target(), box, policy, policy.maximumFontPx(), clip,
+                false, true, readableMinimum(region), false, Spacing.INK_BOUNDS);
+        } else {
+            // A title or big shout may reach the source size, past the ceiling for speech.
+            int maximum = Math.clamp(sourcePitch(region), policy.maximumFontPx(), policy.largestFontPx());
+            upright = compose(text, request.pair().target(), box, policy, maximum, clip, false, true, minimumFor(region, policy));
+        }
         if (upright == null || tilt == 0) return upright;
         var rotate = AffineTransform.getRotateInstance(tilt, cx, cy);
         var lines = new ArrayList<GlyphLine>(upright.lines().size());
         for (var line : upright.lines()) {
             var shape = rotate.createTransformedShape(line.outline());
-            lines.add(new GlyphLine(shape, shape.getBounds2D()));
+            lines.add(new GlyphLine(shape, shape.getBounds2D(), line.insertedHyphen()));
         }
         return new Plan(upright.size(), List.copyOf(lines), clip, false);
     }
@@ -343,7 +588,7 @@ public final class PageRasterPainter {
 
     /**
      * Compact-leading plan in the region's detected balloon grown into flat paper, clear of the other regions' plans;
-     * outside any detected balloon, in its own box.
+     * outside a balloon, try the original box first and then the cleaning halo on clear paper.
      */
     private Plan compact(BufferedImage image, List<CleanBoxPainter.CleanRegion> regions,
                          List<CleanBoxPainter.CleanRegion> obstacles, int i, Plan[] plans,
@@ -355,15 +600,155 @@ public final class PageRasterPainter {
         var start = region.mask().fit(region.polygon().interiorBox(0));
         var box = region.polygon().bounds();
         int limit = Math.max(box.right() - box.left(), box.bottom() - box.top());
-        // Only a detected balloon bounds the room: free text on open paper keeps its own box.
+        // Start free text in its own box.
         var grown = region.limit() == null ? start : BalloonExpansion.expand(image, region, obstacles, claimed, start, limit);
         var padded = new RasterPolygon.Bounds(grown.left() + policy.paddingPx(), grown.top() + policy.paddingPx(),
             grown.right() - policy.paddingPx(), grown.bottom() - policy.paddingPx());
         int minimum = minimumFor(region, policy, true);
         var text = region.region().translatedText();
         var target = request.pair().target();
-        var plan = compose(text, target, padded, policy, cap, grown, !grown.equals(start), false, minimum, false, true);
-        return plan != null ? plan : compose(text, target, padded, policy, cap, grown, !grown.equals(start), false, minimum, true, true);
+        var plan = compose(text, target, padded, policy, cap, grown, !grown.equals(start), false, minimum, false, Spacing.COMPACT);
+        if (plan == null) plan = compose(text, target, padded, policy, cap, grown, !grown.equals(start), false, minimum, true, Spacing.COMPACT);
+        // At a curved balloon edge, shrinking the whole box can discard every row even though
+        // the padded seed retained a safe strip. Fit actual glyphs there without growing the clean.
+        if (plan == null && region.limit() != null && start.left() == start.right() && policy.paddingPx() > 0) {
+            var strip = region.mask().fit(region.polygon().interiorBox(policy.paddingPx()));
+            if (claimed.stream().noneMatch(other -> overlaps(strip, other))) {
+                plan = compose(text, target, strip, policy, cap, strip, false, false,
+                    Math.max(minimum, readableMinimum(region)), false, Spacing.INK_BOUNDS);
+            }
+        }
+        if (plan != null || Math.min(box.right() - box.left(), box.bottom() - box.top()) < policy.minimumFontPx()
+            || region.mask().enclosedInk() < ORDINARY_LETTERING_INK || unsupportedControl(text) || text.isBlank()) return plan;
+
+        // A shallow caption may use the paper up to the cleaning halo. A balloon has its own boundary.
+        // Round the source pitch up for the quality floor, since raster coordinates round to pixels.
+        int readable = readableMinimum(region);
+        if (readable > cap) return null;
+        int reach = region.limit() == null ? CleanBoxPainter.HALO_PX : limit;
+        for (double fraction : SEED_BANDS) {
+            var seed = centralBand(start, fraction);
+            if (seed == null) continue;
+            var room = BalloonExpansion.expand(image, region, obstacles, claimed, seed, reach);
+            if (claimed.stream().anyMatch(other -> overlaps(room, other))) continue;
+            plan = compose(text.strip(), target, room, policy, cap, room, !room.equals(start), false,
+                readable, false, Spacing.INK_BOUNDS);
+            if (plan != null) return plan;
+        }
+        return null;
+    }
+
+    // In a wide, pointed balloon the ends block vertical growth. Start from the middle columns instead.
+    private static RasterPolygon.Bounds centralBand(RasterPolygon.Bounds box, double fraction) {
+        int width = box.right() - box.left();
+        if (width <= box.bottom() - box.top()) return band(box, fraction);
+        int inset = (int) ((1 - fraction) * width / 2);
+        return new RasterPolygon.Bounds(box.left() + inset, box.top(), box.right() - inset, box.bottom());
+    }
+
+    private Plan recomposeSmallText(BufferedImage image, List<CleanBoxPainter.CleanRegion> regions,
+                                    List<CleanBoxPainter.CleanRegion> obstacles, Plan[] plans, int i,
+                                    RenderRequest request, int cap) {
+        var region = regions.get(i);
+        var source = request.source();
+        int readable = RenderTextCounts.readableFontPx(region.region().sourceText(),
+            region.region().polygon(), source.widthPx(), source.heightPx());
+        var current = plans[i];
+        if (current.size() >= readable) return current;
+        var box = region.polygon().bounds();
+        int width = box.right() - box.left(), height = box.bottom() - box.top();
+        var policy = request.policy();
+        // Isolated single-line display type on a cover or credit sheet follows its own lettering.
+        // Only a heading spanning most of the page can use the title ceiling.
+        if (current.size() == cap && current.lines().size() == 1 && request.bubbles().isEmpty()
+            && box.top() < source.heightPx() / 3 && width >= 4 * height && sourcePitch(region) >= height
+            && isolated(regions, plans, i)) {
+            int ceiling = width * 2 >= source.widthPx() ? policy.largestFontPx() : policy.maximumFontPx();
+            var heading = improveSmallText(region, request, current, Math.min(ceiling, readable), current.clipBox(), current.grown());
+            if (heading.lines().size() == 1) return heading;
+        }
+        int target = Math.min(cap, readable);
+        var best = improveSmallText(region, request, current, target, current.clipBox(), current.grown());
+        if (best.size() >= target || region.limit() == null || height <= width || !current.grown()) return best;
+
+        // Widening the middle of an oval first can leave only a shallow strip. Try taller
+        // bands with syllable breaks, reserving every other plan already on the page.
+        var claimed = new ArrayList<RasterPolygon.Bounds>();
+        for (int j = 0; j < plans.length; j++) if (j != i && plans[j] != null) claimed.add(plans[j].clipBox());
+        var start = region.mask().fit(region.polygon().interiorBox(0));
+        for (double fraction : SEED_BANDS) {
+            var seed = band(start, fraction);
+            if (seed == null) continue;
+            var room = BalloonExpansion.expand(image, region, obstacles, claimed, seed, height);
+            if (claimed.stream().anyMatch(other -> overlaps(room, other))) continue;
+            best = improveSmallText(region, request, best, target, room, true);
+            if (best.size() >= target) break;
+        }
+        return best;
+    }
+
+    /** Reuse the verified paper and clip. Never expand the cleanup or change a successful plan for a smaller one. */
+    private Plan improveSmallText(CleanBoxPainter.CleanRegion region, RenderRequest request, Plan current, int target,
+                                  RasterPolygon.Bounds clip, boolean grown) {
+        if (current.size() >= target) return current;
+        int pad = grown ? request.policy().paddingPx() : 0;
+        var room = new RasterPolygon.Bounds(clip.left() + pad, clip.top() + pad, clip.right() - pad, clip.bottom() - pad);
+        var text = region.region().translatedText();
+        var best = current;
+        for (boolean syllables : new boolean[]{false, true}) {
+            var candidate = compose(text, request.pair().target(), room, request.policy(), target, clip,
+                grown, false, best.size() + 1, syllables, Spacing.INK_BOUNDS);
+            if (candidate != null) best = candidate;
+            if (best.size() == target) break;
+        }
+        return best;
+    }
+
+    private static int readableMinimum(CleanBoxPainter.CleanRegion region) {
+        return (int) Math.ceil((sourcePitch(region) + 1) * RenderTextCounts.TOO_SMALL_SHARE);
+    }
+
+    // A tilted or skewed OCR quadrilateral can be smaller than its rotated layout box. Reject
+    // the entire plan if any outline would extend beyond the one-pixel antialiasing fringe.
+    private static boolean fitsPolygon(Plan plan, RasterPolygon polygon) {
+        var box = polygon.bounds();
+        if (!polygon.hasPixels()) return false;
+        for (var line : plan.lines()) {
+            var bounds = line.bounds();
+            if (bounds.getMinY() < box.top() - 1 || bounds.getMaxY() > box.bottom() + 1
+                || bounds.getMinX() < box.left() - 1 || bounds.getMaxX() > box.right() + 1) return false;
+            for (int y = (int) Math.floor(bounds.getMinY()); y < bounds.getMaxY(); y++) {
+                var span = polygon.span(Math.clamp(y, box.top(), box.bottom() - 1));
+                if (span == null || line.outline().intersects(box.left() - 1, y, span.start() - box.left(), 1)
+                    || line.outline().intersects(span.end() + 1, y, box.right() - span.end(), 1)) return false;
+            }
+        }
+        return !plan.lines().isEmpty();
+    }
+
+    private static boolean isolated(List<CleanBoxPainter.CleanRegion> regions, Plan[] plans, int i) {
+        return isolated(regions, plans, i, -1);
+    }
+
+    private static boolean isolated(List<CleanBoxPainter.CleanRegion> regions, Plan[] plans, int i, int ignored) {
+        var box = regions.get(i).polygon().bounds();
+        int margin = IsolatedLettering.MARGIN;
+        var area = new RasterPolygon.Bounds(box.left() - margin, box.top() - margin, box.right() + margin, box.bottom() + margin);
+        return clearOfNeighbours(regions, plans, i, ignored, area);
+    }
+
+    private static boolean clearOfNeighbours(List<CleanBoxPainter.CleanRegion> regions, Plan[] plans, int i,
+                                             int ignored, RasterPolygon.Bounds area) {
+        for (int j = 0; j < plans.length; j++) {
+            if (i == j || j == ignored) continue;
+            if (overlaps(area, regions.get(j).polygon().bounds())
+                || plans[j] != null && overlaps(area, plans[j].clipBox())) return false;
+        }
+        return true;
+    }
+
+    private static boolean overlaps(RasterPolygon.Bounds a, RasterPolygon.Bounds b) {
+        return a.left() < b.right() && a.right() > b.left() && a.top() < b.bottom() && a.bottom() > b.top();
     }
 
     /** Share of another region's box inside a rebuilt box from which that region counts as swallowed. */
@@ -520,16 +905,15 @@ public final class PageRasterPainter {
      */
     private Plan compose(String text, String target, RasterPolygon.Bounds box, RenderPolicy policy, int maximumFontPx,
                          RasterPolygon.Bounds clipBox, boolean grown, boolean heavy, int minimumFontPx, boolean syllables) {
-        return compose(text, target, box, policy, maximumFontPx, clipBox, grown, heavy, minimumFontPx, syllables, false);
+        return compose(text, target, box, policy, maximumFontPx, clipBox, grown, heavy, minimumFontPx, syllables, Spacing.NORMAL);
     }
 
-    /**
-     * {@code compact}: lines set at {@link #COMPACT_LINE_SPACING} of the font size instead of the face's own line height
-     * (about 1.36), as a letterer tightens the leading of a balloon the text barely fits. Last resort only.
-     */
+    private enum Spacing { NORMAL, COMPACT, INK_BOUNDS }
+
     private Plan compose(String text, String target, RasterPolygon.Bounds box, RenderPolicy policy, int maximumFontPx,
                          RasterPolygon.Bounds clipBox, boolean grown, boolean heavy, int minimumFontPx, boolean syllables,
-                         boolean compact) {
+                         Spacing spacing) {
+        boolean tight = spacing == Spacing.INK_BOUNDS;
         if (!fonts.canDisplay(target, text) || unsupportedControl(text) || box.right() <= box.left() || box.bottom() <= box.top())
             return null;
         var hyphenator = Hyphenator.forLanguage(target);
@@ -539,24 +923,28 @@ public final class PageRasterPainter {
             CleanBoxPainter.checkInterrupted();
             var font = heavy ? fonts.letteringFontFor(target, size) : fonts.fontFor(target, size);
             var metrics = font.getLineMetrics("Ag", FONT_CONTEXT);
-            float lineHeight = compact ? (float) Math.ceil(COMPACT_LINE_SPACING * size)
+            float lineHeight = spacing != Spacing.NORMAL ? (float) Math.ceil(COMPACT_LINE_SPACING * size)
                 : (float) Math.ceil(metrics.getAscent() + metrics.getDescent() + metrics.getLeading());
             var lines = new ArrayList<TextLayout>();
+            var hyphens = observer != null && hyphenate ? new BitSet() : null;
             boolean fits = true;
             for (String paragraph : text.split("\\r\\n|\\r|\\n", -1)) {
                 CleanBoxPainter.checkInterrupted();
                 if (paragraph.isEmpty()) {
+                    if (tight) { fits = false; break; }
                     lines.add(null);
                     if (lines.size() * lineHeight > box.bottom() - box.top()) { fits = false; break; }
                     continue;
                 }
                 var attributed = attributed(paragraph, font, heavy);
-                var measurer = new LineBreakMeasurer(attributed.getIterator(),
-                    new UnbrokenSpanBreaks(BreakIterator.getLineInstance(LOCALES.get(target)), hyphenate ? hyphenator : null), FONT_CONTEXT);
+                int firstLine = lines.size();
+                var breaks = new UnbrokenSpanBreaks(BreakIterator.getLineInstance(LOCALES.get(target)), hyphenate ? hyphenator : null);
+                var measurer = new LineBreakMeasurer(attributed.getIterator(), breaks, FONT_CONTEXT);
                 // Room kept for the hyphen a broken word gets at the end of its line.
                 float hyphenWidth = hyphenate ? new TextLayout("-", font, FONT_CONTEXT).getAdvance() : 0;
                 // The JDK measurer fails on a width of zero or less: no room left means this pass does not fit.
                 if (box.right() - box.left() - hyphenWidth <= 1) { fits = false; break; }
+                boolean previousHyphen = false;
                 while (measurer.getPosition() < paragraph.length()) {
                     CleanBoxPainter.checkInterrupted();
                     int before = measurer.getPosition();
@@ -564,31 +952,50 @@ public final class PageRasterPainter {
                     // the font shrinks instead, and if it still does not fit the region keeps its original.
                     var line = measurer.nextLayout(box.right() - box.left() - hyphenWidth, paragraph.length(), true);
                     int after = measurer.getPosition();
-                    if (line != null && hyphenate && after < paragraph.length() && after > before
-                        && Character.isLetter(paragraph.charAt(after - 1)) && Character.isLetter(paragraph.charAt(after))) {
+                    boolean splitWord = line != null && hyphenate && after < paragraph.length() && after > before
+                        && Character.isLetter(paragraph.charAt(after - 1)) && Character.isLetter(paragraph.charAt(after));
+                    // Reflow for size must not trade a readable word for consecutive hyphenated lines.
+                    if (tight && previousHyphen && splitWord) { fits = false; break; }
+                    previousHyphen = splitWord;
+                    if (splitWord) {
+                        if (hyphens != null) hyphens.set(lines.size());
                         line = new TextLayout(attributed(paragraph.substring(before, after) + "-", font, heavy).getIterator(), FONT_CONTEXT);
                     }
                     if (line == null || after <= before || visualWidth(line) > box.right() - box.left()) {
                         fits = false; break;
                     }
                     lines.add(line);
-                    if (lines.size() * lineHeight > box.bottom() - box.top()) { fits = false; break; }
+                    if ((lines.size() - (tight ? 1 : 0)) * lineHeight > box.bottom() - box.top()) { fits = false; break; }
                 }
                 if (!fits) break;
+                if (spacing == Spacing.NORMAL && !heavy && !hyphenate && lines.size() - firstLine >= 2)
+                    balanceLines(lines, firstLine, paragraph, attributed, breaks);
             }
             if (!fits) continue;
             float baseline = box.top() + (box.bottom() - box.top() - lines.size() * lineHeight) / 2 + metrics.getAscent();
+            if (tight) {
+                // Drop only the unused ascent above the first line and descent below the last.
+                // Preserve the full compact baseline distance between lines, including accents.
+                double ascent = -lines.getFirst().getBounds().getMinY();
+                double height = ascent + (lines.size() - 1) * lineHeight + lines.getLast().getBounds().getMaxY();
+                if (height > box.bottom() - box.top()) continue;
+                baseline = (float) (box.top() + (box.bottom() - box.top() - height) / 2 + ascent);
+            }
             var outlines = new ArrayList<GlyphLine>();
-            for (var line : lines) {
+            for (int index = 0; index < lines.size(); index++) {
+                var line = lines.get(index);
                 if (line != null) {
                     double minX = Math.min(0, line.getBounds().getMinX());
                     double x = box.left() + (box.right() - box.left() - visualWidth(line)) / 2 - minX;
                     Shape outline = line.getOutline(AffineTransform.getTranslateInstance(x, baseline));
-                    outlines.add(new GlyphLine(outline, outline.getBounds2D()));
+                    var bounds = outline.getBounds2D();
+                    if (tight && (bounds.getMinY() < box.top() || bounds.getMaxY() > box.bottom()
+                        || bounds.getMinX() < box.left() || bounds.getMaxX() > box.right())) { fits = false; break; }
+                    outlines.add(new GlyphLine(outline, bounds, hyphens != null && hyphens.get(index)));
                 }
                 baseline += lineHeight;
             }
-            return new Plan(size, List.copyOf(outlines), clipBox, grown);
+            if (fits) return new Plan(size, List.copyOf(outlines), clipBox, grown);
         }
         return null;
     }
@@ -609,13 +1016,67 @@ public final class PageRasterPainter {
         return attributed;
     }
 
+    /** Reflow one word per boundary, staying inside the current paragraph and its original width. */
+    static void balanceLines(List<TextLayout> lines, int firstLine, String paragraph, AttributedString text,
+                             BreakIterator breaks) {
+        int end = paragraph.length();
+        for (int last = lines.size() - 1; last > firstLine; last--) {
+            var lower = lines.get(last);
+            var upper = lines.get(last - 1);
+            if (lower.getBounds().getWidth() < .30 * upper.getBounds().getWidth()) {
+                int split = end - lower.getCharacterCount();
+                int start = split - upper.getCharacterCount();
+                int earlier = previousWord(paragraph, breaks, start, split);
+                if (earlier > start) {
+                    var tail = new TextLayout(text.getIterator(null, earlier, end), FONT_CONTEXT);
+                    var head = new TextLayout(text.getIterator(null, start, earlier), FONT_CONTEXT);
+                    if (!replaceBalanced(lines, last, head, tail) && last - 2 >= firstLine) {
+                        // A single move can strand a short word on the preceding line.
+                        int top = start - lines.get(last - 2).getCharacterCount();
+                        int middle = previousWord(paragraph, breaks, top, start);
+                        if (middle > top) replaceBalanced(lines, last,
+                            new TextLayout(text.getIterator(null, top, middle), FONT_CONTEXT),
+                            new TextLayout(text.getIterator(null, middle, earlier), FONT_CONTEXT), tail);
+                    }
+                }
+            }
+            end -= lines.get(last).getCharacterCount();
+        }
+    }
+
+    private static int previousWord(String paragraph, BreakIterator breaks, int start, int split) {
+        int earlier = breaks.preceding(split);
+        return earlier > start && Character.isWhitespace(paragraph.charAt(earlier - 1))
+            && Character.isWhitespace(paragraph.charAt(split - 1)) ? earlier : BreakIterator.DONE;
+    }
+
+    private static boolean replaceBalanced(List<TextLayout> lines, int last, TextLayout... candidate) {
+        int first = last + 1 - candidate.length;
+        double min = Double.POSITIVE_INFINITY, max = 0, width = 0, advance = 0, newAdvance = 0;
+        for (int i = 0; i < candidate.length; i++) {
+            var old = lines.get(first + i);
+            width = Math.max(width, old.getBounds().getWidth());
+            advance = Math.max(advance, visualWidth(old));
+            double ink = candidate[i].getBounds().getWidth();
+            min = Math.min(min, ink);
+            max = Math.max(max, ink);
+            newAdvance = Math.max(newAdvance, visualWidth(candidate[i]));
+        }
+        if (min < .55 * max || max > width || newAdvance > advance) return false;
+        for (int i = 0; i < candidate.length; i++) lines.set(first + i, candidate[i]);
+        return true;
+    }
+
     private static double visualWidth(TextLayout line) {
         var bounds = line.getBounds();
         return Math.max(line.getAdvance(), bounds.getMaxX()) - Math.min(0, bounds.getMinX());
     }
 
-    private static void draw(BufferedImage image, BufferedImage canvas, RasterPolygon polygon, RasterPolygon.Bounds clipBox,
+    private void draw(BufferedImage image, BufferedImage canvas, CleanBoxPainter.CleanRegion region, RasterPolygon.Bounds clipBox,
                              List<GlyphLine> lines, int ink, int outlineColor, int outlineWidth) {
+        var polygon = region.polygon();
+        if (observer != null) for (var line : lines)
+            observer.record(region.region().id(), line.bounds().getBounds2D(), line.insertedHyphen());
         var row = ((DataBufferInt) canvas.getRaster().getDataBuffer()).getData();
         var graphics = canvas.createGraphics();
         try {
@@ -741,7 +1202,7 @@ public final class PageRasterPainter {
     private static boolean unsupportedControl(String text) {
         return text.codePoints().anyMatch(point -> Character.isISOControl(point) && point != '\n' && point != '\r');
     }
-    private record GlyphLine(Shape outline, Rectangle2D bounds) { }
+    private record GlyphLine(Shape outline, Rectangle2D bounds, boolean insertedHyphen) { }
     /**
      * {@code clipBox} is the layout box, verified to lie on balloon interior (mask-fitted, or grown into flat
      * background when {@code grown}); glyphs are clipped to it, never to the raw OCR polygon.

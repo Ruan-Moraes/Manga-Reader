@@ -33,6 +33,13 @@ original 12 MiB, manifesto 4 MiB, saída 64 MiB, dimensões até 12.000 por eixo
 80 milhões de pixels. Entradas estáticas JPEG, PNG e WebP são inspecionadas pelos
 bytes reais. O servidor sinaliza `no-store`; não devolve URL de conteúdo.
 
+## Cota mensal do Google Cloud
+
+O [orçamento de R$ 100 em reservas estimadas](docs/gcp-budget.md) é compartilhado
+por Vision, Translation LLM e Gemini no Vertex AI. Continua ativo durante a
+janela privada sem cota diária. A migração V16 é obrigatória para esta versão.
+A fatura da conta pode incluir outros custos e diferenças de preço.
+
 ## Providers e conteúdo
 
 Vision usa `DOCUMENT_TEXT_DETECTION`, `BatchAnnotateImages` online com bytes

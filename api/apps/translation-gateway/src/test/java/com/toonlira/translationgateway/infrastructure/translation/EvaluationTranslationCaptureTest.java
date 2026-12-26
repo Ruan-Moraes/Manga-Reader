@@ -59,7 +59,7 @@ class EvaluationTranslationCaptureTest {
     @Test void capturesThroughGrpcBeforeStrictAdapterDecodingAndNeverRetries() throws Exception {
         var capture = new EvaluationTranslationCapture(directory, true);
         try (var server = new FakeTranslationServer();
-             var adapter = new CloudTranslationAdapter(server.client(Duration.ofSeconds(2), capture), "test-project")) {
+             var adapter = new CloudTranslationAdapter(server.client(Duration.ofSeconds(2), capture), "test-project", cents -> actual -> {})) {
             var id = UUID.randomUUID();
             var request = new TranslationRequest(UUID.randomUUID(), new LanguagePair("en", "pt-BR"),
                 List.of(new TranslationRequest.Region(id, 0, "synthetic-dialogue")));
@@ -74,7 +74,7 @@ class EvaluationTranslationCaptureTest {
     @Test void preservesInvalidResponseBeforeAdapterRejectsIt() throws Exception {
         var capture = new EvaluationTranslationCapture(directory, true);
         try (var server = new FakeTranslationServer();
-             var adapter = new CloudTranslationAdapter(server.client(Duration.ofSeconds(2), capture), "test-project")) {
+             var adapter = new CloudTranslationAdapter(server.client(Duration.ofSeconds(2), capture), "test-project", cents -> actual -> {})) {
             server.handler = (request, observer) -> {
                 observer.onNext(TranslateTextResponse.getDefaultInstance());
                 observer.onCompleted();

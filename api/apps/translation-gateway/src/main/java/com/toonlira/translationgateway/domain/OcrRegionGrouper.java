@@ -4,6 +4,7 @@ import com.toonlira.translationgateway.domain.layout.LayoutBox;
 import com.toonlira.translationgateway.domain.layout.LayoutGeometry;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -119,6 +120,13 @@ public final class OcrRegionGrouper {
      * whose words agree, are kept unchanged. Word texts are never altered, only partitioned.
      */
     public static List<OcrManifest.Region> splitByBubbles(List<OcrParagraph> paragraphs, List<LayoutBox> bubbles) {
+        return splitByBubbles(paragraphs, bubbles, "", 0, 0);
+    }
+
+    public static List<OcrManifest.Region> splitByBubbles(List<OcrParagraph> paragraphs, List<LayoutBox> bubbles,
+                                                           String language, int widthPx, int heightPx) {
+        boolean unspaced = "".equals(CJK_JOINERS.get(language));
+        int spare = OcrLimits.MAX_REGIONS - paragraphs.size();
         var result = new ArrayList<OcrManifest.Region>();
         for (var paragraph : paragraphs) {
             var words = paragraph.words();
@@ -127,31 +135,54 @@ public final class OcrRegionGrouper {
                 continue;
             }
             var owners = words.stream().mapToInt(word -> wordOwner(word.polygon(), bubbles)).toArray();
-            // A word inside overlapping balloon boxes is ambiguous: it never causes a split and follows its neighbours.
-            if (java.util.Arrays.stream(owners).filter(owner -> owner != AMBIGUOUS).distinct().count() <= 1) {
-                result.add(paragraph.region());
-                continue;
+            int gap = -1;
+            if (unspaced && spare > 0 && widthPx > 0 && heightPx > 0 && Arrays.stream(owners).allMatch(owner -> owner == OUTSIDE)) {
+                gap = labelGap(words, paragraph.region().sourceText(), widthPx, heightPx);
             }
-            for (int i = 0; i < owners.length; i++) if (owners[i] == AMBIGUOUS) owners[i] = i > 0 ? owners[i - 1] : nextKnown(owners);
-            glueTokens(words, owners);
-            if (java.util.Arrays.stream(owners).distinct().count() <= 1) {
-                result.add(paragraph.region());
-                continue;
+            // Ambiguous words follow their neighbours and never cause a split by themselves.
+            if (gap < 0) {
+                if (Arrays.stream(owners).filter(owner -> owner != AMBIGUOUS).distinct().count() <= 1) {
+                    result.add(paragraph.region());
+                    continue;
+                }
+                for (int i = 0; i < owners.length; i++) if (owners[i] == AMBIGUOUS) owners[i] = i > 0 ? owners[i - 1] : nextKnown(owners);
+                glueTokens(words, owners);
+                if (Arrays.stream(owners).distinct().count() <= 1) {
+                    result.add(paragraph.region());
+                    continue;
+                }
             }
             int start = 0, part = 0;
             for (int i = 1; i <= words.size(); i++) {
-                if (i < words.size() && owners[i] == owners[start]) continue;
+                if (i < words.size() && i != gap && owners[i] == owners[start]) continue;
                 var run = words.subList(start, i);
                 var text = new StringBuilder();
                 for (var word : run) text.append(word.text());
-                var polygon = bounds(run.stream().map(OcrParagraph.Word::polygon).toList());
+                var polygon = OcrGeometry.envelope(run.stream().map(OcrParagraph.Word::polygon).toList());
                 var id = UUID.nameUUIDFromBytes((paragraph.region().id() + ":split:" + part++).getBytes(StandardCharsets.UTF_8));
                 if (!text.toString().isBlank() && OcrGeometry.valid(polygon))
                     result.add(new OcrManifest.Region(id, result.size(), text.toString().strip(), polygon));
                 start = i;
             }
+            spare -= part - 1;
         }
         return List.copyOf(result);
+    }
+
+    // Unspaced lettering beside a Latin label can be a second inscription on the same baseline.
+    // Require a blank close to a full character cell, with CJK words on both sides and no spaces.
+    private static int labelGap(List<OcrParagraph.Word> words, String text, int width, int height) {
+        if (text.strip().codePoints().anyMatch(Character::isWhitespace)
+            || !text.codePoints().anyMatch(c -> Character.UnicodeScript.of(c) == Character.UnicodeScript.LATIN)) return -1;
+        for (int i = 1; i < words.size(); i++) {
+            if (!hasCjkScript(words.get(i - 1).text()) || !hasCjkScript(words.get(i).text())) continue;
+            var a = LayoutGeometry.bounds(words.get(i - 1).polygon());
+            var b = LayoutGeometry.bounds(words.get(i).polygon());
+            double cell = Math.max(a.bottom() - a.top(), b.bottom() - b.top());
+            double overlap = Math.min(a.bottom(), b.bottom()) - Math.max(a.top(), b.top());
+            if (overlap >= .7 * cell && (b.left() - a.right()) * width >= .8 * cell * height) return i;
+        }
+        return -1;
     }
 
     /**
@@ -202,16 +233,6 @@ public final class OcrRegionGrouper {
     private static int nextKnown(int[] owners) {
         for (int owner : owners) if (owner != AMBIGUOUS) return owner;
         return OUTSIDE;
-    }
-
-    private static List<OcrManifest.Vertex> bounds(List<List<OcrManifest.Vertex>> polygons) {
-        double left = 1, top = 1, right = 0, bottom = 0;
-        for (var polygon : polygons) for (var vertex : polygon) {
-            left = Math.min(left, vertex.x()); right = Math.max(right, vertex.x());
-            top = Math.min(top, vertex.y()); bottom = Math.max(bottom, vertex.y());
-        }
-        return List.of(new OcrManifest.Vertex(left, top), new OcrManifest.Vertex(right, top),
-            new OcrManifest.Vertex(right, bottom), new OcrManifest.Vertex(left, bottom));
     }
 
     /** Region-level owner: ambiguous regions are treated as outside every balloon (never merged by balloon). */
@@ -409,7 +430,10 @@ public final class OcrRegionGrouper {
                     for (var member : unit.members()) if (sameLettering(member, region, w, h)) { target = unit; break; }
                     if (target != null) break;
                 }
-                for (var member : unit.members()) if (sameCjkSpeech(member, region, w, h)) { target = unit; break; }
+                boolean unspacedLabels = bubble < 0 && unit.bubble < 0 && CJK_JOINERS.get(language).isEmpty();
+                for (var member : unit.members()) {
+                    if (sameCjkSpeech(member, region, w, h, unspacedLabels)) { target = unit; break; }
+                }
             }
             if (target == null) { target = new Unit(bubble); units.add(target); }
             else if (target.bubble < 0 && bubble >= 0) target.bubble = bubble;
@@ -485,6 +509,14 @@ public final class OcrRegionGrouper {
         return letters == 0 ? 0 : Math.sqrt((b[2] - b[0]) * (b[3] - b[1]) / letters);
     }
 
+    private static boolean latinLabel(OcrManifest.Region region, OcrManifest.Region adjacent) {
+        var text = region.sourceText().strip();
+        if (text.contains(" ") && !hasCjkScript(adjacent.sourceText())) return false;
+        return text.codePoints().anyMatch(Character::isLetter) && text.codePoints().allMatch(c ->
+            Character.UnicodeScript.of(c) == Character.UnicodeScript.LATIN || Character.isDigit(c)
+                || c == ' ' || c == '-' || c == '_');
+    }
+
     private static boolean hasCjkScript(String text) {
         return text.codePoints().anyMatch(c -> switch (Character.UnicodeScript.of(c)) {
             case HAN, HIRAGANA, KATAKANA, HANGUL -> true;
@@ -518,14 +550,20 @@ public final class OcrRegionGrouper {
     }
 
     /** Neighbouring vertical columns, stacked horizontal lines, or overlapping boxes. */
-    private static boolean sameCjkSpeech(OcrManifest.Region a, OcrManifest.Region b, int w, int h) {
+    private static boolean sameCjkSpeech(OcrManifest.Region a, OcrManifest.Region b, int w, int h, boolean unspacedLabels) {
         var ba = box(a, w, h); var bb = box(b, w, h);
         double horizontalGap = Math.max(ba[0], bb[0]) - Math.min(ba[2], bb[2]);
         double verticalOverlap = Math.min(ba[3], bb[3]) - Math.max(ba[1], bb[1]);
         double overlapArea = Math.max(0, Math.min(ba[2], bb[2]) - Math.max(ba[0], bb[0])) * Math.max(0, verticalOverlap);
         double smaller = Math.min((ba[2] - ba[0]) * (ba[3] - ba[1]), (bb[2] - bb[0]) * (bb[3] - bb[1]));
+        // Outside balloons, concatenating horizontal Latin labels without spaces loses token boundaries.
+        // Repeated sound effects and boxes that cover most of each other still form one drawing.
+        boolean verticalA = ba[3] - ba[1] >= VERTICAL_RATIO * (ba[2] - ba[0]);
+        boolean verticalB = bb[3] - bb[1] >= VERTICAL_RATIO * (bb[2] - bb[0]);
+        if (unspacedLabels && horizontalGap < 0 && overlapArea < .5 * smaller && !verticalA && !verticalB
+            && !a.sourceText().strip().equals(b.sourceText().strip()) && (latinLabel(a, b) || latinLabel(b, a))) return false;
         if (smaller > 0 && overlapArea >= MIN_SHARED_AREA * smaller) return true;
-        if (isVertical(a, w, h) && isVertical(b, w, h)) {
+        if (verticalA && verticalB) {
             double width = Math.max(ba[2] - ba[0], bb[2] - bb[0]), narrower = Math.min(ba[2] - ba[0], bb[2] - bb[0]);
             // Lettering of very different size joins only when glued (furigana beside its column): a big hand-lettered
             // shout (「わんのか」) a column away from a speech is another block, though its width alone allows the gap.
@@ -535,7 +573,7 @@ public final class OcrRegionGrouper {
             double shorter = Math.min(ba[3] - ba[1], bb[3] - bb[1]);
             return horizontalGap <= COLUMN_GAP * width && verticalOverlap >= COLUMN_OVERLAP * shorter;
         }
-        if (!isVertical(a, w, h) && !isVertical(b, w, h)) {
+        if (!verticalA && !verticalB) {
             // Lettering of very different size is a different block: a sound effect over a caption ("カタカタ…").
             double lineA = (ba[3] - ba[1]) / lines(a), lineB = (bb[3] - bb[1]) / lines(b);
             if (Math.max(lineA, lineB) > MAX_LINE_RATIO * Math.min(lineA, lineB)) return false;

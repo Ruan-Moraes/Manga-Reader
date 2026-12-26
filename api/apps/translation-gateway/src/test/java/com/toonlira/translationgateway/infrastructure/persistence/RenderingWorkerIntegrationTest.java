@@ -196,7 +196,7 @@ class RenderingWorkerIntegrationTest {
         try (var visionServer = new FakeVisionServer();
              var translationServer = new FakeTranslationServer();
              var vision = new LegacyVisionOcrAdapter(visionServer.client(Duration.ofSeconds(5)), "test-project", "private-fixtures");
-             var translator = new CloudTranslationAdapter(translationServer.client(Duration.ofSeconds(1)), "test-project")) {
+             var translator = new CloudTranslationAdapter(translationServer.client(Duration.ofSeconds(1)), "test-project", cents -> actual -> {})) {
             visionServer.handler = (request, observer) -> {
                 if (scenario.equals("ocr-unavailable")) {
                     observer.onError(Status.UNAVAILABLE.withDescription("synthetic-private-response").asRuntimeException());

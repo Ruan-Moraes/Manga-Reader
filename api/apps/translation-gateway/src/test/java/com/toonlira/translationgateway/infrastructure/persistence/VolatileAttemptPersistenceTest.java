@@ -6,6 +6,7 @@ import com.toonlira.translationgateway.application.VolatileAttemptUseCase;
 import com.toonlira.translationgateway.application.config.GatewayProperties;
 import com.toonlira.translationgateway.application.port.VolatileAttemptRepository;
 import com.toonlira.translationgateway.domain.GatewayException;
+import com.toonlira.translationgateway.application.port.GcpBudget;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -38,6 +39,7 @@ class VolatileAttemptPersistenceTest {
         registry.add("spring.datasource.username", POSTGRES::getUsername);
         registry.add("spring.datasource.password", POSTGRES::getPassword);
     }
+    @Autowired GcpBudget gcp;
     @Autowired JdbcClient jdbc;
     @Autowired Flyway flyway;
     @Autowired TransactionTemplate transactions;
@@ -110,9 +112,22 @@ class VolatileAttemptPersistenceTest {
             .query(String.class).list()).containsExactlyInAnyOrder("operation_ref", "installation_id", "idempotency_key", "status", "created_at", "finished_at", "error_code");
         assertThat(flyway.info().pending()).isEmpty();
         assertThat(jdbc.sql("SELECT version FROM flyway_schema_history WHERE success=true")
-            .query(String.class).list()).contains("10", "11", "15");
+            .query(String.class).list()).contains("10", "11", "15", "16");
         assertThat(jdbc.sql("SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_name='translation_context_terms')")
             .query(Boolean.class).single()).isFalse();
+    }
+
+    @Test void storesBudgetDenialEvenDuringUnmeteredTestWindow() {
+        properties.getTestBudget().setEnabled(true);
+        properties.getTestBudget().setUnmetered(true);
+        properties.getTestBudget().setDeadline(Instant.now().plusSeconds(3600));
+        gcp.reserve(10_000);
+        var id = key();
+        var receipt = attempts.reserve(owner, id);
+        assertThatThrownBy(() -> gcp.reserve(1))
+            .isInstanceOfSatisfying(GatewayException.class, error -> assertThat(error.status()).isEqualTo(429));
+        attempts.finish(receipt.operationRef(), VolatileAttemptRepository.Status.FAILED, "quota-exceeded");
+        assertThat(attempts.find(owner, id).orElseThrow().errorCode()).isEqualTo("quota-exceeded");
     }
 
     @Test void testBudgetAndReceiptCommitTogetherAndNeverRefundFailedCalls() {

@@ -255,7 +255,7 @@ public class ProcessVolatilePageUseCase {
     }
     private static GatewayErrorCode sanitizedFailure(Exception error) {
         if (error instanceof TranslationValidationException invalid) return translationFailure(invalid);
-        if (error instanceof GatewayException known && Set.of(OCR_UNAVAILABLE, OCR_INVALID_RESPONSE,
+        if (error instanceof GatewayException known && Set.of(QUOTA_EXCEEDED, OCR_UNAVAILABLE, OCR_INVALID_RESPONSE,
             TRANSLATION_UNAVAILABLE, TRANSLATION_INVALID_REQUEST, TRANSLATION_INVALID_RESPONSE).contains(known.code())) return known.code();
         return INTERNAL_ERROR;
     }

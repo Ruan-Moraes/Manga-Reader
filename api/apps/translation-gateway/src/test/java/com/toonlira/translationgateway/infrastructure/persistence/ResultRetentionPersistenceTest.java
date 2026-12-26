@@ -260,7 +260,8 @@ class ResultRetentionPersistenceTest {
 
         var retirement = Flyway.configure().dataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword())
             .schemas(schema).defaultSchema(schema).load().migrate();
-        assertThat(retirement.migrationsExecuted).isEqualTo(1); // V15
+        assertThat(retirement.migrationsExecuted).isEqualTo(2); // V15–V16
+        assertThat(legacy.sql("SELECT count(*) FROM gcp_monthly_budget").query(Long.class).single()).isZero();
         assertThat(legacy.sql("SELECT to_regclass('translation_context_terms') IS NULL").query(Boolean.class).single()).isTrue();
         assertThat(legacy.sql("SELECT result_retention_seconds FROM processing_jobs WHERE id=:id").param("id", job.id()).query(Integer.class).single()).isEqualTo(3600);
         var boundary = new JdbcResultDownloadRepository(legacy);

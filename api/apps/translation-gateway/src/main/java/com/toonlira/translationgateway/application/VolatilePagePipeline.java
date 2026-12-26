@@ -24,6 +24,7 @@ import com.toonlira.translationgateway.domain.rendering.RenderSource;
 import com.toonlira.translationgateway.domain.translation.ChapterTerm;
 import com.toonlira.translationgateway.domain.translation.ChapterTerms;
 import com.toonlira.translationgateway.domain.translation.FragmentJoiner;
+import com.toonlira.translationgateway.domain.translation.JapaneseGlosses;
 import com.toonlira.translationgateway.domain.translation.LanguagePair;
 import com.toonlira.translationgateway.domain.translation.TranslationLimits;
 import com.toonlira.translationgateway.domain.translation.TranslationRequest;
@@ -108,14 +109,15 @@ public class VolatilePagePipeline {
             regions = OcrRegionGrouper.group(ocr.recognize(original, sourceLanguage, operation, width, height),
                 sourceLanguage, width, height, null);
         } else {
-            read = ocr.recognizeParagraphs(original, sourceLanguage, operation, width, height);
+            read = ocr.recognizeParagraphs(original, sourceLanguage, operation, width, height, page);
             // Text the provider skipped entirely (short balloons like 「わーい」) is read again where the detector saw
             // lettering; recovered boxes join the page as ordinary paragraphs before grouping.
             if (rereading && detections != null)
                 read = reread.recover(read, detections.texts(), page, sourceLanguage, operation, width, height);
             read = OcrParagraph.withoutGuesses(read);
             regions = OcrAssembly.fitTextBoxes(OcrAssembly.group(read, bubbles, sourceLanguage, width, height),
-                detections == null ? List.of() : detections.texts());
+                detections == null ? List.of() : detections.texts(), sourceLanguage,
+                page == null ? null : new OcrAssembly.Raster(page.getWidth(), page.getHeight(), page::getRGB));
         }
         // Doubtful speeches are re-read whole, after grouping: context is what lets the provider read "THIS OS" where a
         // lone "05..." fragment stays ambiguous.
@@ -168,7 +170,7 @@ public class VolatilePagePipeline {
         var decided = chapters.decide(chapter, request, !reviewed);
         boolean onPage = decided.keySet().stream().anyMatch(term -> request.regions().stream()
             .anyMatch(region -> region.sourceText().toUpperCase(Locale.ROOT).contains(term.toUpperCase(Locale.ROOT))));
-        var machine = onPage ? translation.translate(request, decided) : translation.translate(request);
+        var machine = JapaneseGlosses.select(request, onPage ? translation.translate(request, decided) : translation.translate(request));
         // Only the chapter's names this page actually holds: the rest says nothing about it.
         var used = new TreeMap<String, String>();
         decided.forEach((source, target) -> {

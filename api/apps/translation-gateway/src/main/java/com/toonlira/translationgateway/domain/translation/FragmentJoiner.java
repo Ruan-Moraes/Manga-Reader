@@ -48,11 +48,13 @@ public final class FragmentJoiner {
                     text.append(ordered.get(k).sourceText().strip());
                     if (k > i) rest.add(ordered.get(k).id());
                 }
-                regions.add(new TranslationRequest.Region(first.id(), first.readingOrder(), text.toString(), first.kind()));
+                regions.add(new TranslationRequest.Region(first.id(), regions.size(), text.toString(), first.kind()));
                 followers.put(first.id(), List.copyOf(rest));
                 i = end;
             } else {
-                regions.add(ordered.get(i));
+                // The provider validates contiguous positions. Expansion uses IDs, never these compacted positions.
+                var single = ordered.get(i);
+                regions.add(new TranslationRequest.Region(single.id(), regions.size(), single.sourceText(), single.kind()));
                 i++;
             }
         }

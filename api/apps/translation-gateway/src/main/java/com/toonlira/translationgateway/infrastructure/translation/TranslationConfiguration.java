@@ -1,10 +1,12 @@
 package com.toonlira.translationgateway.infrastructure.translation;
 
+import com.toonlira.translationgateway.application.port.GcpBudget;
 import com.toonlira.translationgateway.application.config.GatewayProperties;
 import com.toonlira.translationgateway.application.port.TranslationPort;
 import com.toonlira.translationgateway.application.port.TranslationRefinerPort;
 import com.toonlira.translationgateway.application.config.ConfiguredTranslationPairs;
 import com.toonlira.translationgateway.domain.translation.TranslationValidationException;
+import com.toonlira.translationgateway.infrastructure.GcpRates;
 import java.io.IOException;
 import java.time.Duration;
 import java.util.regex.Pattern;
@@ -16,7 +18,12 @@ import org.springframework.core.env.Profiles;
 
 @Configuration(proxyBeanMethods = false)
 public class TranslationConfiguration {
-    static final Pattern REFINE_MODEL = Pattern.compile("[a-z0-9][a-z0-9.-]{1,62}[a-z0-9]");
+    private final GcpBudget budget;
+
+    public TranslationConfiguration(GcpBudget budget) {
+        this.budget = budget;
+    }
+
     static final Pattern REFINE_LOCATION = Pattern.compile("[a-z][a-z0-9-]{0,28}[a-z0-9]");
     static final Duration MAX_REFINE_TIMEOUT = Duration.ofSeconds(60);
     static final int MAX_REFINE_CHARS = 60_000;
@@ -45,7 +52,7 @@ public class TranslationConfiguration {
             throw new IllegalStateException("Translation enabled pairs are invalid");
         }
         try {
-            return new CloudTranslationAdapter(factory.create(), properties.getTranslation().getProjectId());
+            return new CloudTranslationAdapter(factory.create(), properties.getTranslation().getProjectId(), budget);
         } catch (IOException | RuntimeException error) {
             throw new IllegalStateException("Translation client initialization unavailable");
         }
@@ -53,7 +60,7 @@ public class TranslationConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(GeminiClientFactory.class)
-    GeminiClientFactory geminiClientFactory() { return new GeminiClientFactory(); }
+    GeminiClientFactory geminiClientFactory() { return new GeminiClientFactory(budget); }
 
     /** Off unless the worker translates AND refine.mode is gemini; a bad configuration fails startup, never a page. */
     @Bean
@@ -78,7 +85,7 @@ public class TranslationConfiguration {
         var refine = properties.getTranslation().getRefine();
         var timeout = refine.getTimeout();
         return properties.getTranslation().getProjectId().matches("[a-z][a-z0-9-]{4,28}[a-z0-9]")
-            && REFINE_MODEL.matcher(refine.getModel()).matches()
+            && GcpRates.PRICED_MODEL.equals(refine.getModel())
             && REFINE_LOCATION.matcher(refine.getLocation()).matches()
             && timeout != null && !timeout.isNegative() && !timeout.isZero() && timeout.compareTo(MAX_REFINE_TIMEOUT) <= 0
             && refine.getMaxChars() > 0 && refine.getMaxChars() <= MAX_REFINE_CHARS;
