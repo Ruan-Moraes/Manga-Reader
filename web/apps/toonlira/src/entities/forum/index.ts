@@ -8,6 +8,8 @@ export {
     voteForumTopic,
     createForumReply,
     removeForumTopicVote,
+    toggleForumTopicFollow,
+    toggleForumTopicBookmark,
     filterForumTopics,
     formatRelativeDate,
     getCategoryColor,
@@ -29,5 +31,5 @@ export { default as ForumTopicCard } from './ui/ForumTopicCard';
 export { default as ForumStats } from './ui/ForumStats';
 
 // Types
-export type { ForumCategory, ForumAuthor, ForumReply, ForumTopic, ForumSort, ForumFilter } from './model/forum.types';
+export type { ForumCategory, ForumAuthor, ForumReply, ForumTopic, ForumTopicUserState, ForumSort, ForumFilter } from './model/forum.types';
 export type { TopicAuthor, TopicData, ReplyData } from './model/topic-detail.types';

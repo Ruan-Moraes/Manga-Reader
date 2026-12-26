@@ -125,6 +125,22 @@ export const removeForumTopicVote = async (id: string): Promise<VoteResponse> =>
     return response.data.data;
 };
 
+export const toggleForumTopicFollow = async (id: string): Promise<{ topicId: string; following: boolean; bookmarked: boolean }> => {
+    const response = await api.put<ApiResponse<{ topicId: string; following: boolean; bookmarked: boolean }>>(
+        `${API_URLS.FORUM}/${encodeURIComponent(id)}/follow`,
+    );
+
+    return response.data.data;
+};
+
+export const toggleForumTopicBookmark = async (id: string): Promise<{ topicId: string; following: boolean; bookmarked: boolean }> => {
+    const response = await api.put<ApiResponse<{ topicId: string; following: boolean; bookmarked: boolean }>>(
+        `${API_URLS.FORUM}/${encodeURIComponent(id)}/bookmark`,
+    );
+
+    return response.data.data;
+};
+
 // ---------------------------------------------------------------------------
 // Sync filter — usado pelos componentes de rota em useMemo
 // ---------------------------------------------------------------------------

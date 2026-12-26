@@ -21,7 +21,10 @@ import {
     getForumTopicById,
     getForumTopics,
     removeForumTopicVote,
+    toggleForumTopicBookmark,
+    toggleForumTopicFollow,
     voteForumTopic,
+    type ForumTopic as ForumTopicData,
 } from '@entities/forum';
 
 import { Button } from '@ui/Button';
@@ -78,8 +81,6 @@ const ForumTopic = () => {
 
     const [replyOpen, setReplyOpen] = useState(false);
     const [replyTarget, setReplyTarget] = useState<{ id: string; name: string } | null>(null);
-    const [followed, setFollowed] = useState(false);
-    const [bookmarked, setBookmarked] = useState(false);
     const [commentSort, setCommentSort] = useState('best');
     const [commentPage, setCommentPage] = useState(1);
 
@@ -151,6 +152,22 @@ const ForumTopic = () => {
             await voteForumTopic(topic.id, direction);
         }
         await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.FORUM_TOPICS, 'detail', topicId] });
+    };
+
+    const handleToggleFollow = async () => {
+        if (!topic || !requireAuth(t('ui.followTopic'))) return;
+        const nextState = await toggleForumTopicFollow(topic.id);
+        queryClient.setQueryData<ForumTopicData>([QUERY_KEYS.FORUM_TOPICS, 'detail', topicId], prev =>
+            prev ? { ...prev, following: nextState.following, bookmarked: nextState.bookmarked } : prev,
+        );
+    };
+
+    const handleToggleBookmark = async () => {
+        if (!topic || !requireAuth(t('ui.saveTopic'))) return;
+        const nextState = await toggleForumTopicBookmark(topic.id);
+        queryClient.setQueryData<ForumTopicData>([QUERY_KEYS.FORUM_TOPICS, 'detail', topicId], prev =>
+            prev ? { ...prev, following: nextState.following, bookmarked: nextState.bookmarked } : prev,
+        );
     };
 
     const handleCommentVote = async (commentId: string, direction: 'up' | 'down') => {
@@ -289,17 +306,21 @@ const ForumTopic = () => {
                             <div className="forum-topic-author-actions">
                                 <button
                                     type="button"
-                                    className={`forum-icon-btn forum-toggle-btn ${followed ? 'active' : ''}`}
-                                    onClick={() => setFollowed(v => !v)}
-                                    title={followed ? t('ui.followingTopic') : t('ui.followTopic')}
+                                    className={`forum-icon-btn forum-toggle-btn ${topic.following ? 'active' : ''}`}
+                                    aria-pressed={Boolean(topic.following)}
+                                    aria-label={topic.following ? t('ui.followingTopic') : t('ui.followTopic')}
+                                    onClick={() => void handleToggleFollow()}
+                                    title={topic.following ? t('ui.followingTopic') : t('ui.followTopic')}
                                 >
                                     <Bell size={16} strokeWidth={2} />
                                 </button>
                                 <button
                                     type="button"
-                                    className={`forum-icon-btn forum-toggle-btn ${bookmarked ? 'active' : ''}`}
-                                    onClick={() => setBookmarked(v => !v)}
-                                    title={bookmarked ? t('ui.saved') : t('ui.saveTopic')}
+                                    className={`forum-icon-btn forum-toggle-btn ${topic.bookmarked ? 'active' : ''}`}
+                                    aria-pressed={Boolean(topic.bookmarked)}
+                                    aria-label={topic.bookmarked ? t('ui.saved') : t('ui.saveTopic')}
+                                    onClick={() => void handleToggleBookmark()}
+                                    title={topic.bookmarked ? t('ui.saved') : t('ui.saveTopic')}
                                 >
                                     <Bookmark size={16} strokeWidth={2} />
                                 </button>

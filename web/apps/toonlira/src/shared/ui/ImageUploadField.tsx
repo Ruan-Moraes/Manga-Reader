@@ -70,7 +70,7 @@ export const ImageUploadField = ({
             onDragLeave={() => setIsDragOver(false)}
             onDrop={handleDrop}
             className={`flex flex-col gap-2 rounded-ui-xs border p-2.5 transition-colors ${
-                isDragOver ? 'border-ui-accent bg-ui-accent-subtle' : 'border-ui-border bg-ui-surface-muted'
+                isDragOver ? 'border-ui-accent bg-ui-accent-10' : 'border-ui-border bg-ui-surface-muted'
             }`}
         >
             <input
