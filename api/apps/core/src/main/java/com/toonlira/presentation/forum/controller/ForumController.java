@@ -233,7 +233,7 @@ public class ForumController {
             @CurrentUserId UUID userId
     ) {
         var result = toggleUserStateUseCaseProvider.getObject().toggleFollow(id, userId);
-        return ResponseEntity.ok(ApiResponse.success(new ForumTopicUserStateResponse(result.following(), result.bookmarked())));
+        return ResponseEntity.ok(ApiResponse.success(new ForumTopicUserStateResponse(id, result.following(), result.bookmarked())));
     }
 
     @PutMapping("/{id}/bookmark")
@@ -243,7 +243,7 @@ public class ForumController {
             @CurrentUserId UUID userId
     ) {
         var result = toggleUserStateUseCaseProvider.getObject().toggleBookmark(id, userId);
-        return ResponseEntity.ok(ApiResponse.success(new ForumTopicUserStateResponse(result.following(), result.bookmarked())));
+        return ResponseEntity.ok(ApiResponse.success(new ForumTopicUserStateResponse(id, result.following(), result.bookmarked())));
     }
 
     @GetMapping("/categories")

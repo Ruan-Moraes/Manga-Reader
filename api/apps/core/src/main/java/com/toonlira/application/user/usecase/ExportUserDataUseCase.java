@@ -57,7 +57,6 @@ public class ExportUserDataUseCase {
     private static final Sort VIEW_HISTORY_SORT = Sort.by(Sort.Order.desc("viewedAt"), Sort.Order.asc("id"));
     private static final Sort CHAPTER_READ_SORT = Sort.by(Sort.Order.desc("readAt"), Sort.Order.asc("id"));
     private static final Sort ACTIVITY_SORT = Sort.by(Sort.Order.desc("occurredAt"), Sort.Order.asc("id"));
-    private static final Sort BEHAVIOR_SORT = Sort.by(Sort.Order.asc("occurredAt"), Sort.Order.asc("id"));
 
     private final UserRepositoryPort userRepository;
     private final UserProfileSettingsResolver profileSettingsResolver;

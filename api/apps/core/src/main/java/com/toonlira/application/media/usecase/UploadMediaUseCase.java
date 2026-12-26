@@ -90,7 +90,7 @@ public class UploadMediaUseCase {
             );
         }
 
-        MediaScope scope = MediaScope.fromValue(input.rawScope());
+        MediaScope scope = parseScope(input.rawScope());
 
         // 1. Valida permissões em transação readOnly curta — fecha antes de qualquer I/O S3.
         UUID authorizedUserId = readOnlyTx.execute(status -> authorizeUpload(input.userId(), scope));
@@ -142,6 +142,25 @@ public class UploadMediaUseCase {
         }
 
         return user.getId();
+    }
+
+    private MediaScope parseScope(String rawScope) {
+        if (rawScope == null || rawScope.isBlank()) {
+            throw new BusinessRuleException(
+                    resolveMessage("media.scope.required", "Escopo de mídia é obrigatório."),
+                    400,
+                    ApiErrorCode.VALIDATION_BAD_REQUEST
+            );
+        }
+        try {
+            return MediaScope.fromValue(rawScope);
+        } catch (BusinessRuleException ex) {
+            throw new BusinessRuleException(
+                    resolveMessage("media.scope.invalid", "Escopo de mídia inválido: " + rawScope, rawScope),
+                    400,
+                    ApiErrorCode.VALIDATION_BAD_REQUEST
+            );
+        }
     }
 
     private String resolveMessage(String key, String fallback, Object... args) {

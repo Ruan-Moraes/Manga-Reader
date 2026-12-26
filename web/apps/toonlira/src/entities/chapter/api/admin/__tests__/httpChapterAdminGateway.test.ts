@@ -72,4 +72,55 @@ describe('httpChapterAdminGateway — upload de páginas e limpeza compensatóri
         const gateway = createHttpChapterAdminGateway();
         await expect(gateway.addPages('ch-1', [{ originalFilename: 'missing.png' }])).rejects.toThrow(/Missing image file or imageUrl/i);
     });
+
+    it('aguarda uploads em voo finalizarem e limpa suas chaves quando um upload irmão falha', async () => {
+        const deletedKeys: string[] = [];
+        let callIndex = 0;
+
+        server.use(
+            http.get('*/api/admin/chapters/ch-1', () =>
+                HttpResponse.json({
+                    success: true,
+                    data: { id: 'ch-1', titleId: 't-1', number: '1', status: 'DRAFT', pages: [] },
+                }),
+            ),
+            http.post('*/api/media/upload', async () => {
+                callIndex += 1;
+                if (callIndex === 1) {
+                    await new Promise(resolve => setTimeout(resolve, 60));
+                    return HttpResponse.json(
+                        {
+                            success: true,
+                            data: {
+                                key: 'chapters/pages/admin/slow-page.webp',
+                                url: 'https://cdn.example.com/slow-page.webp',
+                                contentType: 'image/webp',
+                                sizeBytes: 128,
+                            },
+                        },
+                        { status: 201 },
+                    );
+                }
+                return HttpResponse.json({ success: false, message: 'Falha imediata no S3' }, { status: 500 });
+            }),
+            http.delete('*/api/media', ({ request }) => {
+                const key = new URL(request.url).searchParams.get('key');
+                if (key) deletedKeys.push(key);
+                return new HttpResponse(null, { status: 204 });
+            }),
+        );
+
+        const gateway = createHttpChapterAdminGateway();
+        const slowFile = new File([new Uint8Array([1, 2, 3])], 'slow.webp', { type: 'image/webp' });
+        const failingFile = new File([new Uint8Array([4, 5, 6])], 'fail.webp', { type: 'image/webp' });
+
+        await expect(
+            gateway.addPages('ch-1', [
+                { originalFilename: 'slow.webp', file: slowFile, width: 800, height: 1200 },
+                { originalFilename: 'fail.webp', file: failingFile, width: 800, height: 1200 },
+            ]),
+        ).rejects.toThrow();
+
+        expect(deletedKeys).toEqual(['chapters/pages/admin/slow-page.webp']);
+    });
 });

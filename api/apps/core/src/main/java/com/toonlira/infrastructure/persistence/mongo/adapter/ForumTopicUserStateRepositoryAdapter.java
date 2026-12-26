@@ -34,4 +34,9 @@ public class ForumTopicUserStateRepositoryAdapter implements ForumTopicUserState
     public void deleteByTopicId(String topicId) {
         repository.deleteByTopicId(topicId);
     }
+
+    @Override
+    public void deleteAllByUserId(String userId) {
+        repository.deleteAllByUserId(userId);
+    }
 }

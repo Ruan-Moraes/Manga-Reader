@@ -50,16 +50,28 @@ const runWithConcurrency = async <T, R>(
 ): Promise<R[]> => {
     const results = new Array<R>(items.length);
     let nextIndex = 0;
+    let firstError: unknown = null;
+    let hasError = false;
 
     const runWorker = async () => {
-        while (nextIndex < items.length) {
+        while (!hasError && nextIndex < items.length) {
             const current = nextIndex++;
-            results[current] = await worker(items[current], current);
+            try {
+                results[current] = await worker(items[current], current);
+            } catch (error) {
+                if (!hasError) {
+                    hasError = true;
+                    firstError = error;
+                }
+            }
         }
     };
 
     const workerCount = Math.max(1, Math.min(concurrency, items.length));
-    await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
+    await Promise.allSettled(Array.from({ length: workerCount }, () => runWorker()));
+    if (hasError) {
+        throw firstError;
+    }
     return results;
 };
 

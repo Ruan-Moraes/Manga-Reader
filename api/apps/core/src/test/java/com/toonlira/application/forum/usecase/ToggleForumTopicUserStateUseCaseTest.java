@@ -15,6 +15,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DuplicateKeyException;
 
 import com.toonlira.application.forum.port.ForumRepositoryPort;
 import com.toonlira.application.forum.port.ForumTopicUserStateRepositoryPort;
@@ -88,5 +89,32 @@ class ToggleForumTopicUserStateUseCaseTest {
         when(forumRepository.findById("missing")).thenReturn(Optional.empty());
         assertThatThrownBy(() -> useCase.toggleBookmark("missing", userId))
                 .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("Reaplica toggle em caso de DuplicateKeyException concorrente no primeiro registro")
+    void retriesOnceOnDuplicateKeyException() {
+        String topicId = "topic-race";
+        UUID userId = UUID.randomUUID();
+        ForumTopic topic = ForumTopic.builder().id(topicId).title("Corrida").build();
+        ForumTopicUserState concurrentDoc = ForumTopicUserState.builder()
+                .topicId(topicId)
+                .userId(userId.toString())
+                .following(true)
+                .bookmarked(false)
+                .build();
+
+        when(forumRepository.findById(topicId)).thenReturn(Optional.of(topic));
+        when(stateRepository.findByTopicIdAndUserId(topicId, userId.toString()))
+                .thenReturn(Optional.empty())
+                .thenReturn(Optional.of(concurrentDoc));
+        when(stateRepository.save(any()))
+                .thenThrow(new DuplicateKeyException("duplicate"))
+                .thenAnswer(inv -> inv.getArgument(0));
+
+        var result = useCase.toggleBookmark(topicId, userId);
+
+        assertThat(result.following()).isTrue();
+        assertThat(result.bookmarked()).isTrue();
     }
 }

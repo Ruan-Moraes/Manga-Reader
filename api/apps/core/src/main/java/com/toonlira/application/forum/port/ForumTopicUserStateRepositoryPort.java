@@ -15,4 +15,6 @@ public interface ForumTopicUserStateRepositoryPort {
     void deleteByTopicIdAndUserId(String topicId, String userId);
 
     void deleteByTopicId(String topicId);
+
+    void deleteAllByUserId(String userId);
 }

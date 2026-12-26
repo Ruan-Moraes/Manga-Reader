@@ -3,8 +3,8 @@ package com.toonlira.application.forum.usecase;
 import java.time.Instant;
 import java.util.UUID;
 
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.toonlira.application.forum.port.ForumRepositoryPort;
 import com.toonlira.application.forum.port.ForumTopicUserStateRepositoryPort;
@@ -16,9 +16,13 @@ import lombok.RequiredArgsConstructor;
 /**
  * Alterna o estado persistido de {@code following} ou {@code bookmarked} de um
  * usuário em um tópico do fórum (remove o documento quando ambos ficam falsos).
+ * <p>
+ * Escrita em documento único no MongoDB já é atômica; em caso de corrida no
+ * primeiro toggle simultâneo (ex.: Seguir + Salvar no mesmo instante), captura
+ * {@link DuplicateKeyException} no índice único {@code (topicId, userId)} e
+ * reaplica sobre o documento recém-criado.
  */
 @Service
-@Transactional("mongoTransactionManager")
 @RequiredArgsConstructor
 public class ToggleForumTopicUserStateUseCase {
     private final ForumRepositoryPort forumRepository;
@@ -39,6 +43,14 @@ public class ToggleForumTopicUserStateUseCase {
                 .orElseThrow(() -> new ResourceNotFoundException("ForumTopic", "id", topicId));
 
         String userIdStr = userId.toString();
+        try {
+            return applyToggle(topicId, userIdStr, toggleFollowFlag);
+        } catch (DuplicateKeyException ignored) {
+            return applyToggle(topicId, userIdStr, toggleFollowFlag);
+        }
+    }
+
+    private Result applyToggle(String topicId, String userIdStr, boolean toggleFollowFlag) {
         ForumTopicUserState state = stateRepository.findByTopicIdAndUserId(topicId, userIdStr)
                 .orElseGet(() -> ForumTopicUserState.builder()
                         .topicId(topicId)
