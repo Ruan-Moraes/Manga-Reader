@@ -7,7 +7,7 @@ import tseslint from 'typescript-eslint';
 export default tseslint.config(
     {
         // 1. Configurações para ignorar arquivos (aplica-se a todos)
-        ignores: ['dist', 'node_modules'],
+        ignores: ['dist', 'node_modules', 'playwright-report', 'test-results', 'blob-report'],
     },
 
     // 2. Regras ESLint recomendadas gerais (aplica-se a todos os arquivos lintados por padrão)
@@ -49,6 +49,20 @@ export default tseslint.config(
                     message: 'Use ilustrações chibi de /illustrations/, não emoji.',
                 },
             ],
+        },
+    },
+
+    {
+        files: ['playwright.config.ts', 'e2e/**/*.ts'],
+        languageOptions: {
+            globals: {
+                ...globals.node,
+                ...globals.browser,
+            },
+        },
+        rules: {
+            'react-hooks/rules-of-hooks': 'off',
+            'react-refresh/only-export-components': 'off',
         },
     },
 );

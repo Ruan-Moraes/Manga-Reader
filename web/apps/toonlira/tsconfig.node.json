@@ -1,7 +1,7 @@
 {
     "compilerOptions": {
         "target": "ES2023",
-        "lib": ["ES2023"],
+        "lib": ["ES2023", "DOM"],
         "module": "ESNext",
         "skipLibCheck": true,
         "moduleResolution": "Bundler",
@@ -15,5 +15,5 @@
         "noFallthroughCasesInSwitch": true,
         "noUncheckedSideEffectImports": true
     },
-    "include": ["vite.config.ts", "vitest.config.ts", "eslint.config.js", "tailwind.config.js"]
+    "include": ["vite.config.ts", "vitest.config.ts", "playwright.config.ts", "e2e/**/*.ts", "eslint.config.js", "tailwind.config.js"]
 }
