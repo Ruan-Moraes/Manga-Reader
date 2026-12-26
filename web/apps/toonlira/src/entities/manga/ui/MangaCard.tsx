@@ -80,7 +80,7 @@ const MangaCardBase = ({ manga, featured, tag, progress, size = 'md', onClick, o
                 {shouldBlur && (
                     <button
                         type="button"
-                        className="absolute inset-0 z-20 flex items-center justify-center bg-ui-overlay-control px-4 text-center text-ui-small font-ui-bold text-ui-on-overlay"
+                        className="absolute inset-0 z-ui-sticky flex items-center justify-center bg-ui-overlay-control px-4 text-center text-ui-small font-ui-bold text-ui-on-overlay"
                         onClick={event => {
                             event.preventDefault();
                             event.stopPropagation();
@@ -91,10 +91,10 @@ const MangaCardBase = ({ manga, featured, tag, progress, size = 'md', onClick, o
                     </button>
                 )}
 
-                {tag && <div className="absolute left-2 top-2 z-10">{tag}</div>}
+                {tag && <div className="absolute left-2 top-2 z-ui-raised">{tag}</div>}
 
                 {onToggleLibrary && (
-                    <div className="absolute right-2 top-2 z-10">
+                    <div className="absolute right-2 top-2 z-ui-raised">
                         <IconButton
                             icon={Bookmark}
                             size="sm"

@@ -38,7 +38,7 @@ const ChapterPageCard = ({ page, selected, onToggleSelect, onRemove, onReplace, 
                 'group relative flex flex-col overflow-hidden rounded-ui-sm border bg-ui-surface',
                 selected ? 'border-ui-accent-border' : 'border-ui-border',
                 isBroken && 'border-ui-danger-border',
-                isDragging && 'z-10 opacity-90 shadow-ui-black',
+                isDragging && 'z-ui-raised opacity-90 shadow-ui-black',
             )}
         >
             <div className="relative aspect-[3/4] w-full overflow-hidden bg-ui-gray-900">
@@ -62,7 +62,7 @@ const ChapterPageCard = ({ page, selected, onToggleSelect, onRemove, onReplace, 
                     <img src={page.thumbnailUrl} alt={page.originalFilename} loading="lazy" className="h-full w-full object-cover" />
                 )}
 
-                {!readOnly && <label className="absolute left-2 top-2 z-10 flex size-6 cursor-pointer items-center justify-center rounded-ui-xs bg-ui-overlay-control" onClick={e => e.stopPropagation()}>
+                {!readOnly && <label className="absolute left-2 top-2 z-ui-raised flex size-6 cursor-pointer items-center justify-center rounded-ui-xs bg-ui-overlay-control" onClick={e => e.stopPropagation()}>
                     <input
                         type="checkbox"
                         checked={selected}
@@ -78,7 +78,7 @@ const ChapterPageCard = ({ page, selected, onToggleSelect, onRemove, onReplace, 
                     {...listeners}
                     aria-label={t('dashboard.chapters.pages.dragAriaLabel', { order: page.order })}
                     disabled={readOnly}
-                    className="absolute right-2 top-2 z-10 flex size-6 cursor-grab items-center justify-center rounded-ui-xs bg-ui-overlay-control text-ui-fg-muted hover:text-ui-accent-fg"
+                    className="absolute right-2 top-2 z-ui-raised flex size-6 cursor-grab items-center justify-center rounded-ui-xs bg-ui-overlay-control text-ui-fg-muted hover:text-ui-accent-fg"
                 >
                     <GripVertical size={14} />
                 </button>

@@ -28,7 +28,7 @@ const SortableRow = ({ chapter }: { chapter: AdminChapter }) => {
             style={{ transform: CSS.Transform.toString(transform), transition }}
             className={cn(
                 'flex items-center gap-3 rounded-ui-xs border border-ui-border bg-ui-surface px-3 py-2.5',
-                isDragging && 'z-10 border-ui-accent-50 bg-ui-accent-25 shadow-ui-black',
+                isDragging && 'z-ui-raised border-ui-accent-50 bg-ui-accent-25 shadow-ui-black',
             )}
         >
             <button type="button" {...attributes} {...listeners} className="cursor-grab text-ui-fg-muted hover:text-ui-accent-fg" aria-label={chapter.title}>

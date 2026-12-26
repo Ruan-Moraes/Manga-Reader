@@ -31,7 +31,7 @@ const HorizontalCard = ({ isError, isLoading, id, type, cover, ratingAverage, na
                 {isLoading && <span className="flex items-center justify-center h-full font-bold text-tertiary">{t('loading')}</span>}
                 {!isLoading && (
                     <>
-                        <div className="absolute right-2 bottom-2 z-10 px-2 py-1 rounded-xs bg-secondary/80 backdrop-blur-sm">
+                        <div className="absolute bottom-2 right-2 z-ui-raised rounded-xs bg-secondary/80 px-2 py-1 backdrop-blur-sm">
                             <RatingStars value={ratingAverage!} size={12} />
                         </div>
                         <AppLink link={`title/${id}`} className="block h-full">

@@ -36,10 +36,10 @@ const ImageLightbox = ({ isOpen, onClose, src, alt }: ImageLightboxProps) => {
     if (!isOpen) return null;
 
     return (
-        <div role="dialog" aria-modal="true" aria-label={alt} className="fixed inset-0 z-30 flex items-center justify-center">
+        <div role="dialog" aria-modal="true" aria-label={alt} className="fixed inset-0 z-ui-modal flex items-center justify-center">
             <div onClick={onClose} className="absolute inset-0 bg-ui-overlay-strong backdrop-blur-xs" style={{ transition: 'opacity 300ms' }} />
 
-            <div className="relative z-10 flex flex-col items-center gap-3 mx-4 max-w-full max-h-full">
+            <div className="relative z-ui-raised mx-4 flex max-h-full max-w-full flex-col items-center gap-3">
                 {src ? (
                     <img src={src} alt={alt} className="object-contain max-h-[80vh] w-auto rounded-ui-xs" style={{ transition: 'opacity 300ms' }} />
                 ) : (

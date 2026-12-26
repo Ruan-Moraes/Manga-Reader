@@ -94,7 +94,7 @@ const HighlightCard = ({
                 {!isLoading && (
                     <div ref={detailsHTML} className="flex flex-col w-2/4 overflow-hidden border rounded-xs rounded-tl-none border-tertiary">
                         <div className="relative h-44 mobile-md:h-56">
-                            <div className="absolute right-2 bottom-2 z-10 px-1.5 py-1 rounded-xs bg-secondary/80 backdrop-blur-sm">
+                            <div className="absolute bottom-2 right-2 z-ui-raised rounded-xs bg-secondary/80 px-1.5 py-1 backdrop-blur-sm">
                                 <RatingStars value={ratingAverage!} size={12} />
                             </div>
                             <AppLink link={`title/${id}`} className="h-full">

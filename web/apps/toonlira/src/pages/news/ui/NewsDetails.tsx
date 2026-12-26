@@ -51,7 +51,7 @@ const NewsDetails = () => {
             <meta property="og:title" content={news.seo?.title || news.title} />
             <meta property="og:description" content={metaDescription} />
             {news.coverImage && <meta property="og:image" content={news.coverImage} />}
-            <div className="fixed left-0 top-0 z-50 h-0.5 bg-ui-accent transition-[width]" style={{ width: `${progress}%` }} role="progressbar" aria-valuenow={Math.round(progress)} aria-label={t('details.readingProgress')} />
+            <div className="fixed left-0 top-0 z-ui-header h-0.5 bg-ui-accent transition-[width]" style={{ width: `${progress}%` }} role="progressbar" aria-valuenow={Math.round(progress)} aria-label={t('details.readingProgress')} />
             <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
                 <nav className="mb-5 flex items-center gap-2 text-ui-small text-ui-fg-subtle" aria-label={t('details.breadcrumb')}><Link to={ROUTES.HOME} aria-label={t('details.home')}><Home className="size-4" /></Link><span>/</span><Link to={ROUTES.NEWS}>{t('page.title')}</Link><span>/</span><span className="truncate text-ui-fg-muted">{news.title}</span></nav>
                 <article>
@@ -66,7 +66,7 @@ const NewsDetails = () => {
                     </div>
                 </article>
             </main>
-            <IconButton icon={ArrowUp} aria-label={t('details.scrollToTop')} className="fixed bottom-6 right-6 z-40" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
+            <IconButton icon={ArrowUp} aria-label={t('details.scrollToTop')} className="fixed bottom-6 right-6 z-ui-mobile-tab" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
         </>
     );
 };

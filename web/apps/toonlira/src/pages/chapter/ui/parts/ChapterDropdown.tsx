@@ -31,7 +31,7 @@ export const ChapterDropdown = ({ list, onPick, onClose }: ChapterDropdownProps)
 
     return (
         <>
-            <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 20 }} aria-hidden="true" />
+            <div onClick={onClose} className="fixed inset-0 z-ui-sticky" aria-hidden="true" />
             <div className="reader-chapters-pop" role="dialog" aria-label={t('reader.chaptersTitle')}>
                 <header className="reader-chapters-head">
                     <span>{t('reader.chaptersTitle')}</span>

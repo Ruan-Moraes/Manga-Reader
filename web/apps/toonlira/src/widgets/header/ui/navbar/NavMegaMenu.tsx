@@ -126,11 +126,9 @@ const NavMegaMenu = ({ openSection, onSectionChange, onNavigate }: Props) => {
                                     role="menu"
                                     onMouseEnter={cancelClose}
                                     onMouseLeave={scheduleClose}
-                                    className="absolute left-0 top-[calc(100%+0.5rem)] min-w-[280px] border border-ui-gray-700 bg-ui-secondary p-2"
+                                    className="absolute left-0 top-[calc(100%+0.5rem)] z-ui-dropdown min-w-[280px] rounded-ui-md border border-ui-gray-700 bg-ui-secondary p-2"
                                     style={{
-                                        borderRadius: 8,
                                         boxShadow: '-0.25rem 0.25rem 0 0 var(--ui-accent-25), var(--ui-elevated-shadow)',
-                                        zIndex: 50,
                                     }}
                                 >
                                     {section.items.map(item => {
