@@ -9,13 +9,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.toonlira.application.library.port.LibraryRepositoryPort;
 import com.toonlira.application.library.service.LibraryVisibilityService;
-import com.toonlira.application.library.service.LibraryAdultContentService;
+import com.toonlira.application.manga.service.AdultContentAccessPolicy;
 import com.toonlira.domain.library.entity.SavedManga;
 
 import lombok.RequiredArgsConstructor;
 
 /**
- * Retorna todos os mangás salvos na biblioteca do usuário.
+ * Retorna os mangás salvos na biblioteca do usuário com paginação e filtro
+ * de conteúdo adulto executados diretamente na fonte SQL (DT-72).
  * <p>
  * DT-49: quando o viewer não é o dono, respeita {@code libraryVisibility}
  * (biblioteca privada ⇒ página vazia, mesmo contrato do perfil enriquecido).
@@ -26,16 +27,14 @@ import lombok.RequiredArgsConstructor;
 public class GetUserLibraryUseCase {
     private final LibraryRepositoryPort libraryRepository;
     private final LibraryVisibilityService libraryVisibilityService;
-    private final LibraryAdultContentService adultContentService;
+    private final AdultContentAccessPolicy adultContentAccessPolicy;
 
     public Page<SavedManga> execute(UUID userId, UUID viewerUserId, Pageable pageable) {
         if (!libraryVisibilityService.canView(userId, viewerUserId)) {
             return Page.empty(pageable);
         }
 
-        if (adultContentService.mustFilter(viewerUserId)) {
-            return adultContentService.filterAndPageForViewer(libraryRepository.findByUserId(userId), viewerUserId, pageable);
-        }
-        return adultContentService.enrichPage(libraryRepository.findByUserId(userId, pageable));
+        boolean excludeAdult = adultContentAccessPolicy.mustExcludeAdult(viewerUserId);
+        return libraryRepository.findVisibleByUserId(userId, excludeAdult, pageable);
     }
 }

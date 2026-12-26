@@ -146,5 +146,13 @@
             "link": "Link",
             "spoiler": "Spoiler"
         }
+    },
+    "mediaUpload": {
+        "uploadButton": "Enviar arquivo",
+        "uploading": "Enviando...",
+        "dropHint": "Arraste uma imagem ou selecione do dispositivo (PNG, JPG, WebP, AVIF)",
+        "remove": "Remover",
+        "previewAlt": "Pré-visualização da imagem",
+        "errorGeneric": "Não foi possível enviar a imagem. Verifique o formato e o tamanho."
     }
 }

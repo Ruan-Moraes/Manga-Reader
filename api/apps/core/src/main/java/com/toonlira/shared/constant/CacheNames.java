@@ -15,4 +15,5 @@ public final class CacheNames {
     public static final String RATING_AVERAGE = "rating-average";
     public static final String PUBLIC_STATS = "public-stats";
     public static final String SUBSCRIPTION_PLANS = "subscription-plans";
+    public static final String USER_SOCIAL_COUNTS = "user-social-counts";
 }

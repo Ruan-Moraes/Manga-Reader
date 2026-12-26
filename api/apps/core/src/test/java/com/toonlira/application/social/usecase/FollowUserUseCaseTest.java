@@ -17,12 +17,14 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.toonlira.application.shared.event.UserFollowedEvent;
+import com.toonlira.application.shared.port.CacheInvalidationPort;
 import com.toonlira.application.shared.port.EventPublisherPort;
 import com.toonlira.application.social.port.SocialGraphPort;
 import com.toonlira.application.social.port.SocialGraphPort.ProfileSocial;
 import com.toonlira.application.user.port.UserRepositoryPort;
 import com.toonlira.domain.user.entity.User;
 import com.toonlira.domain.user.entity.activity.FollowTargetType;
+import com.toonlira.shared.constant.CacheNames;
 import com.toonlira.shared.exception.BusinessRuleException;
 import com.toonlira.shared.exception.ResourceNotFoundException;
 
@@ -38,6 +40,9 @@ class FollowUserUseCaseTest {
 
     @Mock
     private EventPublisherPort eventPublisher;
+
+    @Mock
+    private CacheInvalidationPort cacheInvalidation;
 
     @InjectMocks
     private FollowUserUseCase useCase;
@@ -59,7 +64,7 @@ class FollowUserUseCaseTest {
     }
 
     @Test
-    @DisplayName("Deve seguir usuário existente, emitir evento de atividade e retornar as contagens do alvo")
+    @DisplayName("Deve seguir usuário existente, invalidar cache social, emitir evento de atividade e retornar contagens")
     void deveSeguir() {
         when(userRepository.findById(FOLLOWEE)).thenReturn(Optional.of(buildTarget(false)));
         when(socialGraph.isFollowing(FOLLOWER, FOLLOWEE)).thenReturn(false);
@@ -68,6 +73,8 @@ class FollowUserUseCaseTest {
         ProfileSocial result = useCase.execute(FOLLOWER, FOLLOWEE);
 
         verify(socialGraph).follow(FOLLOWER, FOLLOWEE);
+        verify(cacheInvalidation).evictAfterCommit(CacheNames.USER_SOCIAL_COUNTS, FOLLOWER.toString());
+        verify(cacheInvalidation).evictAfterCommit(CacheNames.USER_SOCIAL_COUNTS, FOLLOWEE.toString());
         verify(eventPublisher).publish("activity.user-followed", new UserFollowedEvent(
                 FOLLOWER.toString(), FollowTargetType.USER, FOLLOWEE.toString(), "Alvo", null));
         assertThat(result.followers()).isEqualTo(1);

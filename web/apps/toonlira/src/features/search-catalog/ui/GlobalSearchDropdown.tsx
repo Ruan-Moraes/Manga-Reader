@@ -68,7 +68,7 @@ const GlobalSearchDropdown = ({
 
     return (
         <div
-            className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 max-h-[min(72vh,580px)] overflow-y-auto rounded-ui-lg border border-ui-separator bg-ui-secondary p-2 shadow-ui-elevated motion-safe:origin-top motion-safe:transition-opacity max-sm:fixed max-sm:left-3 max-sm:right-3 max-sm:top-16"
+            className="absolute left-0 right-0 top-[calc(100%+8px)] z-ui-dropdown max-h-[min(72vh,580px)] overflow-y-auto rounded-ui-lg border border-ui-separator bg-ui-secondary p-2 shadow-ui-elevated motion-safe:origin-top motion-safe:transition-opacity max-sm:fixed max-sm:left-3 max-sm:right-3 max-sm:top-16"
         >
             {!term && (
                 <>

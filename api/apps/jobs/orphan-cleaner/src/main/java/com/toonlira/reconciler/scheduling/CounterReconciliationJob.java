@@ -1,10 +1,12 @@
 package com.toonlira.reconciler.scheduling;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import com.toonlira.reconciler.infrastructure.crossdb.Neo4jOrphanUserReconciler;
 import com.toonlira.reconciler.infrastructure.crossdb.OrphanTitleRefReconciler;
 import com.toonlira.reconciler.infrastructure.mongo.ForumReplyCountReconciler;
 import com.toonlira.reconciler.infrastructure.mongo.VoteCounterReconciler;
@@ -14,7 +16,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Orquestra duas redes de segurança contra drift entre Postgres e Mongo: a
+ * Orquestra redes de segurança contra drift entre Postgres, Mongo e Neo4j: a
  * reconciliação dos contadores desnormalizados (de hora em hora) e a limpeza de
  * referências órfãs cross-DB (diária). Cada fonte tem um colaborador dedicado;
  * este job apenas coordena e reporta.
@@ -30,6 +32,7 @@ public class CounterReconciliationJob {
     private final ForumReplyCountReconciler forumReplyReconciler;
     private final VoteCounterReconciler voteReconciler;
     private final OrphanTitleRefReconciler orphanReconciler;
+    private final Neo4jOrphanUserReconciler neo4jOrphanUserReconciler;
 
     /** Contadores: de hora em hora (no minuto 0), por padrão. */
     @Scheduled(cron = "${reconciler.reconciliation.cron:0 0 * * * *}")
@@ -61,14 +64,17 @@ public class CounterReconciliationJob {
     }
 
     /**
-     * Remove as referências órfãs cross-DB e, se apagou obras de grupo, reconcilia
-     * {@code groups.total_titles} para refletir a limpeza na mesma passada.
-     * Idempotente.
+     * Remove as referências órfãs cross-DB (Postgres↔Mongo e Postgres↔Neo4j) e,
+     * se apagou obras de grupo, reconcilia {@code groups.total_titles} para
+     * refletir a limpeza na mesma passada. Idempotente.
      *
-     * @return mapa {@code tabela -> linhas removidas}.
+     * @return mapa {@code recurso -> registros removidos}.
      */
     public Map<String, Integer> reconcileOrphans() {
-        Map<String, Integer> removed = orphanReconciler.reconcile();
+        Map<String, Integer> removed = new LinkedHashMap<>(orphanReconciler.reconcile());
+        orphanReconciler.reconcileVisibilityFlags();
+        int neo4jRemoved = neo4jOrphanUserReconciler.reconcile();
+        removed.put("neo4j_user_nodes", neo4jRemoved);
 
         if (removed.getOrDefault("group_works", 0) > 0) {
             postgresReconciler.reconcileTotalTitles();

@@ -4,6 +4,7 @@ export type AdminUser = {
     email: string;
     photoUrl: string | null;
     role: string;
+    verified?: boolean;
     banned: boolean;
     bannedAt: string | null;
     bannedReason: string | null;
@@ -29,4 +30,8 @@ export type BanUserRequest = {
 
 export type ChangeRoleRequest = {
     role: string;
+};
+
+export type ChangeVerifiedRequest = {
+    verified: boolean;
 };

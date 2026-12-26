@@ -6,15 +6,15 @@ import { Badge, type BadgeVariant } from '@ui/Badge';
 import { StatusPill } from '@ui/StatusPill';
 
 import type { AdminUser } from '../model/admin.types';
+import useAdminUserActions from '../model/useAdminUserActions';
+import BanUserModal from './modal/BanUserModal';
+import ChangeRoleModal from './modal/ChangeRoleModal';
 
 const ROLE_VARIANT: Record<string, BadgeVariant> = {
     ADMIN: 'danger',
     MODERATOR: 'accent',
     MEMBER: 'neutral',
 };
-import useAdminUserActions from '../model/useAdminUserActions';
-import BanUserModal from './modal/BanUserModal';
-import ChangeRoleModal from './modal/ChangeRoleModal';
 
 type AdminUserDetailProps = {
     user: AdminUser;
@@ -27,7 +27,7 @@ const formatDateTime = (date: string | null, locale: string) => {
 
 const AdminUserDetail = ({ user }: AdminUserDetailProps) => {
     const { t, i18n } = useTranslation('admin');
-    const { isSubmitting, handleChangeRole, handleBan, handleUnban } = useAdminUserActions();
+    const { isSubmitting, handleChangeRole, handleToggleVerified, handleBan, handleUnban } = useAdminUserActions();
     const [showBanModal, setShowBanModal] = useState(false);
     const [showRoleModal, setShowRoleModal] = useState(false);
 
@@ -38,8 +38,9 @@ const AdminUserDetail = ({ user }: AdminUserDetailProps) => {
                 <div className="flex-1">
                     <h2 className="text-ui-h3 font-ui-extrabold text-ui-fg">{user.name}</h2>
                     <p className="text-ui-small text-ui-fg-subtle">{user.email}</p>
-                    <div className="mt-2 flex gap-2">
+                    <div className="mt-2 flex flex-wrap gap-2">
                         <Badge variant={ROLE_VARIANT[user.role] ?? 'neutral'}>{user.role}</Badge>
+                        {user.verified && <Badge variant="accent">{t('status.verified')}</Badge>}
                         <StatusPill tone={user.banned ? 'ended' : 'live'}>{user.banned ? t('status.banned') : t('status.active')}</StatusPill>
                     </div>
                 </div>
@@ -85,16 +86,26 @@ const AdminUserDetail = ({ user }: AdminUserDetailProps) => {
                 )}
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
                 <button
+                    type="button"
                     onClick={() => setShowRoleModal(true)}
                     className="rounded-ui-xs border border-ui-tertiary bg-ui-secondary px-4 py-2 text-ui-small font-ui-bold text-ui-fg transition-colors hover:border-ui-accent-50 hover:bg-ui-accent-25"
                 >
                     {t('userDetail.changeRole')}
                 </button>
+                <button
+                    type="button"
+                    onClick={() => void handleToggleVerified(user.id, !user.verified)}
+                    disabled={isSubmitting}
+                    className="rounded-ui-xs border border-ui-accent-50 bg-ui-accent-25 px-4 py-2 text-ui-small font-ui-bold text-ui-accent-fg transition-colors hover:bg-ui-accent-50 disabled:opacity-50"
+                >
+                    {user.verified ? t('userDetail.unverify') : t('userDetail.verify')}
+                </button>
                 {user.banned ? (
                     <button
-                        onClick={() => handleUnban(user.id)}
+                        type="button"
+                        onClick={() => void handleUnban(user.id)}
                         disabled={isSubmitting}
                         className="rounded-ui-xs border border-ui-accent-50 bg-ui-accent-25 px-4 py-2 text-ui-small font-ui-bold text-ui-accent-fg transition-colors hover:bg-ui-accent-50 disabled:opacity-50"
                     >
@@ -102,6 +113,7 @@ const AdminUserDetail = ({ user }: AdminUserDetailProps) => {
                     </button>
                 ) : (
                     <button
+                        type="button"
                         onClick={() => setShowBanModal(true)}
                         disabled={user.role === 'ADMIN'}
                         className="rounded-ui-xs border border-ui-danger-border bg-ui-danger-15 px-4 py-2 text-ui-small font-ui-bold text-ui-danger transition-colors hover:bg-ui-danger-15 disabled:opacity-50"
@@ -115,7 +127,7 @@ const AdminUserDetail = ({ user }: AdminUserDetailProps) => {
                 isOpen={showBanModal}
                 onClose={() => setShowBanModal(false)}
                 onConfirm={(reason, bannedUntil) => {
-                    handleBan(user.id, { reason, bannedUntil });
+                    void handleBan(user.id, { reason, bannedUntil });
                     setShowBanModal(false);
                 }}
                 userName={user.name}
@@ -126,7 +138,7 @@ const AdminUserDetail = ({ user }: AdminUserDetailProps) => {
                 isOpen={showRoleModal}
                 onClose={() => setShowRoleModal(false)}
                 onConfirm={role => {
-                    handleChangeRole(user.id, role);
+                    void handleChangeRole(user.id, role);
                     setShowRoleModal(false);
                 }}
                 userName={user.name}

@@ -117,9 +117,6 @@ class TitleControllerTest {
                 .synopsis(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Um caçador fraco se torna o mais forte"))
                 .genres(List.of("Ação", "Aventura"))
                 .popularity("1000")
-                .author("Chugong")
-                .artist("DUBU")
-                .publisher("D&C Media")
                 .createdAt(LocalDateTime.of(2026, 1, 1, 10, 0))
                 .updatedAt(LocalDateTime.of(2026, 3, 10, 14, 0))
                 .build();
@@ -165,12 +162,21 @@ class TitleControllerTest {
         @DisplayName("Deve retornar 200 com título encontrado")
         void deveRetornar200() throws Exception {
             when(getTitleByIdUseCase.execute(eq("t1"), org.mockito.ArgumentMatchers.isNull())).thenReturn(buildTitle("t1"));
+            var chugong = com.toonlira.domain.author.entity.Author.builder().id(1L).name("Chugong").slug("chugong").build();
+            var link = com.toonlira.domain.author.entity.TitleAuthor.builder()
+                    .id(10L)
+                    .titleId("t1")
+                    .author(chugong)
+                    .role(com.toonlira.domain.author.valueobject.AuthorRole.AUTHOR)
+                    .build();
+            when(titleAssociationReader.authorsByTitle(eq(List.of("t1")))).thenReturn(Map.of("t1", List.of(link)));
 
             mockMvc.perform(get("/api/titles/t1"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.success").value(true))
                     .andExpect(jsonPath("$.data.name").value("Solo Leveling"))
                     .andExpect(jsonPath("$.data.author").value("Chugong"))
+                    .andExpect(jsonPath("$.data.authors[0].name").value("Chugong"))
                     .andExpect(jsonPath("$.data.chaptersCount").value(12))
                     .andExpect(jsonPath("$.data.latestChapterNumber").value("12"));
         }

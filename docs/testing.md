@@ -21,14 +21,16 @@ conhecidas. Ler antes de escrever/alterar testes. Referenciado por `CLAUDE.md`.
 
 ## Frontend
 
-| Tipo       | Local                                         | Estilo                                    |
-| ---------- | --------------------------------------------- | ----------------------------------------- |
-| Hooks      | `{entities,features}/{name}/model/__tests__/` | `renderHookWithProviders` + MSW handlers  |
-| Components | `{layer}/{slice}/ui/__tests__/`               | `render` + `@testing-library/react` + MSW |
+| Tipo       | Local                                         | Estilo                                            |
+| ---------- | --------------------------------------------- | ------------------------------------------------- |
+| Hooks      | `{entities,features}/{name}/model/__tests__/` | `renderHookWithProviders` + MSW handlers          |
+| Components | `{layer}/{slice}/ui/__tests__/`               | `render` + `@testing-library/react` + MSW         |
+| E2E        | `web/apps/toonlira/e2e/*.spec.ts`             | `@playwright/test` (Chromium) + `installMockApi`  |
 
-- **Stack**: Vitest (standalone `vitest.config.ts`) + @testing-library/react + MSW v2
+- **Stack unit/component**: Vitest (standalone `vitest.config.ts`) + @testing-library/react + MSW v2
+- **Stack E2E (DT-02)**: `@playwright/test` (`playwright.config.ts`, Chromium headless, `pnpm --filter toonlira test:e2e`) cobrindo autenticação/refresh/logout, catálogo/detalhe/leitor, biblioteca/perfil e fórum/comentários lazy-load
 - **vitest.config.ts é standalone** — NÃO estender `vite.config.ts` (importa `ROUTES` com `import.meta.env`, quebra em testes)
-- **MSW handlers**: padrão `*/api/...` wildcard (baseURL pode ser vazio em testes)
+- **MSW handlers**: padrão `*/api/...` wildcard (baseURL pode ser vazio em testes); no Playwright E2E, interceptar apenas `/^https?:\/\/[^/]+\/api(?:\/|$|\?)/` para não colidir com módulos Vite em `/src/**/api/*.ts`
 - **QueryClient em testes**: sempre `retry: false` e `gcTime: 0` via `createTestQueryClient()` de `src/test/testUtils.tsx`
 - **Isolamento de auth**: `localStorage.clear()` roda no `afterEach` (setupTests.ts)
 - **Auth via Context**: `useAuth` lê o `AuthProvider` (`@features/auth`) — estado de sessão compartilhado entre Header/Footer/Login (sem isso o header não atualizava pós-login até refresh). `AuthProvider` está no provider tree em `main.tsx`. `renderWithProviders` e `createWrapper` (`src/test/`) já envolvem em `AuthProvider`; teste que mocka `@features/auth/api/authService` parcialmente **deve** stubar `getStoredSession` (ex.: `() => null`) pois o provider o consome no mount.

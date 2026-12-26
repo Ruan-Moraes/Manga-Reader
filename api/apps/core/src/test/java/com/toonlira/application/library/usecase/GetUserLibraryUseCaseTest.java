@@ -22,7 +22,7 @@ import org.springframework.data.domain.Pageable;
 
 import com.toonlira.application.library.port.LibraryRepositoryPort;
 import com.toonlira.application.library.service.LibraryVisibilityService;
-import com.toonlira.application.library.service.LibraryAdultContentService;
+import com.toonlira.application.manga.service.AdultContentAccessPolicy;
 import com.toonlira.domain.library.entity.SavedManga;
 import com.toonlira.domain.library.valueobject.ReadingListType;
 
@@ -37,7 +37,7 @@ class GetUserLibraryUseCaseTest {
     private LibraryVisibilityService libraryVisibilityService;
 
     @Mock
-    private LibraryAdultContentService adultContentService;
+    private AdultContentAccessPolicy adultContentAccessPolicy;
 
     @InjectMocks
     private GetUserLibraryUseCase getUserLibraryUseCase;
@@ -45,16 +45,9 @@ class GetUserLibraryUseCaseTest {
     private final UUID USER_ID = UUID.randomUUID();
     private final UUID VIEWER_ID = UUID.randomUUID();
 
-    @org.junit.jupiter.api.BeforeEach
-    void preserveRepositoryPageWhenAdultFilteringIsDisabled() {
-        lenient().when(adultContentService.enrichPage(org.mockito.ArgumentMatchers.any()))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-    }
-
     @Test
-    @DisplayName("Deve retornar página de mangás salvos quando viewer pode ver")
+    @DisplayName("Deve retornar página de mangás salvos paginada em SQL quando viewer pode ver")
     void deveRetornarPaginaDeMangasSalvos() {
-        // Arrange
         Pageable pageable = PageRequest.of(0, 10);
         List<SavedManga> items = List.of(
                 SavedManga.builder().titleId("t1").name("Naruto").list(ReadingListType.LENDO).build(),
@@ -63,31 +56,48 @@ class GetUserLibraryUseCaseTest {
         Page<SavedManga> page = new PageImpl<>(items, pageable, 2);
 
         when(libraryVisibilityService.canView(USER_ID, VIEWER_ID)).thenReturn(true);
-        when(libraryRepository.findByUserId(USER_ID, pageable)).thenReturn(page);
+        when(adultContentAccessPolicy.mustExcludeAdult(VIEWER_ID)).thenReturn(false);
+        when(libraryRepository.findVisibleByUserId(USER_ID, false, pageable)).thenReturn(page);
 
-        // Act
         Page<SavedManga> result = getUserLibraryUseCase.execute(USER_ID, VIEWER_ID, pageable);
 
-        // Assert
         assertThat(result.getContent()).hasSize(2);
         assertThat(result.getTotalElements()).isEqualTo(2);
-        verify(libraryRepository).findByUserId(USER_ID, pageable);
+        verify(libraryRepository).findVisibleByUserId(USER_ID, false, pageable);
+    }
+
+    @Test
+    @DisplayName("DT-72: no modo HIDE delega excludeAdult=true direto à query SQL paginada")
+    void deveFiltrarAdultoNaQueryPaginada() {
+        Pageable pageable = PageRequest.of(0, 5);
+        List<SavedManga> items = List.of(
+                SavedManga.builder().titleId("t1").name("Safe").list(ReadingListType.LENDO).adult(false).build()
+        );
+        Page<SavedManga> page = new PageImpl<>(items, pageable, 1);
+
+        when(libraryVisibilityService.canView(USER_ID, VIEWER_ID)).thenReturn(true);
+        when(adultContentAccessPolicy.mustExcludeAdult(VIEWER_ID)).thenReturn(true);
+        when(libraryRepository.findVisibleByUserId(USER_ID, true, pageable)).thenReturn(page);
+
+        Page<SavedManga> result = getUserLibraryUseCase.execute(USER_ID, VIEWER_ID, pageable);
+
+        assertThat(result.getContent()).hasSize(1);
+        assertThat(result.getTotalElements()).isEqualTo(1);
+        verify(libraryRepository).findVisibleByUserId(USER_ID, true, pageable);
     }
 
     @Test
     @DisplayName("Deve retornar página vazia quando biblioteca está vazia")
     void deveRetornarPaginaVaziaQuandoBibliotecaVazia() {
-        // Arrange
         Pageable pageable = PageRequest.of(0, 10);
         Page<SavedManga> emptyPage = new PageImpl<>(List.of(), pageable, 0);
 
         when(libraryVisibilityService.canView(USER_ID, USER_ID)).thenReturn(true);
-        when(libraryRepository.findByUserId(USER_ID, pageable)).thenReturn(emptyPage);
+        when(adultContentAccessPolicy.mustExcludeAdult(USER_ID)).thenReturn(false);
+        when(libraryRepository.findVisibleByUserId(USER_ID, false, pageable)).thenReturn(emptyPage);
 
-        // Act
         Page<SavedManga> result = getUserLibraryUseCase.execute(USER_ID, USER_ID, pageable);
 
-        // Assert
         assertThat(result.getContent()).isEmpty();
         assertThat(result.getTotalElements()).isZero();
     }
@@ -95,14 +105,11 @@ class GetUserLibraryUseCaseTest {
     @Test
     @DisplayName("DT-49: deve retornar página vazia sem consultar o repositório quando biblioteca é privada para o viewer")
     void deveRetornarPaginaVaziaQuandoBibliotecaPrivada() {
-        // Arrange
         Pageable pageable = PageRequest.of(0, 10);
         when(libraryVisibilityService.canView(USER_ID, VIEWER_ID)).thenReturn(false);
 
-        // Act
         Page<SavedManga> result = getUserLibraryUseCase.execute(USER_ID, VIEWER_ID, pageable);
 
-        // Assert
         assertThat(result.getContent()).isEmpty();
         verifyNoInteractions(libraryRepository);
     }
@@ -110,14 +117,11 @@ class GetUserLibraryUseCaseTest {
     @Test
     @DisplayName("DT-49: viewer anônimo (null) segue a mesma checagem de visibilidade")
     void deveChecarVisibilidadeParaViewerAnonimo() {
-        // Arrange
         Pageable pageable = PageRequest.of(0, 10);
         when(libraryVisibilityService.canView(USER_ID, null)).thenReturn(false);
 
-        // Act
         Page<SavedManga> result = getUserLibraryUseCase.execute(USER_ID, null, pageable);
 
-        // Assert
         assertThat(result.getContent()).isEmpty();
         verifyNoInteractions(libraryRepository);
     }

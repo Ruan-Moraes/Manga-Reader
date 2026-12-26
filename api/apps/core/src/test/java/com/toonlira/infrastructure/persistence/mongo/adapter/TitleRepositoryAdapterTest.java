@@ -55,7 +55,6 @@ class TitleRepositoryAdapterTest {
                 .name(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Naruto"))
                 .type("manga")
                 .genres(List.of("Action", "Adventure"))
-                .author("Masashi Kishimoto")
                 .createdAt(LocalDateTime.of(2024, 1, 1, 0, 0))
                 .updatedAt(LocalDateTime.of(2024, 1, 1, 0, 0))
                 .build());
@@ -64,7 +63,6 @@ class TitleRepositoryAdapterTest {
                 .name(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("One Piece"))
                 .type("manga")
                 .genres(List.of("Action", "Adventure", "Comedy"))
-                .author("Eiichiro Oda")
                 .createdAt(LocalDateTime.of(2024, 2, 1, 0, 0))
                 .updatedAt(LocalDateTime.of(2024, 2, 1, 0, 0))
                 .build());
@@ -73,7 +71,6 @@ class TitleRepositoryAdapterTest {
                 .name(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Death Note"))
                 .type("manga")
                 .genres(List.of("Mystery", "Thriller"))
-                .author("Tsugumi Ohba")
                 .createdAt(LocalDateTime.of(2024, 3, 1, 0, 0))
                 .updatedAt(LocalDateTime.of(2024, 3, 1, 0, 0))
                 .build());
@@ -272,7 +269,6 @@ class TitleRepositoryAdapterTest {
                     .name(com.toonlira.shared.domain.i18n.LocalizedString.ofDefault("Bleach"))
                     .type("manga")
                     .genres(List.of("Action", "Supernatural"))
-                    .author("Tite Kubo")
                     .createdAt(LocalDateTime.now())
                     .build();
 

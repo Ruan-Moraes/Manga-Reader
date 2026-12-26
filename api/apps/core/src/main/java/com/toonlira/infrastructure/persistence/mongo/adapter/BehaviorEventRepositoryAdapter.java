@@ -2,12 +2,15 @@ package com.toonlira.infrastructure.persistence.mongo.adapter;
 
 import java.util.List;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.SliceImpl;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.BulkOperationException;
-import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.BulkOperations.BulkMode;
+import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 
 import com.toonlira.application.analytics.port.BehaviorEventRepositoryPort;
@@ -49,6 +52,26 @@ public class BehaviorEventRepositoryAdapter implements BehaviorEventRepositoryPo
         var query = Query.query(Criteria.where("userId").is(userId));
         query.with(Sort.by(Sort.Direction.ASC, "occurredAt"));
         return mongoTemplate.find(query, BehaviorEventDocument.class).stream().map(this::toDomain).toList();
+    }
+
+    @Override
+    public Slice<BehaviorEvent> sliceByUserId(String userId, Pageable pageable) {
+        int pageSize = pageable.getPageSize();
+        var query = Query.query(Criteria.where("userId").is(userId));
+        if (pageable.getSort().isSorted()) {
+            query.with(pageable.getSort());
+        } else {
+            query.with(Sort.by(Sort.Order.asc("occurredAt"), Sort.Order.asc("id")));
+        }
+        query.skip(pageable.getOffset()).limit(pageSize + 1);
+
+        List<BehaviorEvent> fetched = mongoTemplate.find(query, BehaviorEventDocument.class)
+                .stream()
+                .map(this::toDomain)
+                .toList();
+        boolean hasNext = fetched.size() > pageSize;
+        List<BehaviorEvent> content = hasNext ? fetched.subList(0, pageSize) : fetched;
+        return new SliceImpl<>(content, pageable, hasNext);
     }
 
     private BehaviorEventDocument toDocument(BehaviorEvent e) {

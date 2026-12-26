@@ -1,6 +1,6 @@
 # Toonlira — Dívidas Técnicas
 
-> Revisão do índice e dos status de tradução em 4 de dezembro de 2026.
+> Revisão do índice e dos status em 26 de dezembro de 2026.
 >
 > Este arquivo é a **única fonte ativa** para as dívidas técnicas do projeto.
 
@@ -13,32 +13,33 @@ fica no git); aqui só permanecem dívidas abertas, adiadas ou com resíduo.
 
 | Área | Itens com ação ou acompanhamento pendente |
 |---|---|
-| Qualidade | DT-02 (testes de componente/E2E), DT-79 (integridade das verificações de tradução e mobile) |
+| Qualidade | DT-79 (integridade das verificações de tradução e mobile) |
 | Produção e infraestrutura | DT-03 (CI/CD), DT-09 (conteúdo legal), DT-21 (validação da migração em staging), DT-59 (notas operacionais de refresh token) |
-| Produto e governança | DT-44 (funcionalidades adiadas, inclusive armazenamento/upload de mídia), DT-48 (resíduos do perfil) e DT-74 (default de analytics comportamental) |
-| Arquitetura e persistência | DT-50 (resíduos da unificação de comentários), DT-52 (escrita cross-DB não atômica), DT-67 (sessões analytics multiaba/offline), DT-69 (outbox de eventos) |
-| Performance e escala | DT-71 (exportação de dados sem streaming) e DT-72 (filtro adulto da biblioteca em memória) |
-| Interface | DT-58 (tokens e portais de elementos flutuantes) |
+| Produto e governança | DT-44 (extensão experimental de layout semântico no gateway) e DT-74 (default de analytics comportamental) |
+| Arquitetura e persistência | DT-50 (drop pós-deploy das tabelas legadas do fórum `V33`) e DT-67 (sessões analytics multiaba/offline) |
 | Pipeline de tradução | DT-76 (renderização híbrida), DT-77 (cotas e preço) e DT-78 (qualidade visual) |
 
 > **Decisão 2026-05-16**: o projeto ainda **não vai a produção**. Itens que exigem
-> infraestrutura grande (CI/CD, jobs de limpeza, observabilidade, conteúdo legal
-> vinculante, E2E) foram **adiados como não-bloqueantes** — permanecem listados,
-> mas não serão implementados nesta fase. Itens só-código foram resolvidos.
+> infraestrutura grande (CI/CD, observabilidade, conteúdo legal vinculante) foram
+> **adiados como não-bloqueantes** — permanecem listados, mas não serão implementados
+> nesta fase. Itens só-código foram resolvidos.
 
 ---
 
 ## Registro detalhado por item
 
-### DT-02 (parcial): Cobertura de componente e E2E
+### DT-02: Cobertura de componente e E2E
 
-O histórico de correções de chaves de UI está no Git. O workspace web usa
-Vitest e já possui testes de componentes, por exemplo
-[MangaCard](../web/apps/toonlira/src/entities/manga/ui/__tests__/MangaCard.test.tsx)
-e [RelatedWorkCard](../web/apps/toonlira/src/entities/manga/ui/__tests__/RelatedWorkCard.test.tsx).
-Falta estabelecer a cobertura esperada dos fluxos críticos em navegador,
-incluindo autenticação, comunidade e biblioteca. Antes de ampliar a suíte,
-confira a cobertura atual por fluxo e o [guia de testes](testing.md).
+**Resolvido em 2026-12-26.** Além das suítes de componentes e hooks com Vitest +
+Testing Library + MSW v2, o workspace web conta agora com suíte E2E real em
+Chromium via `@playwright/test` ([`playwright.config.ts`](../web/apps/toonlira/playwright.config.ts)
+e [`e2e/`](../web/apps/toonlira/e2e/auth.spec.ts)), integrada ao job `web` de
+[`verification.yml`](../.github/workflows/verification.yml). Os cenários cobrem
+redirecionamento de rota protegida, login RHF+Zod, refresh silencioso em `401`
+e logout; busca global, catálogo `/genres`, detalhes da obra e leitor de
+capítulos; biblioteca, perfil com aba de grupos seguidos e edição de bio; e
+fórum, criador de tópicos e expansão sob demanda de threads profundas de
+comentários. Convenções documentadas no [guia de testes](testing.md).
 
 ---
 
@@ -106,9 +107,27 @@ Lado-código resolvido; resíduo só-infra documentado acima.
 
 ---
 
-### DT-44: Funcionalidades não implementadas — **Adiado (não-prod)**
+### DT-44: Funcionalidades de produto Core/Web resolvidas; layout semântico experimental aberto no gateway
 
-**Complemento 2026-09-27 — gateway:** layout semântico é extensão experimental,
+**Resolvido no Core e Web em 2026-12-26:**
+- **Armazenamento e upload binário de mídia**: `MediaStoragePort` + `S3MediaStorageAdapter`
+  (`AWS SDK v2 S3`, MinIO nos composes dev/prod e configurável para AWS S3/Cloudflare R2 via
+  `STORAGE_S3_*`, implementando também `NewsCoverStoragePort`) + `InMemoryMediaStorageAdapter`
+  em `@Profile("test")`. Endpoint `POST /api/media/upload` com `MediaUploadValidator`
+  (limites por escopo + MIME + *magic bytes* para `JPEG`/`PNG`/`WebP`/`AVIF`, bloqueando
+  `SVG`/`HTML`/políglotas). No web, `ImageUploadField` integrado aos modais admin (obras,
+  notícias, grupos, eventos), upload de avatar em `InformacoesTab` e gestão completa de
+  páginas de capítulo (`POST/PATCH/DELETE /api/admin/chapters/{id}/pages`, `bulk-delete`,
+  `reorder`).
+- **Endpoints ausentes e reconexão de UI**: `GET /api/events/{id}/related` e
+  `GET /api/groups/{id}/members/{memberId}` implementados e integrados em `Events`/
+  `EventDetails` (mocks estáticos removidos de `eventsData.ts`) e no modal de membro em
+  `GroupTabs`. Busca global cross-domain já entregue (`/api/search` e `/api/search/suggestions`).
+- **Validação client-side padronizada (React Hook Form + Zod)**: migrados `ForgotPassword`,
+  `ResetPassword`, `InformacoesTab`, `RedesTab`, `PublishWork`, `LegalContact`,
+  `EventFormModal` e `ForumComposer`.
+
+**Resíduo em aberto — gateway (2026-09-27):** layout semântico é extensão experimental,
 separada do aceite atual de `MOB-FEAT-018`. V3 guarda metadados por job em BCNF,
 com FK composta/cascade e PK suficiente; não cria tabela de texto/regiões nem
 contador. Qualidade geral, geometria irregular, consumo pela tradução e ativação
@@ -117,233 +136,66 @@ Layout `1.1` trata duplicatas quase idênticas com auditoria e mantém ambiguida
 reais; isso não aprova qualidade geral. Avaliação específica de onomatopeias fica
 para escopo futuro, sem remover suas regiões do OCR.
 
-Itens de produto que ainda não existem no código, preservados aqui após a remoção
-do antigo `pending-tasks.md` (cuja maior parte já estava resolvida/stale). Todos
-**não-bloqueantes** enquanto o projeto não vai a produção:
+---
 
-- **Upload de arquivos**: capas de título/notícia, avatares de usuário e páginas de
-  capítulo ainda são URLs externas; notícias usam Picsum determinístico como provisório e
-  já expõem `NewsCoverStoragePort`, mas não há adapter S3/Cloudinary/R2 nem upload binário.
-- **Endpoints ausentes**: `events/{id}/related`,
-  `groups/{id}/members/{memberId}` (detalhe de membro). Seções de UI
-  correspondentes ficam sem dados quando aplicável.
-- **Busca global cross-domain** e **filtros avançados** em listagens (além dos
-  filtros de catálogo já existentes).
-- **Validação client-side dos forms restantes**: Forgot/Reset Password, Edit
-  Profile, Publish Work, Create Event, Forum Topic. (Login/SignUp já migrados p/
-  React Hook Form + Zod — ver DT-06/DT-37; os demais herdam o mesmo padrão.)
+### DT-48: Perfil — grafo social, atividades e resíduos administrativos
 
-**Prioridade**: Baixa. Sem agendamento até a fase de produção.
+**Resolvido em 2026-12-26.** Todos os resíduos restantes do perfil e do grafo
+social em Neo4j foram fechados:
+- **Toggle administrativo de `verified`**: `PATCH /api/admin/users/{id}/verified`
+  (`ToggleUserVerifiedUseCase` + botão e selo no painel admin `DashboardUserDetail`).
+- **Cache Redis de contadores sociais**: `userSocialCounts` (TTL 5 min) em
+  `SocialGraphNeo4jAdapter`, invalidado em follow, unfollow e limpeza de conta.
+- **Reconciliação Postgres×Neo4j**: `Neo4jOrphanUserReconciler` adicionado ao
+  `orphan-cleaner` (com guard anti-wipe e suporte em `docker-compose.prod.yml`).
+- **Aba dedicada de grupos seguidos**: adicionada em `UserProfile.tsx` com chaves
+  i18n completas em `pt-BR`, `en-US` e `es-ES`.
 
 ---
 
-### DT-48: Perfil — seções ainda simuladas (sem backend) — **Resolvido em sua maior parte (feed entregue em 2026-07-17)**
+### DT-50: Unificação de comentários e lazy-load de threads profundas — **Lado-código resolvido (resta drop pós-deploy V33)**
 
-**Entregue (2026-07-02, branch `feat/dt48-social-graph`)** — grafo social em **Neo4j**:
-- **Infra**: Neo4j 5.26-community nos composes dev/prod (spring-boot-docker-compose
-  resolve connection details; `spring.neo4j.*` fallback). Sem `Neo4jTransactionManager`
-  (statements únicos auto-commit; JPA `@Primary` intacto — racional em
-  `Neo4jConfiguration`). Constraint de unicidade `UserNode.userId` criada no boot
-  (`Neo4jSchemaInitializer`, `@Profile("!test")`).
-- **Grafo**: `SocialGraphPort` (application/social) + `SocialGraphNeo4jAdapter`
-  (`Neo4jClient` + Cypher explícito, sem OGM): nó mínimo `(:UserNode {userId})` lazy
-  via MERGE, aresta `[:FOLLOWS {since}]`, contagens+`isFollowing` em 1 round-trip,
-  listas paginadas `r.since DESC` e `DETACH DELETE` pelo job de limpeza após a
-  desativação da conta no PostgreSQL.
-- **Seguidores/seguindo**: `Follow/Unfollow/GetFollowers/GetFollowingUseCase`
-  (self-follow 409, alvo ativo, hidratação batch do Postgres preservando ordem,
-  desativados filtrados) + `FollowController` (`POST/DELETE /api/users/{id}/follow`,
-  `GET .../followers|following` permitAll). `EnrichedProfileResponse` ganhou
-  `followersCount/followingCount/isFollowedByMe`.
-- **Handle/verificado**: Flyway **V39** — `users.username` (único case-insensitive,
-  CHECK `^[a-z0-9_]{3,30}$`, claim sem backfill) e `users.verified` (default false,
-  mutação administrativa). `UpdateUserProfileUseCase` + `UsernameValidator`
-  (reservados; duplicado → 409); campo ligado na `InformacoesTab`.
-- **Grupos seguidos**: `findGroupsBySupporterUserId` (JPQL SUPPORTER) + use case +
-  `GET /api/users/{id}/followed-groups` (reuso de `GroupPreviewResponse`).
-- **Frontend**: `followService` + `useFollow` (otimista com reconciliação/rollback) +
-  `useFollowList`/`useFollowedGroups`; header do perfil com selo verificado,
-  contadores reais clicáveis → `FollowListModal`; aba de grupos real; mock
-  `userProfile.ts` reduzido a `ACTIVITY`. i18n pt/en/es. Testes: Neo4j-TC (5), use
-  cases (7), @WebMvcTest (6), JPA SUPPORTER, front service/hook (9). Suítes: backend
-  leve 1109; front 932; `tsc -b` 0; steiger verde.
+**Resolvido no código em 2026-12-26:**
+- **Paginação e lazy-load de threads profundas**: índice composto
+  `(targetType, targetId, parentCommentId, createdAt)` via Mongock `V030`,
+  `rootsOnly=true` + `replyCount` agregado em lote em
+  `GET /api/comments/target/{targetType}/{targetId}`, endpoint dedicado de
+  respostas filhas `GET /api/comments/{id}/replies` e paginação `GET /api/forum/{id}/replies`
+  (limitando `GetForumTopicByIdUseCase` às 20 respostas iniciais).
+- **Fórum reconectado ao backend e suíte MSW**: removidos os dados estáticos de
+  `forumData.ts`; `Forum`, `ForumTopic`, `ForumComposer` e `CommentReplies`
+  consomem as APIs reais, cobertos por `ForumTopic.test.tsx`,
+  `ForumComposer.test.tsx`, `CommentReplies.test.tsx` e Playwright E2E.
 
-**Residual em aberto (Baixa)**:
-- **Endpoint admin p/ `verified`** (hoje mutação manual/SQL).
-- **Varredura de consistência Postgres×Neo4j** (estilo orphan-cleaner) — nós órfãos
-  são inertes (só userId) e as listas filtram na hidratação; sem urgência.
-- **Cache dos contadores** (Redis) se as contagens por Cypher virarem hot-path.
-
-**Entregue (2026-07-17)** — o feed de atividade passou a usar dados reais de
-`activity_events`, com GET público sujeito a `viewHistoryVisibility`, ação de ocultar
-restrita ao proprietário e separada em `features/hide-activity-event`. A política de
-`DO_NOT_TRACK` foi centralizada na aplicação e unificou a retenção de
-`view_history`, `user_chapter_reads` e `activity_events`, sem apagar
-`reading_progress`. A idempotência de redelivery do RabbitMQ ficou registrada em
-DT-60.
-
-**Registro original (contexto):**
-
-**Contexto**: a página de perfil (`pages/profile/ui/UserProfile.tsx`) foi migrada de
-100% mock para **dados reais** no que já tem backend: header/bio, stats (contagens),
-**resenhas** (`GET /api/ratings/user/{userId}` — novo), recomendações, comentários
-recentes e listas **lendo/concluído** (`GET /api/library/user/{userId}` — novo), tudo
-de **qualquer** usuário via `useEnrichedProfile`/`useUserReviews`/`useUserLibrary`.
-
-**Resolvido nesta leva (2026-06-21)** — **Gêneros favoritos** agora têm backend:
-seleção manual persistida em `users.favorite_genres` (jsonb, Flyway `V37`), validada
-contra o vocabulário de `tags` (`GenreValidator`). Endpoints `GET/PATCH
-/api/users/me/favorite-genres` + exposição em `EnrichedProfileResponse.favoriteGenres`.
-Front: seletor de chips em `InformacoesTab` (cross-import `@entities/catalog-filter/@x/user`)
-e leitura real em `useProfileData`. TODO no código para futuramente *sugerir*
-automaticamente a partir das obras mais lidas/avaliadas (mini-algoritmo) e mesclar com a
-seleção manual.
-
-**Estado histórico anterior às entregas de follow e feed:**
-
-- **Seguidores/seguindo** — não existe domínio social (follow/unfollow, contagens, listas).
-- **Grupos seguidos** — `GroupController` não expõe "grupos seguidos por um usuário"
-  (a infra de apoio `GroupUser{SUPPORTER}` existe; falta query/endpoint
-  `findGroupsBySupporterUserId` + read use case).
-- **Feed de atividade** — sem agregação (há `recentViewHistory`, mas não o feed completo).
-- **Handle/username e selo "verificado"** — não existem no perfil do backend (handle hoje
-  é derivado do nome no front).
-
-**Impacto**: parte do perfil mistura dado real + fake. Não bloqueante.
-
-**Acompanhamento vigente:** conferir grupos seguidos e os campos de identidade
-no estado atual do [perfil web](../web/apps/toonlira/src/pages/profile/ui/UserProfile.tsx).
-O feed e o grafo de seguidores já constam nas entregas descritas neste item.
-
-### DT-50: Persistência de comentários (resenha, obra, fórum) não padronizada — **Em aberto (Média)**
-
-Os três domínios de comentário/UGC gravam interações de formas divergentes — bancos,
-nomes de coluna e estruturas diferentes — dificultando que um dev reconheça que seguem a
-mesma lógica. Objetivo: contratos/colunas consistentes (mesmos nomes) entre os domínios,
-ainda que em tabelas/coleções distintas.
-
-**Já padronizado nesta leva (2026-06-08)** — indicador de edição + data de modificação:
-- Flag canônico **`edited`** nos 3 domínios (renomeado de `wasEdited`/`is_edited`).
-- Coluna/campo **`updatedAt`/`updated_at`** (última modificação de conteúdo, setada
-  manualmente na edição) adicionada onde faltava; resenha ganhou `edited` + `updatedAt`.
-- Migrations: Mongock `V013StandardizeEditedAndUpdatedAt` (ratings/comments),
-  Flyway `V32__forum_standardize_edited_updated.sql` (forum_topics/forum_replies).
-- UI: base compartilhada `shared/ui/ThreadPost` (obra + fórum com DOM/CSS idênticos);
-  resenha exibe criação + selo "(editado)" com tooltip da data de modificação.
-
-**Decisão arquitetural oficial (2026-06-09)** — *comentário unificado*:
-uma única coleção `comments` guarda TODO comentário e resposta de qualquer domínio
-(obra, resenha, fórum), polimórfica por `targetType` (`TITLE|REVIEW|FORUM_TOPIC`) +
-`targetId`, com autorreferência `parentCommentId` (profundidade ilimitada). Proibido
-criar coleções/tabelas separadas de "replies". Voto único (padrão resenha):
-`VoteValue{UP,DOWN}` + contadores `upvotes`/`downvotes` + doc `<pai>_votes`.
-
-**Padronizado nesta leva (2026-06-09)** — voto único + nomenclatura de votos:
-- `shared/domain/vote/VoteValue`, `shared/application/vote/VoteResult`,
-  `shared/dto/VoteResponse`+`VoteRequest` (remove `ReviewVoteResult/Response/Request`).
-- **Obra**: `comment_reactions`/`ReactionType` → `comments_votes`/`CommentVote` (UP/DOWN);
-  `likeCount`/`dislikeCount` → `upvotes`/`downvotes`; `titleId` → `targetType`+`targetId`;
-  endpoints `/like`+`/dislike` → `/vote` (toggle) e `/user-reactions` → `/user-votes`;
-  bloqueio de self-vote. Frontend adapta no boundary do service.
-- **Resenha**: votos passam a usar os tipos compartilhados; `review_votes` →
-  `reviews_votes` (convenção `<pai>_votes`).
-- Migrations Mongock `V014RenameReviewVotesCollection`, `V015UnifyCommentVotes`.
-
-**Fórum → Mongo ENTREGUE (2026-06-09):**
-- `forum_topics` migrou para coleção Mongo (autor snapshot `authorId/authorName/authorPhoto`,
-  `like_count`→`upvotes`); **réplicas viram `comments` `targetType=FORUM_TOPIC`**
-  (`forum_replies` eliminado; `is_best_answer`→`isHighlighted`). Votos de tópico em
-  `forum_topics_votes` (use cases via `VoteToggle`), endpoints `/api/forum/{id}/vote`.
-- Runner cross-DB `V016MigrateForumToMongo` (JDBC puro + verificação de contagem,
-  aborta em divergência; cria índices das coleções novas).
-  **Fase 2 pendente:** Flyway `V33__drop_forum_postgres_tables.sql` — criar SOMENTE
-  num deploy posterior, após confirmar o Mongo em produção (tabelas PG ficam como
-  rollback até lá).
-- `CounterReconciliationJob` agora reconcilia também no Mongo:
-  `forum_topics.replyCount = COUNT(comments do tópico)`.
-
-**Entregue também (2026-06-09, leva 2):**
-- `CounterReconciliationJob` reconcilia `upvotes`/`downvotes` dos 3 pais votáveis a partir
-  de `<pai>_votes` (agregação + bulk update; zera órfãos via `$nin`).
-- UI de voto do fórum ligada ao API: tópico via `/api/forum/{id}/vote`, replies via
-  `/api/comments/{id}/vote` (`useTopicDetail` trocou o mock pelo API real).
-
-**Entregue também (2026-06-10, leva 3 — auditoria final):**
-- **Corpo do texto convergido**: `ratings.comment` → `textContent` (entity, contrato API,
-  Mongock `V017`); frontend traduz na borda do `ratingService` (modelo interno intacto).
-- **Perfil corrigido**: "comentários do usuário" filtram `targetType=TITLE` — respostas de
-  fórum não vazam mais para o perfil com link de obra quebrado
-  (`findByUserIdAndTargetType`/`countByUserIdAndTargetType`).
-- **Responder tópico ligado ao API**: `TopicCommentInput` era no-op (mock); agora
-  `createForumReply` → `POST /api/forum/{id}/replies` e a thread recarrega.
-- **Cascata de votos**: excluir comentário remove `comments_votes` dele; excluir tópico
-  remove também os votos das respostas (`deleteByCommentId`/`deleteByCommentIdIn`).
-- Handlers de voto no front com `catch` (409 self-vote não vira unhandled rejection).
-
-**Pendente:**
-- Testes de página do fórum (`ForumTopic.test.tsx`) referenciam o fluxo antigo e dependem de
-  jest-dom (quebrado no sandbox) — reescrever com msw quando o baseline for consertado.
-- **Rename `ratings`→`reviews` ENTREGUE (2026-06-10)**: coleções `reviews`/`reviews_aggregate`
-  (Mongock V018 no server + V002 no aggregator — renames idempotentes nos DOIS changelogs
-  porque a ordem de boot dos dois apps não é garantida); pacotes `domain/application/
-  presentation.rating`→`.review` e classes `MangaRating`→`Review`, `Rating*`→`Review*`;
-  rota `/api/ratings`→`/api/reviews` (+ `SecurityConfig` permitAll atualizado); frontend
-  `entities/rating`→`entities/review` + `API_URLS.REVIEWS`. Mantidos por serem contrato
-  cross-módulo/conceito de nota: `RatingEvent`, `TitleRatingAggregate*` (classes internas;
-  coleção renomeada), `RatingStars`/`RatingModal`/`useRatingSummary` (são sobre a NOTA).
-- Profundidade ilimitada: paginação/lazy-load de threads profundas (evitar N+1/payload grande).
-
-**Recomendação**: usar a skill `database-design` + `docs/database-modeling.md`; migrar o
-fórum com backfill idempotente e verificação de contagem antes de qualquer drop.
+**Resíduo só-deploy (rollback):** Flyway `V33__drop_forum_postgres_tables.sql` —
+criar **somente** num deploy posterior, após confirmar o Mongo em produção (as
+tabelas legadas do fórum no PostgreSQL permanecem intocadas como rollback até lá).
 
 ---
 
-### DT-52: Escrita cross-DB não-atômica em autores/editoras de título — **Em aberto (Média)**
+### DT-52: Escrita cross-DB atômica e junções canônicas de autores/editoras de título
 
-`CreateTitleUseCase`/`UpdateTitleUseCase`/`DeleteTitleUseCase` são `@Transactional("mongoTransactionManager")`
-(escrita do `Title` no Mongo), mas chamam `TitleAssociationWriter` que grava as junções
-`title_authors`/`title_publishers` no **Postgres** via o tx manager JPA (primário). As duas
-escritas **não são atômicas**: se a gravação Mongo falhar após as junções (ou vice-versa), há
-divergência. Hoje é tolerável porque os campos texto `author`/`artist`/`publisher` continuam a
-fonte canônica e as junções são paralelas/compat (ver Etapas 5–6 da modelagem de autores).
-
-**N+1 nos mappers — Resolvido (2026-06-16):** os mappers `TitleMapper`/`AdminTitleMapper`
-buscavam as junções **por título** (`findByTitleId`) ao montar a resposta → N+1 nas listagens
-pública e admin. Resolvido com `TitleAssociationReader` (batch `findByTitleIdIn` → map por
-`titleId`) carregado uma vez por página nos call sites de listagem (`TitleController#mapWithStats`,
-`AdminTitleController#listTitles`), passado para overloads `toResponse(..., authorsByTitle,
-publishersByTitle)`. Os paths single-fetch (detalhe) seguem usando `findByTitleId`.
-
-**O que resta em aberto:** apenas a escrita cross-DB não-atômica descrita acima.
-
-**Quando fechar:** ao tornar as junções a fonte canônica (remover os campos texto). Aí avaliar
-outbox/saga ou mover o título para Postgres.
-
-**Esforço:** médio. Risco baixo enquanto os campos texto coexistirem.
+**Resolvido em 2026-12-26.** Os campos texto `author`, `artist` e `publisher`
+foram removidos de `Title` e dos contratos `CreateTitleRequest`/`UpdateTitleRequest`.
+As junções relacionais `title_authors`, `title_publishers` e `store_titles` no
+PostgreSQL tornaram-se a **única fonte canônica**, sincronizadas via outbox
+transacional Mongo (`MongoOutboxStoreAdapter` na mesma `ClientSession` +
+`TitleRelationalOutboxHandler`) com backfill idempotente pela Mongock `V029`.
+Os campos legados de leitura nos DTOs públicos continuam derivados a partir das
+junções via `TitleAssociationReader` em lote (sem N+1).
 
 ---
 
-### DT-58: Flutuantes fora do admin ainda sem tokens de camada / portal
+### DT-58: Portais e escala única `z-ui-*` em elementos flutuantes
 
-**Contexto (2026-07-06).** A padronização dos modais admin centralizou as
-camadas visuais na escala única `--z-ui-*` (`@theme` em `styles/index.css`;
-a escala legada `:root --ui-z-*` foi removida) e resolveu o problema de
-dropdowns atrás do `<dialog>` portalando conteúdo flutuante para dentro do
-próprio dialog via `FloatingPortalContext` (`shared/ui/FloatingPortalContext.tsx`).
-`Select`, `DropdownMenu`, `TagSelectInput` (react-select, `menuPortalTarget`)
-e `EntitySearchSelect` (reescrito sobre `@radix-ui/react-popover`) já consomem
-o contexto.
-
-**Dívida (fora do escopo do admin, intencionalmente não tocada para reduzir
-blast radius):**
-- `shared/ui/Tooltip.tsx` posiciona inline (`absolute`) — dentro de um
-  contêiner com `overflow` pode cortar; migrar para o mesmo padrão de portal
-  quando for usado dentro de modais.
-- z-index numéricos hardcoded fora do admin: NavBar/NavSearch/NavMegaMenu,
-  `ChapterDropdown` (inline `zIndex: 20`), páginas de evento — rotear para
-  utilitários `z-ui-*`.
-
-**Prioridade:** Baixa (nenhum bug visível hoje; é consistência de tokens).
+**Resolvido em 2026-12-26.** `shared/ui/Tooltip.tsx` foi migrado para
+`createPortal` (`useFloatingPortalContainer() ?? document.body`) com coordenadas
+`fixed` calculadas via `getBoundingClientRect()`, reposicionamento em
+`scroll`/`resize`, fechamento por `Escape` e `z-ui-tooltip`. A escala `@theme`
+em `styles/index.css` foi completada (`z-ui-base`, `z-ui-raised`, `z-ui-sticky`,
+`z-ui-overlay` até `z-ui-tooltip`) e todos os `z-index` numéricos ou classes
+`z-10`..`z-50` fora do admin (incluindo `forum.css` e `reader.css`) foram
+unificados nos tokens `--z-index-ui-*` / `z-ui-*`.
 
 ---
 
@@ -389,26 +241,19 @@ Testar crash, reload, retorno online e duas abas com relógio determinístico.
 
 ---
 
-### DT-69: Publicação RabbitMQ não é atômica com a transação de origem
+### DT-69: Publicação RabbitMQ atômica via Transactional Outbox Dual-DB
 
-**Contexto comprovado (auditoria de 2026-07-19).** Use cases como envio de resenha,
-conclusão de obra, follow e registro de leitura publicam no RabbitMQ durante a mesma
-execução que altera PostgreSQL ou MongoDB. O `messageId` de DT-60 torna redelivery
-idempotente, mas não fecha as janelas entre sistemas: a mensagem pode ser entregue
-antes de um rollback (evento fantasma) ou a transação pode confirmar e o publish
-falhar (evento perdido).
-
-**Tratamento futuro.** Adotar transactional outbox no banco proprietário da mutação,
-com `event_id`, tipo, payload versionado, instante, tentativas e estado de publicação.
-Um relay deve publicar com confirmação do broker e marcar a linha processada; o
-consumidor continua idempotente pelo mesmo `event_id`. Como envolve nova tabela,
-índices, retenção e migration Flyway, executar o protocolo `database-design` antes da
-implementação. Testar rollback, falha do broker após commit, retry e concorrência.
-
-**Critério de aceite:** toda mutação e seu registro de outbox confirmam ou revertem na
-mesma transação; o relay recupera eventos pendentes após restart sem duplicar efeitos.
-
-**Prioridade:** Alta antes de produção. **Complexidade:** L. **Risco:** Alto.
+**Resolvido em 2026-12-26.** Implementado outbox transacional nos dois bancos
+proprietários das mutações:
+- **PostgreSQL (`V54__create_outbox_events.sql`)**: `PostgresOutboxStoreAdapter`
+  persiste na mesma transação JPA (`BEFORE_COMMIT` em `BehaviorEventListener`) e
+  faz claim concorrente com `FOR UPDATE SKIP LOCKED`.
+- **MongoDB (Mongock `V029`)**: `MongoOutboxStoreAdapter` grava na mesma
+  `ClientSession` transacional do replica set e faz claim atômico via
+  `findAndModify`.
+- **Relay**: `OutboxRelayService` publica no RabbitMQ com *publisher confirms*
+  síncronos (`RabbitBrokerTransport`), retry com backoff exponencial, estado
+  `DEAD` após limite de tentativas e limpeza periódica de eventos `PUBLISHED`.
 
 ---
 
@@ -425,42 +270,26 @@ inclusive revogação de todas as sessões em reset ou exclusão.
 
 ---
 
-### DT-71: Exportação de dados pessoais materializa coleções sem limite
+### DT-71: Exportação de dados pessoais em streaming JSON paginado
 
-**Contexto comprovado (auditoria de 2026-07-19).** `ExportUserDataUseCase` busca e
-materializa integralmente atividades, histórico e demais dados do usuário para montar
-uma única resposta. Contas antigas ou automatizadas podem manter a transação/leitura
-aberta por muito tempo e consumir memória proporcional a todo o histórico.
-
-**Tratamento futuro.** Gerar a exportação como job assíncrono paginado, escrever JSON
-ou ZIP em streaming para armazenamento temporário e entregar URL curta e autenticada.
-Aplicar snapshot lógico ou cursor estável, limites de retenção e limpeza de artefatos.
-Não manter transação JPA aberta durante leituras Mongo ou upload do arquivo.
-
-**Critério de aceite:** uso de memória limitado por página/chunk, retomada segura após
-falha e teste de volume que exceda o tamanho confortável de uma resposta síncrona.
-
-**Prioridade:** Média. **Complexidade:** L. **Risco:** Médio/alto por volume.
+**Resolvido em 2026-12-26.** `ExportUserDataUseCase` e `UserDataExportController`
+(`GET /api/users/me/export`) transmitem o JSON incrementalmente via
+`StreamingResponseBody` e `Jackson JsonGenerator`, consumindo fatias (`Slice`) de
+500 registros nos 7 repositórios PostgreSQL e MongoDB. Cada fatia PostgreSQL roda
+em uma transação `readOnly` curta e isolada (`TransactionOperations`), mantendo
+zero conexões/transações JPA abertas durante leituras no MongoDB ou escrita HTTP.
 
 ---
 
-### DT-72: Filtro de conteúdo adulto da biblioteca pagina em memória
+### DT-72: Filtro de conteúdo adulto da biblioteca paginado em SQL
 
-**Contexto comprovado (auditoria de 2026-07-19).** No modo `HIDE`, consultas da
-biblioteca carregam a coleção do usuário, enriquecem títulos e só então filtram e
-paginam. O resultado funcional está correto, mas custo e latência crescem com toda a
-biblioteca e a paginação deixa de ser responsabilidade da fonte de dados.
-
-**Tratamento futuro.** Tornar a elegibilidade parte da query paginada. Como a
-classificação adulta pertence ao catálogo Mongo e a biblioteca ao PostgreSQL, definir
-uma projeção mínima sincronizada, uma lista de IDs elegíveis paginável ou outra
-estratégia explícita de leitura dual-DB. Avaliar consistência, índice e reconciliação
-com o protocolo `database-design` antes de duplicar dados.
-
-**Critério de aceite:** uma página de biblioteca executa trabalho proporcional ao
-tamanho da página, mantém `totalElements` correto e não introduz N+1.
-
-**Prioridade:** Média. **Complexidade:** M/L. **Risco:** Médio.
+**Resolvido em 2026-12-26.** A migration `V55__create_title_visibility_flags_and_library_indexes.sql`
+criou a projeção `title_visibility_flags (title_id PRIMARY KEY, adult, updated_at)`
+e índices compostos em `user_libraries`. No modo `HIDE`, `LibraryJpaRepository`
+filtra e pagina diretamente no PostgreSQL via `LEFT JOIN title_visibility_flags`
+(`COALESCE(f.adult, false) = false`) em no máximo 2 queries SQL (`SELECT` +
+`COUNT`), mantendo `totalElements` exato sem N+1. A projeção é sincronizada via
+outbox Mongo e reconciliada diariamente pelo `orphan-cleaner`.
 
 ---
 

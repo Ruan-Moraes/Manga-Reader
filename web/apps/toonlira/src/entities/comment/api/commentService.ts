@@ -24,6 +24,7 @@ type CommentResponse = {
     imageContent: string | null;
     upvotes: number;
     downvotes: number;
+    replyCount?: number;
     language?: string;
 };
 
@@ -56,8 +57,9 @@ const toCommentData = (c: CommentResponse): CommentData => ({
     updatedAt: c.updatedAt,
     textContent: c.textContent,
     imageContent: c.imageContent,
-    likeCount: String(c.upvotes),
-    dislikeCount: String(c.downvotes),
+    likeCount: String(c.upvotes ?? 0),
+    dislikeCount: String(c.downvotes ?? 0),
+    replyCount: c.replyCount ?? 0,
     language: c.language,
     // userReaction não vem da listagem — é preenchido posteriormente por getUserReactions()
 });
@@ -82,10 +84,11 @@ export const getCommentsByTarget = async (
     targetId: string,
     page = 0,
     size = 20,
-    options: { crossLanguage?: boolean } = {},
+    options: { crossLanguage?: boolean; rootsOnly?: boolean } = {},
 ): Promise<PageResponse<CommentData>> => {
-    const params: Record<string, string | number> = { page, size };
+    const params: Record<string, string | number | boolean> = { page, size };
     if (options.crossLanguage) params.language = 'all';
+    if (options.rootsOnly) params.rootsOnly = true;
     const response = await api.get<ApiResponse<PageResponse<CommentResponse>>>(
         getCommentsPath(targetType, targetId),
         { params },
@@ -99,12 +102,29 @@ export const getCommentsByTarget = async (
     };
 };
 
+export const getCommentReplies = async (
+    parentCommentId: string,
+    page = 0,
+    size = 20,
+): Promise<PageResponse<CommentData>> => {
+    const response = await api.get<ApiResponse<PageResponse<CommentResponse>>>(
+        `${API_URLS.COMMENTS}/${encodeURIComponent(parentCommentId)}/replies`,
+        { params: { page, size } },
+    );
+    const pageData = response.data.data;
+
+    return {
+        ...pageData,
+        content: pageData.content.map(toCommentData),
+    };
+};
+
 /** @deprecated Use getCommentsByTarget('TITLE', titleId) */
 export const getCommentsByTitleId = (
     titleId: string,
     page = 0,
     size = 20,
-    options: { crossLanguage?: boolean } = {},
+    options: { crossLanguage?: boolean; rootsOnly?: boolean } = {},
 ): Promise<PageResponse<CommentData>> => getCommentsByTarget('TITLE', titleId, page, size, options);
 
 export const createComment = async (data: {

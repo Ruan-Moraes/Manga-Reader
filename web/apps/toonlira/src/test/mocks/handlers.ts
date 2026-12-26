@@ -191,8 +191,10 @@ export const handlers = [
     }),
 
     http.get('*/api/admin/chapters/:id', async ({ params }) => {
-        const chapter = await chapterTestGateway.getById(String(params.id));
-        return HttpResponse.json(wrap(chapterToApi(chapter)));
+        const id = String(params.id);
+        const chapter = await chapterTestGateway.getById(id);
+        const pages = await chapterTestGateway.listPages(id);
+        return HttpResponse.json(wrap({ ...chapterToApi(chapter), pages }));
     }),
 
     http.post('*/api/admin/chapters', async ({ request }) => {
@@ -216,6 +218,76 @@ export const handlers = [
     http.post('*/api/admin/chapters/:id/duplicate', async ({ params }) => {
         const chapter = await chapterTestGateway.duplicate(String(params.id));
         return HttpResponse.json(wrap(chapterToApi(chapter)));
+    }),
+
+    http.post('*/api/admin/chapters/:id/pages', async ({ params, request }) => {
+        const id = String(params.id);
+        const body = (await request.json()) as { pages: Array<{ originalFilename: string }> };
+        await chapterTestGateway.addPages(id, body.pages);
+        const chapter = await chapterTestGateway.getById(id);
+        const pages = await chapterTestGateway.listPages(id);
+        return HttpResponse.json(wrap({ ...chapterToApi(chapter), pages }));
+    }),
+
+    http.patch('*/api/admin/chapters/:id/pages/:pageId', async ({ params, request }) => {
+        const id = String(params.id);
+        const pageId = String(params.pageId);
+        const body = (await request.json()) as { originalFilename: string };
+        await chapterTestGateway.replacePage(id, pageId, body);
+        const chapter = await chapterTestGateway.getById(id);
+        const pages = await chapterTestGateway.listPages(id);
+        return HttpResponse.json(wrap({ ...chapterToApi(chapter), pages }));
+    }),
+
+    http.delete('*/api/admin/chapters/:id/pages/:pageId', async ({ params }) => {
+        const id = String(params.id);
+        await chapterTestGateway.removePage(id, String(params.pageId));
+        const chapter = await chapterTestGateway.getById(id);
+        const pages = await chapterTestGateway.listPages(id);
+        return HttpResponse.json(wrap({ ...chapterToApi(chapter), pages }));
+    }),
+
+    http.post('*/api/admin/chapters/:id/pages/bulk-delete', async ({ params, request }) => {
+        const id = String(params.id);
+        const body = (await request.json()) as { pageIds: string[] };
+        await chapterTestGateway.removePages(id, body.pageIds);
+        const chapter = await chapterTestGateway.getById(id);
+        const pages = await chapterTestGateway.listPages(id);
+        return HttpResponse.json(wrap({ ...chapterToApi(chapter), pages }));
+    }),
+
+    http.post('*/api/admin/chapters/:id/pages/reorder', async ({ params, request }) => {
+        const id = String(params.id);
+        const body = (await request.json()) as { orderedIds: string[] };
+        await chapterTestGateway.reorderPages(id, body.orderedIds);
+        const chapter = await chapterTestGateway.getById(id);
+        const pages = await chapterTestGateway.listPages(id);
+        return HttpResponse.json(wrap({ ...chapterToApi(chapter), pages }));
+    }),
+
+    http.post('*/api/media/upload', async ({ request }) => {
+        const formData = await request.formData();
+        const scope = String(formData.get('scope') ?? 'AVATAR').toLowerCase();
+        const explicitName = formData.get('filename');
+        const file = formData.get('file') as { name?: string; size?: number; type?: string } | null;
+        const filename =
+            typeof explicitName === 'string' && explicitName
+                ? explicitName
+                : file && typeof file === 'object' && file.name && file.name !== 'blob'
+                  ? file.name
+                  : 'uploaded.png';
+        const sizeBytes = file && typeof file === 'object' && typeof file.size === 'number' ? file.size : 1024;
+        const contentType = file && typeof file === 'object' && file.type ? file.type : 'image/png';
+        const key = `${scope}/user-1/${filename}`;
+        return HttpResponse.json(
+            wrap({
+                key,
+                url: `https://cdn.toonlira.local/toonlira-media/${key}`,
+                contentType,
+                sizeBytes,
+            }),
+            { status: 201 },
+        );
     }),
 
     http.delete('*/api/admin/chapters/:id', async ({ params }) => {

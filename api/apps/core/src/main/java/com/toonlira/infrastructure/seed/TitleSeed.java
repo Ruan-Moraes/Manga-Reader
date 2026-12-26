@@ -7,6 +7,7 @@ import java.util.Map;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+import com.toonlira.application.manga.port.TitleVisibilityFlagPort;
 import com.toonlira.domain.manga.entity.Chapter;
 import com.toonlira.domain.manga.entity.Title;
 import com.toonlira.infrastructure.persistence.mongo.repository.ChapterMongoRepository;
@@ -23,6 +24,7 @@ import lombok.extern.slf4j.Slf4j;
 public class TitleSeed implements EntitySeeder {
     private final TitleMongoRepository titleRepository;
     private final ChapterMongoRepository chapterRepository;
+    private final TitleVisibilityFlagPort titleVisibilityFlagPort;
 
     @Override
     public int getOrder() {
@@ -65,7 +67,6 @@ public class TitleSeed implements EntitySeeder {
                                 "En un mundo donde armaduras vivientes dominan los campos de batalla, un herrero huérfano descubre que su sangre puede despertar la legendaria Armadura Negra."))
                         .genres(List.of("ACTION", "FANTASY", "ADVENTURE"))
                         .popularity("98")
-                        .author("Takeshi Yamamoto").artist("Takeshi Yamamoto").publisher("Panini")
                         .build(),
 
                 Title.builder()
@@ -79,7 +80,6 @@ public class TitleSeed implements EntitySeeder {
                                 "Tras despertar 500 años en el futuro, un espadachín medieval debe dominar tecnología avanzada para sobrevivir en una sociedad que erradicó la violencia."))
                         .genres(List.of("ACTION", "SCIENCE_FICTION", "DRAMA"))
                         .popularity("94")
-                        .author("Park Ji-Won").artist("Lee Soo-Hyun").publisher("NewPOP")
                         .build(),
 
                 Title.builder()
@@ -90,10 +90,9 @@ public class TitleSeed implements EntitySeeder {
                         .synopsis(ls(
                                 "Em Tóquio, uma florista de dia e hacker de noite se vê envolvida em uma conspiração corporativa quando suas duas vidas colidem.",
                                 "In Tokyo, a florist by day and hacker by night gets entangled in a corporate conspiracy when her two lives collide.",
-                                "En Tokio, una florista de día y hacker de noche se ve envuelta en una conspiración corporativa cuando sus dos vidas colisionan."))
+                                "En Tokio, una florista de día e hacker de noche se ve envuelta en una conspiración corporativa cuando sus dos vidas colisionan."))
                         .genres(List.of("THRILLER", "SEINEN", "URBAN"))
                         .popularity("87")
-                        .author("Yuki Aoi").artist("Yuki Aoi").publisher("JBC")
                         .build(),
 
                 Title.builder()
@@ -107,7 +106,6 @@ public class TitleSeed implements EntitySeeder {
                                 "Un grupo de exploradores parte hacia la estrella Polaris siguiendo mapas antiguos que prometen revelar el origen de la humanidad."))
                         .genres(List.of("ADVENTURE", "FANTASY", "HISTORICAL"))
                         .popularity("91")
-                        .author("Hiroshi Tanaka").artist("Hiroshi Tanaka").publisher("Panini")
                         .build(),
 
                 Title.builder()
@@ -121,7 +119,6 @@ public class TitleSeed implements EntitySeeder {
                                 "Un joven artista marcial descubre que posee la rara habilidad de cortar el viento, convirtiéndose en blanco de clanes rivales que desean dominar esta técnica legendaria."))
                         .genres(List.of("ACTION", "MARTIAL_ARTS", "DRAMA"))
                         .popularity("89")
-                        .author("Kim Dae-Sung").artist("Kim Dae-Sung").publisher("NewPOP")
                         .build(),
 
                 Title.builder()
@@ -132,10 +129,9 @@ public class TitleSeed implements EntitySeeder {
                         .synopsis(ls(
                                 "Quando os portões celestiais se abrem, um jovem monge é escolhido como o último guardião entre o mundo mortal e o reino dos deuses.",
                                 "When the celestial gates open, a young monk is chosen as the last guardian between the mortal world and the realm of gods.",
-                                "Cuando se abren las puertas celestiales, un joven monje es elegido como el último guardián entre el mundo mortal y el reino de los dioses."))
+                                "Cuando se abren las puertas celestiais, un joven monje es elegido como el último guardián entre el mundo mortal y el reino de los dioses."))
                         .genres(List.of("FANTASY", "SUPERNATURAL", "ADVENTURE"))
                         .popularity("92")
-                        .author("Chen Wei").artist("Liu Xing").publisher("Panini")
                         .build(),
 
                 Title.builder()
@@ -149,7 +145,6 @@ public class TitleSeed implements EntitySeeder {
                                 "Una joven artesana de porcelana descubre que sus creaciones cobran vida propia, revelando sentimientos que ella intentaba ocultar desde hace mucho."))
                         .genres(List.of("ROMANCE", "SHOUJO", "SLICE_OF_LIFE"))
                         .popularity("85")
-                        .author("Sakura Miyazaki").artist("Sakura Miyazaki").publisher("JBC")
                         .build(),
 
                 Title.builder()
@@ -163,7 +158,6 @@ public class TitleSeed implements EntitySeeder {
                                 "En un futuro distópico, un programador descubre que la IA gobernante esconde un protocolo secreto que puede liberar o destruir a la humanidad."))
                         .genres(List.of("SCIENCE_FICTION", "THRILLER", "SEINEN"))
                         .popularity("90")
-                        .author("Park Min-Ho").artist("Park Min-Ho").publisher("NewPOP")
                         .build(),
 
                 Title.builder()
@@ -179,7 +173,6 @@ public class TitleSeed implements EntitySeeder {
                         .adult(true)
                         .popularity("72")
                         .status("ongoing")
-                        .author("Kazuki Morimoto").artist("Kazuki Morimoto").publisher("Panini")
                         .build(),
 
                 Title.builder()
@@ -194,11 +187,11 @@ public class TitleSeed implements EntitySeeder {
                         .genres(List.of("FANTASY", "ADVENTURE"))
                         .popularity("10")
                         .status("hiatus")
-                        .author("Zhang Liang").artist("Zhang Liang").publisher("JBC")
                         .build()
         );
 
         titleRepository.saveAll(titles);
+        titles.forEach(t -> titleVisibilityFlagPort.upsert(t.getId(), t.isAdult()));
 
         ch("1", "1", "O Despertar da Forja", "2025-06-10", "42");
         ch("1", "2", "Sangue e Metal", "2025-06-17", "38");

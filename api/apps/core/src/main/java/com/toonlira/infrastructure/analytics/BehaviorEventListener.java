@@ -1,6 +1,5 @@
 package com.toonlira.infrastructure.analytics;
 
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -16,8 +15,7 @@ import lombok.RequiredArgsConstructor;
 public class BehaviorEventListener {
     private final EventPublisherPort eventPublisher;
 
-    @Async
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT, fallbackExecution = true)
     public void handle(ServerBehaviorEvent event) {
         eventPublisher.publish(RabbitMQConfig.ROUTING_KEY_BEHAVIOR_EVENT, event);
     }

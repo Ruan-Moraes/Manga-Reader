@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 
 import com.toonlira.domain.user.entity.ActivityEvent;
 
@@ -16,6 +17,8 @@ public interface ActivityEventRepositoryPort {
     Page<ActivityEvent> findVisibleByUserId(String userId, Pageable pageable);
 
     List<ActivityEvent> findAllByUserId(String userId);
+
+    Slice<ActivityEvent> sliceByUserId(String userId, Pageable pageable);
 
     /**
      * Marca um evento como oculto, desde que pertença ao usuário informado.

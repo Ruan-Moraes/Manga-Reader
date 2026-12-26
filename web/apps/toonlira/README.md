@@ -14,8 +14,9 @@ Feature-Sliced Design.
 - painéis administrativos.
 
 O gerenciamento de capítulos administrativos usa os gateways HTTP
-[descritos no guia de arquitetura](../../../docs/architecture.md#capítulos-admin--ports--gateways-http).
-O upload binário de páginas segue no [DT-44](../../../docs/tech-debt.md#dt-44-funcionalidades-não-implementadas--adiado-não-prod).
+[descritos no guia de arquitetura](../../../docs/architecture.md#capítulos-admin--ports--gateways-http),
+com upload binário de páginas, capas e avatares via `POST /api/media/upload`
+(`MediaStoragePort` compatível com S3/R2/MinIO).
 
 ## Documentos legais
 
@@ -87,20 +88,23 @@ Execute dentro de `web/apps/toonlira`:
 npx tsc -b
 npm run lint:fsd
 npx vitest run --pool=forks
+npx playwright test
 ```
 
 - `tsc -b` é o typecheck correto; `tsc --noEmit` no `tsconfig.json` raiz não
   percorre os projetos referenciados.
 - `lint:fsd` valida os limites entre camadas.
 - `--pool=forks` é obrigatório no sandbox usado pelo projeto.
-- `npm run lint` e formatação global não são gates confiáveis do baseline; não
-  use `--fix` para reformatar o repositório inteiro.
+- `npx playwright test` (`pnpm --filter toonlira test:e2e`) executa os fluxos críticos E2E em Chromium real.
+- `npm run lint` verifica regras de código sem reformatar JSX; não use `--fix`
+  para reformatar o repositório inteiro.
 
 Outros comandos:
 
 ```bash
 npm run test:watch
 npm run test:coverage
+npm run test:e2e
 ```
 
 ## Integração com a API

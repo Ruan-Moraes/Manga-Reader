@@ -11,6 +11,7 @@
     "build:gateway": "pnpm --filter gateway-tester build",
     "test": "pnpm -r test",
     "test:app": "pnpm --filter toonlira test",
+    "test:e2e": "pnpm --filter toonlira test:e2e",
     "test:landing": "pnpm --filter landing-page test",
     "test:gateway": "pnpm --filter gateway-tester test",
     "test:brand": "node --test ../scripts/brand/tests/brand.test.mjs",

@@ -37,12 +37,11 @@ export const NavBar = ({
         borderBottom: isScrolled ? '1px solid var(--ui-tertiary)' : '1px solid var(--ui-separator)',
         boxShadow: isScrolled ? '0 2px 0 0 var(--ui-accent-25)' : 'none',
         transition: 'box-shadow 0.3s ease, border-color 0.3s ease',
-        zIndex: 40,
         isolation: 'isolate' as const,
     };
 
     return (
-        <header role="banner" className="sticky top-0" style={headerStyle}>
+        <header role="banner" className="sticky top-0 z-ui-header" style={headerStyle}>
             <div
                 className="mx-auto hidden max-w-ui-container items-center gap-[10px] px-4 sm:px-5 lg:px-6 md:flex"
                 style={{ height: desktopBandHeight, transition: 'height 0.3s ease' }}

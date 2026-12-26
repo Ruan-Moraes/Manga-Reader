@@ -156,9 +156,11 @@ const Comment = ({
                         <ReplyModal isOpen onSubmit={handleReplySubmit} onCancel={() => setIsReplying(false)} />
                     ))}
 
-                {replies.length > 0 && (
+                {(replies.length > 0 || (data.replyCount ?? 0) > 0) && (
                     <CommentReplies
+                        parentCommentId={data.id}
                         replies={replies}
+                        replyCount={data.replyCount ?? 0}
                         parentName={user.name}
                         reachedMaxDepth={reachedMaxDepth}
                         renderReply={reply => (

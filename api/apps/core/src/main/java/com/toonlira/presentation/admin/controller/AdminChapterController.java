@@ -129,6 +129,65 @@ public class AdminChapterController {
         return ResponseEntity.ok(ApiResponse.success(useCase.importLegacy(chapters, (UUID) auth.getPrincipal())));
     }
 
+    @PostMapping("/{id}/pages")
+    public ResponseEntity<ApiResponse<AdminChapterResponse>> addPages(
+            @PathVariable String id,
+            @Valid @RequestBody AdminChapterRequest.AddPages request,
+            Authentication auth
+    ) {
+        var inputs = request.pages().stream()
+                .map(p -> new AdminChapterUseCase.PageUploadInput(
+                        p.originalFilename(), p.imageUrl(), p.thumbnailUrl(),
+                        p.width(), p.height(), p.fileSize(), p.format()))
+                .toList();
+        return ResponseEntity.ok(ApiResponse.success(
+                toResponse(useCase.addPages(id, inputs, (UUID) auth.getPrincipal()))));
+    }
+
+    @PatchMapping("/{id}/pages/{pageId}")
+    public ResponseEntity<ApiResponse<AdminChapterResponse>> replacePage(
+            @PathVariable String id,
+            @PathVariable String pageId,
+            @Valid @RequestBody AdminChapterRequest.PageItem request,
+            Authentication auth
+    ) {
+        var input = new AdminChapterUseCase.PageUploadInput(
+                request.originalFilename(), request.imageUrl(), request.thumbnailUrl(),
+                request.width(), request.height(), request.fileSize(), request.format());
+        return ResponseEntity.ok(ApiResponse.success(
+                toResponse(useCase.replacePage(id, pageId, input, (UUID) auth.getPrincipal()))));
+    }
+
+    @DeleteMapping("/{id}/pages/{pageId}")
+    public ResponseEntity<ApiResponse<AdminChapterResponse>> removePage(
+            @PathVariable String id,
+            @PathVariable String pageId,
+            Authentication auth
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(
+                toResponse(useCase.removePages(id, List.of(pageId), (UUID) auth.getPrincipal()))));
+    }
+
+    @PostMapping("/{id}/pages/bulk-delete")
+    public ResponseEntity<ApiResponse<AdminChapterResponse>> removePages(
+            @PathVariable String id,
+            @Valid @RequestBody AdminChapterRequest.RemovePages request,
+            Authentication auth
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(
+                toResponse(useCase.removePages(id, request.pageIds(), (UUID) auth.getPrincipal()))));
+    }
+
+    @PostMapping("/{id}/pages/reorder")
+    public ResponseEntity<ApiResponse<AdminChapterResponse>> reorderPages(
+            @PathVariable String id,
+            @Valid @RequestBody AdminChapterRequest.ReorderPages request,
+            Authentication auth
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(
+                toResponse(useCase.reorderPages(id, request.orderedIds(), (UUID) auth.getPrincipal()))));
+    }
+
     private AdminChapterResponse toResponse(com.toonlira.domain.manga.entity.Chapter chapter) {
         return mapper.toResponse(enrichment.execute(List.of(chapter)).getFirst());
     }

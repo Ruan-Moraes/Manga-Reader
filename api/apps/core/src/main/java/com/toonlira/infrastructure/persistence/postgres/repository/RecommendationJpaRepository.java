@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.toonlira.domain.user.entity.UserRecommendation;
@@ -13,6 +15,8 @@ import com.toonlira.domain.user.entity.UserRecommendation;
  */
 public interface RecommendationJpaRepository extends JpaRepository<UserRecommendation, UUID> {
     List<UserRecommendation> findByUserIdOrderByPosition(UUID userId);
+
+    Slice<UserRecommendation> findSliceByUserIdOrderByPosition(UUID userId, Pageable pageable);
 
     Optional<UserRecommendation> findByUserIdAndTitleId(UUID userId, String titleId);
 

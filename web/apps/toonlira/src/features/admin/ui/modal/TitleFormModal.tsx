@@ -6,7 +6,7 @@ import { ModalActions } from '@ui/ModalActions';
 import { ModalSection } from '@ui/ModalSection';
 import { FormRow } from '@ui/FormRow';
 import { Button } from '@ui/Button';
-import { Input } from '@ui/Input';
+import { ImageUploadField } from '@ui/ImageUploadField';
 import { Textarea } from '@ui/Textarea';
 import { Select } from '@ui/Select';
 import { Switch } from '@ui/Switch';
@@ -119,7 +119,12 @@ const TitleFormModal = ({ isOpen, onClose, titleId, onSaved, onDelete }: TitleFo
 
                     <FormRow columns={2}>
                         <Field label={t('dashboard.titles.form.cover')}>
-                            <Input type="text" placeholder="https://..." value={form.cover ?? ''} onChange={e => setForm(f => ({ ...f, cover: e.target.value }))} />
+                            <ImageUploadField
+                                scope="TITLE_COVER"
+                                value={form.cover ?? ''}
+                                onChange={url => setForm(f => ({ ...f, cover: url }))}
+                                inputAriaLabel={t('dashboard.titles.form.cover')}
+                            />
                         </Field>
                         <Field label={t('dashboard.titles.form.genres')}>
                             <TagSelectInput options={allTags} onChange={setSelectedTags} placeholder={t('dashboard.titles.form.genresPlaceholder')} />

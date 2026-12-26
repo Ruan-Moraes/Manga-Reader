@@ -51,7 +51,8 @@ const ChapterPageGrid = ({ pages, isSubmitting, onAddPages, onRemovePage, onRemo
         onReorder(reordered);
     };
 
-    const filesToInputs = (files: FileList | null): NewPageInput[] => Array.from(files ?? []).map(file => ({ originalFilename: file.name }));
+    const filesToInputs = (files: FileList | null): NewPageInput[] =>
+        Array.from(files ?? []).map(file => ({ originalFilename: file.name, file, fileSize: file.size }));
 
     return (
         <div className="flex flex-col gap-4">

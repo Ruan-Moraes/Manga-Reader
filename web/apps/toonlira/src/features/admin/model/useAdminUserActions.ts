@@ -1,13 +1,15 @@
 import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { showSuccessToast } from '@shared/service/util/toastService';
 import { QUERY_KEYS } from '@shared/constant/QUERY_KEYS';
 
-import { banUser, changeUserRole, deleteUser, unbanUser } from '../api/adminUserService';
+import { banUser, changeUserRole, changeUserVerified, deleteUser, unbanUser } from '../api/adminUserService';
 import type { BanUserRequest } from '../model/admin.types';
 
 const useAdminUserActions = () => {
+    const { t } = useTranslation('admin');
     const queryClient = useQueryClient();
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -37,6 +39,22 @@ const useAdminUserActions = () => {
             }
         },
         [invalidateUsers],
+    );
+
+    const handleToggleVerified = useCallback(
+        async (userId: string, verified: boolean) => {
+            setIsSubmitting(true);
+            try {
+                await changeUserVerified(userId, { verified });
+                showSuccessToast(verified ? t('userDetail.verifiedSuccess') : t('userDetail.unverifiedSuccess'));
+                invalidateUsers();
+            } catch {
+                // Toast de erro já disparado pelo interceptor Axios.
+            } finally {
+                setIsSubmitting(false);
+            }
+        },
+        [invalidateUsers, t],
     );
 
     const handleBan = useCallback(
@@ -90,6 +108,7 @@ const useAdminUserActions = () => {
     return {
         isSubmitting,
         handleChangeRole,
+        handleToggleVerified,
         handleBan,
         handleUnban,
         handleDelete,

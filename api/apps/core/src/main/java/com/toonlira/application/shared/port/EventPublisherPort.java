@@ -3,10 +3,11 @@ package com.toonlira.application.shared.port;
 /**
  * Port para publicação de eventos de domínio.
  * <p>
- * A implementação padrão usa RabbitMQ ({@code RabbitEventPublisher}).
+ * A implementação padrão grava no transactional outbox ({@code TransactionalOutboxEventPublisher})
+ * e entrega ao RabbitMQ com confirmação do broker (DT-69).
  * Em testes, uma implementação no-op é injetada automaticamente.
  *
- * @see com.toonlira.infrastructure.messaging.RabbitEventPublisher
+ * @see com.toonlira.infrastructure.messaging.outbox.TransactionalOutboxEventPublisher
  * @see com.toonlira.infrastructure.messaging.NoopEventPublisher
  */
 public interface EventPublisherPort {

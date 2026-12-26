@@ -1,6 +1,11 @@
 import useCommentsFetch from './data/useCommentsFetch';
 
-const useComments = (id: string, page = 0, size = 20, options: { crossLanguage?: boolean; targetType?: string } = {}) => {
+const useComments = (
+    id: string,
+    page = 0,
+    size = 20,
+    options: { crossLanguage?: boolean; targetType?: string; rootsOnly?: boolean } = {},
+) => {
     const { data: pageData, isLoading, isError, error, refetch } = useCommentsFetch(id, page, size, options);
 
     return {

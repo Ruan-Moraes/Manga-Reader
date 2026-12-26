@@ -57,7 +57,9 @@
         "recentActivity": "Últimos posts/comentários",
         "noTitle": "Sem obra vinculada",
         "searchPlaceholder": "Buscar membro",
-        "membersHeader": "{{name}} • {{count}} membros"
+        "membersHeader": "{{name}} • {{count}} membros",
+        "viewFullProfile": "Ver perfil completo",
+        "noBio": "Este integrante ainda não adicionou uma biografia."
     },
     "page": {
         "eyebrow": "Comunidade",

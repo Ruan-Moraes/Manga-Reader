@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.toonlira.application.library.port.LibraryRepositoryPort;
 import com.toonlira.application.manga.port.TitleRepositoryPort;
+import com.toonlira.application.manga.port.TitleVisibilityFlagPort;
 import com.toonlira.application.user.port.UserRepositoryPort;
 import com.toonlira.domain.library.entity.SavedManga;
 import com.toonlira.domain.library.valueobject.ReadingListType;
@@ -30,6 +31,7 @@ public class SaveToLibraryUseCase {
     private final LibraryRepositoryPort libraryRepository;
     private final UserRepositoryPort userRepository;
     private final TitleRepositoryPort titleRepository;
+    private final TitleVisibilityFlagPort titleVisibilityFlagPort;
     private final LocaleResolutionService localeResolutionService;
     private final BehaviorEventRecorder behaviorEventRecorder;
 
@@ -46,6 +48,8 @@ public class SaveToLibraryUseCase {
 
         Title title = titleRepository.findById(input.titleId())
                 .orElseThrow(() -> new ResourceNotFoundException("Title", "id", input.titleId()));
+
+        titleVisibilityFlagPort.upsert(input.titleId(), title.isAdult());
 
         SavedManga saved = SavedManga.builder()
                 .user(user)

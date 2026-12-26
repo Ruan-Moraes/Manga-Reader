@@ -42,6 +42,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm build
       - run: pnpm test
+      - run: pnpm --filter toonlira exec playwright install --with-deps chromium
+      - run: pnpm --filter toonlira test:e2e
 
   mobile:
     runs-on: ubuntu-latest

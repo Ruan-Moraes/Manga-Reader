@@ -2,6 +2,7 @@ package com.toonlira.presentation.admin.controller;
 
 import static com.toonlira.shared.web.PageableArgumentResolver.pageRequest;
 
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.data.domain.Pageable;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.toonlira.application.user.usecase.admin.BanUserUseCase;
 import com.toonlira.application.user.usecase.admin.ChangeUserRoleUseCase;
+import com.toonlira.application.user.usecase.admin.ChangeUserVerifiedUseCase;
 import com.toonlira.application.user.usecase.admin.GetUserDetailsUseCase;
 import com.toonlira.application.user.usecase.admin.ListUsersUseCase;
 import com.toonlira.application.user.usecase.admin.UnbanUserUseCase;
@@ -27,9 +29,11 @@ import com.toonlira.domain.user.valueobject.UserRole;
 import com.toonlira.presentation.admin.dto.AdminUserResponse;
 import com.toonlira.presentation.admin.dto.BanUserRequest;
 import com.toonlira.presentation.admin.dto.ChangeRoleRequest;
+import com.toonlira.presentation.admin.dto.ChangeVerifiedRequest;
 import com.toonlira.presentation.admin.mapper.AdminUserMapper;
 import com.toonlira.shared.dto.ApiResponse;
 import com.toonlira.shared.dto.PageResponse;
+import com.toonlira.shared.web.SortValidator;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -45,11 +49,12 @@ public class AdminUserController {
     private final ListUsersUseCase listUsersUseCase;
     private final GetUserDetailsUseCase getUserDetailsUseCase;
     private final ChangeUserRoleUseCase changeUserRoleUseCase;
+    private final ChangeUserVerifiedUseCase changeUserVerifiedUseCase;
     private final BanUserUseCase banUserUseCase;
     private final UnbanUserUseCase unbanUserUseCase;
 
-    private static final java.util.Set<String> SORTABLE_FIELDS =
-            java.util.Set.of("createdAt", "updatedAt", "name", "email", "role");
+    private static final Set<String> SORTABLE_FIELDS =
+            Set.of("createdAt", "updatedAt", "name", "email", "role");
 
     @GetMapping
     public ResponseEntity<ApiResponse<PageResponse<AdminUserResponse>>> listUsers(
@@ -59,7 +64,7 @@ public class AdminUserController {
             @RequestParam(defaultValue = "createdAt") String sort,
             @RequestParam(defaultValue = "desc") String direction
     ) {
-        com.toonlira.shared.web.SortValidator.validate(sort, SORTABLE_FIELDS);
+        SortValidator.validate(sort, SORTABLE_FIELDS);
         var dir = "asc".equalsIgnoreCase(direction) ? Sort.Direction.ASC : Sort.Direction.DESC;
         Pageable pageable = pageRequest(page, size, Sort.by(dir, sort));
 
@@ -86,6 +91,16 @@ public class AdminUserController {
         UserRole newRole = UserRole.valueOf(request.role().toUpperCase());
 
         var user = changeUserRoleUseCase.execute(adminId, id, newRole);
+
+        return ResponseEntity.ok(ApiResponse.success(AdminUserMapper.toResponse(user)));
+    }
+
+    @PatchMapping("/{id}/verified")
+    public ResponseEntity<ApiResponse<AdminUserResponse>> changeVerified(
+            @PathVariable UUID id,
+            @Valid @RequestBody ChangeVerifiedRequest request
+    ) {
+        var user = changeUserVerifiedUseCase.execute(id, request.verified());
 
         return ResponseEntity.ok(ApiResponse.success(AdminUserMapper.toResponse(user)));
     }

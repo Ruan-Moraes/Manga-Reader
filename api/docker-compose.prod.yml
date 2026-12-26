@@ -59,6 +59,7 @@ services:
       CACHE_RATING_AVERAGE_TTL: ${CACHE_RATING_AVERAGE_TTL:-2m}
       CACHE_PUBLIC_STATS_TTL: ${CACHE_PUBLIC_STATS_TTL:-30m}
       CACHE_SUBSCRIPTION_PLANS_TTL: ${CACHE_SUBSCRIPTION_PLANS_TTL:-1h}
+      CACHE_USER_SOCIAL_COUNTS_TTL: ${CACHE_USER_SOCIAL_COUNTS_TTL:-5m}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
       MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
       MAIL_PORT: ${MAIL_PORT:-587}
@@ -66,6 +67,14 @@ services:
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:-noreply@toonlira.com}
       APP_BASE_URL: ${APP_BASE_URL:-https://toonlira.com}
+      STORAGE_S3_ENDPOINT: ${STORAGE_S3_ENDPOINT:-http://minio:9000}
+      STORAGE_S3_PUBLIC_BASE_URL: ${STORAGE_S3_PUBLIC_BASE_URL:-http://localhost:9000/toonlira-media}
+      STORAGE_S3_REGION: ${STORAGE_S3_REGION:-us-east-1}
+      STORAGE_S3_BUCKET: ${STORAGE_S3_BUCKET:-toonlira-media}
+      STORAGE_S3_ACCESS_KEY: ${STORAGE_S3_ACCESS_KEY:-manga}
+      STORAGE_S3_SECRET_KEY: ${STORAGE_S3_SECRET_KEY}
+      STORAGE_S3_PATH_STYLE: ${STORAGE_S3_PATH_STYLE:-true}
+      STORAGE_S3_AUTO_CREATE_BUCKET: ${STORAGE_S3_AUTO_CREATE_BUCKET:-true}
       JAVA_OPTS: >-
         -Xms256m -Xmx512m
         -XX:+UseG1GC
@@ -80,6 +89,8 @@ services:
       redis:
         condition: service_healthy
       neo4j:
+        condition: service_healthy
+      minio:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health/readiness"]
@@ -143,6 +154,9 @@ services:
       SPRING_DATASOURCE_USERNAME: manga
       SPRING_DATASOURCE_PASSWORD: ${DATABASE_PASSWORD}
       SPRING_DATA_MONGODB_URI: mongodb://mongodb:27017/toonlira?replicaSet=rs0
+      SPRING_NEO4J_URI: bolt://neo4j:7687
+      SPRING_NEO4J_AUTHENTICATION_USERNAME: neo4j
+      SPRING_NEO4J_AUTHENTICATION_PASSWORD: ${NEO4J_PASSWORD}
       RECONCILER_ADMIN_TOKEN: ${RECONCILER_ADMIN_TOKEN}
       RECONCILER_RECONCILIATION_CRON: ${RECONCILER_RECONCILIATION_CRON:-0 0 * * * *}
       RECONCILER_ORPHAN_CRON: ${RECONCILER_ORPHAN_CRON:-0 30 3 * * *}
@@ -154,6 +168,8 @@ services:
       postgres:
         condition: service_healthy
       mongodb:
+        condition: service_healthy
+      neo4j:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8082/actuator/health"]
@@ -329,6 +345,29 @@ services:
         limits:
           memory: 192M
           cpus: "0.5"
+  minio:
+    image: minio/minio:RELEASE.2025-02-18T16-25-55Z
+    container_name: toonlira-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: ${STORAGE_S3_ACCESS_KEY:-manga}
+      MINIO_ROOT_PASSWORD: ${STORAGE_S3_SECRET_KEY}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.5"
 volumes:
   postgres_data:
     driver: local
@@ -337,4 +376,6 @@ volumes:
   rabbitmq_data:
     driver: local
   neo4j_data:
+    driver: local
+  minio_data:
     driver: local

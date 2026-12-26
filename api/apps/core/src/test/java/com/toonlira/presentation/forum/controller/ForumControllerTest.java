@@ -43,6 +43,7 @@ import com.toonlira.application.forum.usecase.DeleteForumTopicUseCase;
 import com.toonlira.application.forum.usecase.GetAuthorPostCountUseCase;
 import com.toonlira.application.forum.usecase.GetForumTopicByIdUseCase;
 import com.toonlira.application.forum.usecase.GetForumTopicByIdUseCase.ForumTopicDetail;
+import com.toonlira.application.forum.usecase.GetForumTopicRepliesUseCase;
 import com.toonlira.application.forum.usecase.GetForumTopicsByCategoryUseCase;
 import com.toonlira.application.forum.usecase.GetForumTopicsUseCase;
 import com.toonlira.application.forum.usecase.RemoveForumTopicVoteUseCase;
@@ -83,6 +84,9 @@ class ForumControllerTest {
 
     @MockitoBean
     private GetForumTopicByIdUseCase getForumTopicByIdUseCase;
+
+    @MockitoBean
+    private GetForumTopicRepliesUseCase getForumTopicRepliesUseCase;
 
     @MockitoBean
     private GetForumTopicsByCategoryUseCase getForumTopicsByCategoryUseCase;
@@ -459,6 +463,34 @@ class ForumControllerTest {
                     .andExpect(jsonPath("$.data.length()").value(ForumCategory.values().length))
                     .andExpect(jsonPath("$.data[0].name").value("GERAL"))
                     .andExpect(jsonPath("$.data[0].displayName").value("Geral"));
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /api/forum/{id}/replies")
+    class GetTopicReplies {
+
+        @Test
+        @DisplayName("Deve retornar 200 com página de respostas do tópico")
+        void deveRetornar200ComRespostasPaginadas() throws Exception {
+            var reply = Comment.builder()
+                    .id("r-1")
+                    .targetType(CommentTarget.FORUM_TOPIC)
+                    .targetId("t1")
+                    .userId(USER_ID.toString())
+                    .userName("Ruan")
+                    .textContent("Concordo!")
+                    .upvotes(3)
+                    .createdAt(LocalDateTime.of(2026, 3, 12, 10, 0))
+                    .build();
+            when(getForumTopicRepliesUseCase.execute(eq("t1"), any(Pageable.class)))
+                    .thenReturn(new PageImpl<>(List.of(reply)));
+
+            mockMvc.perform(get("/api/forum/t1/replies"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.data.content[0].id").value("r-1"))
+                    .andExpect(jsonPath("$.data.content[0].content").value("Concordo!"));
         }
     }
 }

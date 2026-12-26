@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Modal } from '@ui/Modal';
 import { ModalActions } from '@ui/ModalActions';
 import { Input } from '@ui/Input';
+import { ImageUploadField } from '@ui/ImageUploadField';
 import LocalizedTextInput from '@ui/LocalizedTextInput';
 import { DEFAULT_LANGUAGE, type LocalizedString } from '@shared/type/i18n';
 import { useDirtyTracker } from '@shared/hook/useDirtyTracker';
@@ -100,10 +101,10 @@ const GroupFormModal = ({ isOpen, onClose, onSubmit, group, isSubmitting }: Grou
                     maxLength={2000}
                 />
                 <Field label={t('groupForm.logo', 'Logo (URL)')}>
-                    <Input type="text" placeholder="https://..." value={logo} onChange={e => setLogo(e.target.value)} />
+                    <ImageUploadField scope="GROUP_MEDIA" value={logo} onChange={setLogo} inputAriaLabel={t('groupForm.logo', 'Logo (URL)')} />
                 </Field>
                 <Field label={t('groupForm.banner', 'Banner (URL)')}>
-                    <Input type="text" placeholder="https://..." value={banner} onChange={e => setBanner(e.target.value)} />
+                    <ImageUploadField scope="GROUP_MEDIA" value={banner} onChange={setBanner} inputAriaLabel={t('groupForm.banner', 'Banner (URL)')} />
                 </Field>
                 <Field label={t('groupForm.website', 'Website')}>
                     <Input type="text" placeholder="https://..." value={website} onChange={e => setWebsite(e.target.value)} />

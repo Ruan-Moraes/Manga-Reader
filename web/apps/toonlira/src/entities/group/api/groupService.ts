@@ -2,7 +2,7 @@ import { api } from '@shared/service/http';
 import type { ApiResponse, PageResponse } from '@shared/service/http';
 import { API_URLS } from '@shared/constant/API_URLS';
 
-import { type GroupStatus, type Group, type GroupSummary } from '../model/group.types';
+import { type GroupStatus, type Group, type GroupSummary, type GroupMemberDetail } from '../model/group.types';
 import type { RelatedTitle } from '@entities/manga/@x/group';
 
 // ---------------------------------------------------------------------------
@@ -42,8 +42,8 @@ export const getGroupsByTitleId = async (titleId: string, page = 0, size = 20): 
     return response.data.data;
 };
 
-export const getMemberById = async (memberId: string) => {
-    const response = await api.get<ApiResponse<unknown>>(`${API_URLS.GROUPS}/members/${memberId}`);
+export const getGroupMemberDetail = async (groupId: string, memberId: string): Promise<GroupMemberDetail> => {
+    const response = await api.get<ApiResponse<GroupMemberDetail>>(`${API_URLS.GROUPS}/${groupId}/members/${memberId}`);
 
     return response.data.data;
 };

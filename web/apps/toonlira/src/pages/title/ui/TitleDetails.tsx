@@ -94,7 +94,7 @@ const TitleDetails = () => {
     return (
         <PageContainer asMain size="default" paddingY="md">
             <TitleHero title={title} average={average} groupCount={groups.length} />
-            <div className="mb-6 sticky top-0 z-10 bg-ui-primary pt-1 pb-1">
+            <div className="sticky top-0 z-ui-sticky mb-6 bg-ui-primary pb-1 pt-1">
                 <Tabs items={tabItems} value={tab} onChange={setTab} variant="underline" />
             </div>
             {tab === 'chapters' && (

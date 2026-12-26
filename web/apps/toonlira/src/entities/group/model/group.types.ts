@@ -24,6 +24,22 @@ export type GroupMember = {
     recentPosts: UserPost[];
 };
 
+export type GroupMemberDetail = {
+    id: string;
+    name: string;
+    username?: string;
+    avatar?: string;
+    bannerUrl?: string;
+    bio?: string;
+    role?: string;
+    roleCode?: string;
+    joinedAt?: string;
+    verified: boolean;
+    groupId: string;
+    groupName: string;
+    groupUsername: string;
+};
+
 export type GroupSupporter = {
     id: string;
     name: string;

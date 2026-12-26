@@ -211,7 +211,13 @@
         "online": "Online",
         "organizer": "Organizer",
         "price": "Price (label)",
-        "featured": "Featured"
+        "featured": "Featured",
+        "errors": {
+            "titleRequired": "Portuguese title is required.",
+            "startDateRequired": "Start date is required.",
+            "endDateRequired": "End date is required.",
+            "endBeforeStart": "End date must be on or after the start date."
+        }
     },
     "planForm": {
         "editTitle": "Edit Plan",
@@ -234,7 +240,8 @@
     "status": {
         "active": "Active",
         "banned": "Banned",
-        "permanent": "Permanent"
+        "permanent": "Permanent",
+        "verified": "Verified"
     },
     "userDetail": {
         "info": "Information",
@@ -246,6 +253,10 @@
         "bannedAt": "Banned on",
         "expiresAt": "Expires on",
         "changeRole": "Change Role",
+        "verify": "Grant verified badge",
+        "unverify": "Remove verified badge",
+        "verifiedSuccess": "Verified badge granted.",
+        "unverifiedSuccess": "Verified badge removed.",
         "ban": "Ban",
         "unban": "Remove Ban",
         "unbanning": "Removing...",

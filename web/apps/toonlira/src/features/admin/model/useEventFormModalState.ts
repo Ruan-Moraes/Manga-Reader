@@ -1,143 +1,149 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 import { DEFAULT_LANGUAGE, type LocalizedString } from '@shared/type/i18n';
-import { useDirtyTracker } from '@shared/hook/useDirtyTracker';
 
 import type { AdminEvent, CreateEventRequest, UpdateEventRequest } from '../model/admin.types';
+import { buildEventFormSchema, type EventFormValues } from './eventFormSchema';
 
-const useEventFormModalState = (event: AdminEvent | null | undefined, isOpen: boolean, onSubmit: (data: CreateEventRequest | UpdateEventRequest) => void) => {
-    const [startDate, setStartDate] = useState('');
-    const [endDate, setEndDate] = useState('');
-    const [timeline, setTimeline] = useState('UPCOMING');
-    const [status, setStatus] = useState('COMING_SOON');
-    const [type, setType] = useState('online');
-    const [image, setImage] = useState('');
-    const [locationLabel, setLocationLabel] = useState('');
-    const [locationCity, setLocationCity] = useState('');
-    const [locationIsOnline, setLocationIsOnline] = useState(true);
-    const [organizerName, setOrganizerName] = useState('');
-    const [priceLabel, setPriceLabel] = useState('');
-    const [isFeatured, setIsFeatured] = useState(false);
+const toDefaultValues = (event?: AdminEvent | null): EventFormValues => {
+    if (event) {
+        return {
+            startDate: event.startDate.slice(0, 16),
+            endDate: event.endDate.slice(0, 16),
+            timeline: event.timeline,
+            status: event.status,
+            type: event.type,
+            image: event.image ?? '',
+            locationLabel: event.locationLabel ?? '',
+            locationCity: event.locationCity ?? '',
+            locationIsOnline: event.locationIsOnline,
+            organizerName: event.organizerName ?? '',
+            priceLabel: event.priceLabel ?? '',
+            isFeatured: event.isFeatured,
+            title: event.title ?? {},
+            subtitle: event.subtitle ?? {},
+            description: event.description ?? {},
+        };
+    }
 
-    const [title, setTitle] = useState<LocalizedString>({});
-    const [subtitle, setSubtitle] = useState<LocalizedString>({});
-    const [description, setDescription] = useState<LocalizedString>({});
+    return {
+        startDate: '',
+        endDate: '',
+        timeline: 'UPCOMING',
+        status: 'COMING_SOON',
+        type: 'online',
+        image: '',
+        locationLabel: '',
+        locationCity: '',
+        locationIsOnline: true,
+        organizerName: '',
+        priceLabel: '',
+        isFeatured: false,
+        title: {},
+        subtitle: {},
+        description: {},
+    };
+};
 
-    const { dirty, reset: resetDirty } = useDirtyTracker(isOpen, {
-        startDate,
-        endDate,
-        timeline,
-        status,
-        type,
-        image,
-        locationLabel,
-        locationCity,
-        locationIsOnline,
-        organizerName,
-        priceLabel,
-        isFeatured,
-        title,
-        subtitle,
-        description,
+const useEventFormModalState = (
+    event: AdminEvent | null | undefined,
+    isOpen: boolean,
+    onSubmit: (data: CreateEventRequest | UpdateEventRequest) => void,
+) => {
+    const { t } = useTranslation('admin');
+    const schema = useMemo(() => buildEventFormSchema((k, fb) => t(k, fb ?? k)), [t]);
+
+    const {
+        watch,
+        setValue,
+        reset,
+        handleSubmit: rhfHandleSubmit,
+        formState: { errors, isDirty },
+    } = useForm<EventFormValues>({
+        resolver: zodResolver(schema),
+        defaultValues: toDefaultValues(event),
     });
 
     useEffect(() => {
-        if (event) {
-            setStartDate(event.startDate.slice(0, 16));
-            setEndDate(event.endDate.slice(0, 16));
-            setTimeline(event.timeline);
-            setStatus(event.status);
-            setType(event.type);
-            setImage(event.image ?? '');
-            setLocationLabel(event.locationLabel ?? '');
-            setLocationCity(event.locationCity ?? '');
-            setLocationIsOnline(event.locationIsOnline);
-            setOrganizerName(event.organizerName ?? '');
-            setPriceLabel(event.priceLabel ?? '');
-            setIsFeatured(event.isFeatured);
-            setTitle(event.title ?? {});
-            setSubtitle(event.subtitle ?? {});
-            setDescription(event.description ?? {});
-        } else {
-            setStartDate('');
-            setEndDate('');
-            setTimeline('UPCOMING');
-            setStatus('COMING_SOON');
-            setType('online');
-            setImage('');
-            setLocationLabel('');
-            setLocationCity('');
-            setLocationIsOnline(true);
-            setOrganizerName('');
-            setPriceLabel('');
-            setIsFeatured(false);
-            setTitle({});
-            setSubtitle({});
-            setDescription({});
-        }
-        resetDirty();
-    }, [event, isOpen, resetDirty]);
+        reset(toDefaultValues(event));
+    }, [event, isOpen, reset]);
 
-    const ptTitle = (title[DEFAULT_LANGUAGE] ?? '').trim();
+    const values = watch();
+    const ptTitle = (values.title?.[DEFAULT_LANGUAGE] ?? '').trim();
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!ptTitle || !startDate || !endDate) return;
+    const handleSubmit = async (e?: React.FormEvent) => {
+        e?.preventDefault();
+        await rhfHandleSubmit(validValues => {
+            const payload: CreateEventRequest = {
+                title: validValues.title,
+                startDate: validValues.startDate,
+                endDate: validValues.endDate,
+                timeline: validValues.timeline,
+                status: validValues.status,
+                type: validValues.type,
+                locationIsOnline: validValues.locationIsOnline,
+                isFeatured: validValues.isFeatured,
+                ...(Object.keys(validValues.subtitle).length ? { subtitle: validValues.subtitle } : {}),
+                ...(Object.keys(validValues.description).length ? { description: validValues.description } : {}),
+                ...(validValues.image ? { image: validValues.image } : {}),
+                ...(validValues.locationLabel ? { locationLabel: validValues.locationLabel } : {}),
+                ...(validValues.locationCity ? { locationCity: validValues.locationCity } : {}),
+                ...(validValues.organizerName ? { organizerName: validValues.organizerName } : {}),
+                ...(validValues.priceLabel ? { priceLabel: validValues.priceLabel } : {}),
+            };
+            onSubmit(payload);
+        })(e);
+    };
 
-        const payload: CreateEventRequest = {
-            title,
-            startDate,
-            endDate,
-            timeline,
-            status,
-            type,
-            locationIsOnline,
-            isFeatured,
-            ...(Object.keys(subtitle).length ? { subtitle } : {}),
-            ...(Object.keys(description).length ? { description } : {}),
-            ...(image ? { image } : {}),
-            ...(locationLabel ? { locationLabel } : {}),
-            ...(locationCity ? { locationCity } : {}),
-            ...(organizerName ? { organizerName } : {}),
-            ...(priceLabel ? { priceLabel } : {}),
-        };
+    const setString = (key: 'startDate' | 'endDate' | 'timeline' | 'status' | 'type' | 'image' | 'locationLabel' | 'locationCity' | 'organizerName' | 'priceLabel') => (val: string) => {
+        setValue(key, val, { shouldDirty: true, shouldValidate: false });
+    };
 
-        onSubmit(payload);
+    const setBool = (key: 'locationIsOnline' | 'isFeatured') => (val: boolean) => {
+        setValue(key, val, { shouldDirty: true, shouldValidate: false });
     };
 
     return {
-        startDate,
-        setStartDate,
-        endDate,
-        setEndDate,
-        timeline,
-        setTimeline,
-        status,
-        setStatus,
-        type,
-        setType,
-        image,
-        setImage,
-        locationLabel,
-        setLocationLabel,
-        locationCity,
-        setLocationCity,
-        locationIsOnline,
-        setLocationIsOnline,
-        organizerName,
-        setOrganizerName,
-        priceLabel,
-        setPriceLabel,
-        isFeatured,
-        setIsFeatured,
-        title,
-        setTitle,
-        subtitle,
-        setSubtitle,
-        description,
-        setDescription,
+        startDate: values.startDate,
+        setStartDate: setString('startDate'),
+        endDate: values.endDate,
+        setEndDate: setString('endDate'),
+        timeline: values.timeline,
+        setTimeline: setString('timeline'),
+        status: values.status,
+        setStatus: setString('status'),
+        type: values.type,
+        setType: setString('type'),
+        image: values.image,
+        setImage: setString('image'),
+        locationLabel: values.locationLabel,
+        setLocationLabel: setString('locationLabel'),
+        locationCity: values.locationCity,
+        setLocationCity: setString('locationCity'),
+        locationIsOnline: values.locationIsOnline,
+        setLocationIsOnline: setBool('locationIsOnline'),
+        organizerName: values.organizerName,
+        setOrganizerName: setString('organizerName'),
+        priceLabel: values.priceLabel,
+        setPriceLabel: setString('priceLabel'),
+        isFeatured: values.isFeatured,
+        setIsFeatured: setBool('isFeatured'),
+        title: values.title,
+        setTitle: (next: LocalizedString) => setValue('title', next, { shouldDirty: true }),
+        subtitle: values.subtitle,
+        setSubtitle: (next: LocalizedString) => setValue('subtitle', next, { shouldDirty: true }),
+        description: values.description,
+        setDescription: (next: LocalizedString) => setValue('description', next, { shouldDirty: true }),
         ptTitle,
-        dirty,
+        dirty: isDirty,
+        errors: {
+            title: errors.title?.message as string | undefined,
+            startDate: errors.startDate?.message,
+            endDate: errors.endDate?.message,
+        },
         handleSubmit,
     };
 };

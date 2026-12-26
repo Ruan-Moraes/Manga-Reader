@@ -1,10 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useQuery } from '@tanstack/react-query';
 
 import { ROUTES } from '@shared/constant/ROUTES';
+import { QUERY_KEYS } from '@shared/constant/QUERY_KEYS';
 import useAppNavigate from '@shared/hook/useAppNavigate';
+import { getEvents } from '@entities/event';
+import { Skeleton } from '@ui/Skeleton';
 
-import { EVENTS, eventStatus } from './eventsData';
+import { toCommunityEventView } from './eventsData';
 import { EventNormalCard } from './parts/EventNormalCard';
 import { EventSpecialCard } from './parts/EventSpecialCard';
 import './events.css';
@@ -12,10 +16,10 @@ import './events.css';
 type Filter = 'all' | 'special' | 'normal' | 'active' | 'ended';
 
 const SectionHeader = ({ glyph, label, count }: { glyph: string; label: string; count: number }) => (
-    <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 14, paddingBottom: 10, borderBottom: '1px solid var(--ui-separator)' }}>
-        <span style={{ color: 'var(--ui-accent)', fontSize: 14 }}>{glyph}</span>
-        <h2 style={{ fontSize: 16, fontWeight: 800, color: 'var(--ui-fg)', margin: 0, letterSpacing: '.08em', textTransform: 'uppercase' }}>{label}</h2>
-        <span style={{ fontSize: 12, color: 'var(--ui-fg-disabled)', marginLeft: 'auto' }}>{count}</span>
+    <div className="mb-3.5 flex items-baseline gap-2.5 border-b border-ui-separator pb-2.5">
+        <span className="text-ui-small text-ui-accent-fg">{glyph}</span>
+        <h2 className="m-0 text-ui-body font-ui-extrabold uppercase tracking-[0.08em] text-ui-fg">{label}</h2>
+        <span className="ml-auto text-ui-tiny text-ui-fg-disabled">{count}</span>
     </div>
 );
 
@@ -26,18 +30,30 @@ const Events = () => {
     const [filter, setFilter] = useState<Filter>('all');
     const [query, setQuery] = useState('');
 
+    const { data, isLoading } = useQuery({
+        queryKey: [QUERY_KEYS.EVENTS, 'page-feed'],
+        queryFn: () => getEvents(0, 60),
+    });
+
+    const mappedEvents = useMemo(
+        () => (data?.content ?? []).map(toCommunityEventView),
+        [data?.content],
+    );
+
     const filtered = useMemo(() => {
         const q = query.trim().toLowerCase();
-        return EVENTS.filter(ev => {
-            const status = eventStatus(ev);
+        return mappedEvents.filter(ev => {
             if (filter === 'special' && ev.type !== 'special') return false;
             if (filter === 'normal' && ev.type !== 'normal') return false;
-            if (filter === 'active' && status !== 'active') return false;
-            if (filter === 'ended' && status !== 'ended') return false;
-            if (q && !ev.name.toLowerCase().includes(q)) return false;
+            if (filter === 'active' && ev.liveStatus !== 'active') return false;
+            if (filter === 'ended' && ev.liveStatus !== 'ended') return false;
+            if (q) {
+                const haystack = `${ev.name} ${ev.locationLabel ?? ''} ${ev.categoryLabel}`.toLowerCase();
+                if (!haystack.includes(q)) return false;
+            }
             return true;
         });
-    }, [filter, query]);
+    }, [filter, mappedEvents, query]);
 
     const specials = filtered.filter(e => e.type === 'special');
     const normals = filtered.filter(e => e.type === 'normal');
@@ -54,27 +70,31 @@ const Events = () => {
 
     return (
         <main className="events-page w-full">
-            <div style={{ marginBottom: 24 }}>
-                <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--ui-accent)', textTransform: 'uppercase', letterSpacing: '.12em', marginBottom: 6 }}>{t('page.eyebrow')}</div>
-                <h1 style={{ fontSize: 'clamp(24px,5vw,32px)', color: 'var(--ui-fg)', margin: '0 0 8px', letterSpacing: '.0625rem', fontWeight: 800 }}>{t('page.title')}</h1>
-                <p style={{ color: 'var(--ui-fg-subtle)', fontSize: 14, margin: 0, maxWidth: 540, lineHeight: 1.5 }}>{t('ui.sub')}</p>
+            <div className="mb-6">
+                <div className="mb-1.5 text-[11px] font-ui-extrabold uppercase tracking-[0.12em] text-ui-accent-fg">
+                    {t('page.eyebrow')}
+                </div>
+                <h1 className="mb-2 text-[clamp(24px,5vw,32px)] font-ui-extrabold tracking-mr text-ui-fg">
+                    {t('page.title')}
+                </h1>
+                <p className="max-w-[540px] text-ui-body leading-relaxed text-ui-fg-subtle">{t('ui.sub')}</p>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 28 }}>
-                <div style={{ position: 'relative' }}>
-                    <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: 'var(--ui-fg-disabled)', fontSize: 14 }}>⌕</span>
+            <div className="mb-7 flex flex-col gap-3">
+                <div className="relative">
+                    <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ui-small text-ui-fg-disabled">
+                        ⌕
+                    </span>
                     <input
                         type="text"
                         value={query}
                         onChange={e => setQuery(e.target.value)}
                         placeholder={t('ui.searchPlaceholder')}
                         aria-label={t('ui.searchPlaceholder')}
-                        style={{ width: '100%', padding: '12px 16px 12px 38px', background: 'var(--ui-surface-muted)', border: '1px solid var(--ui-border)', borderRadius: 2, color: 'var(--ui-fg)', fontSize: 14, letterSpacing: '.0625rem', outline: 'none', transition: 'border-color .15s', boxSizing: 'border-box' }}
-                        onFocus={e => (e.target.style.borderColor = 'var(--ui-accent)')}
-                        onBlur={e => (e.target.style.borderColor = 'var(--ui-surface-elevated)')}
+                        className="w-full rounded-ui-xs border border-ui-border bg-ui-surface-muted py-3 pl-9 pr-4 text-ui-body tracking-mr text-ui-fg outline-none transition-colors focus:border-ui-accent-border"
                     />
                 </div>
-                <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4, marginLeft: -12, paddingLeft: 12, marginRight: -12, paddingRight: 12 }}>
+                <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1">
                     {filters.map(([id, label]) => {
                         const active = filter === id;
                         return (
@@ -82,11 +102,11 @@ const Events = () => {
                                 key={id}
                                 type="button"
                                 onClick={() => setFilter(id)}
-                                style={{
-                                    flexShrink: 0, padding: '8px 16px', background: active ? 'var(--ui-accent)' : 'transparent', color: active ? 'var(--ui-on-accent)' : 'var(--ui-fg-muted)',
-                                    border: `1px solid ${active ? 'var(--ui-accent)' : 'var(--ui-surface-elevated)'}`, borderRadius: 2, fontSize: 12, fontWeight: 700, letterSpacing: '.08em',
-                                    textTransform: 'uppercase', cursor: 'pointer', transition: 'all .15s', fontFamily: 'inherit',
-                                }}
+                                className={`ui-focus-ring shrink-0 cursor-pointer rounded-ui-xs border px-4 py-2 text-ui-tiny font-ui-bold uppercase tracking-[0.08em] transition-colors ${
+                                    active
+                                        ? 'border-ui-accent-border bg-ui-accent text-ui-on-accent'
+                                        : 'border-ui-surface-elevated bg-transparent text-ui-fg-muted hover:border-ui-border'
+                                }`}
                             >
                                 {label}
                             </button>
@@ -95,33 +115,42 @@ const Events = () => {
                 </div>
             </div>
 
-            {specials.length > 0 && (
-                <section style={{ marginBottom: 36 }}>
-                    <SectionHeader glyph="✦" label={t('ui.specialEvents')} count={specials.length} />
-                    <div className="events-special-grid">
-                        {specials.map(ev => (
-                            <EventSpecialCard key={ev.id} event={ev} onOpen={open} />
-                        ))}
-                    </div>
-                </section>
-            )}
-
-            {normals.length > 0 && (
-                <section>
-                    <SectionHeader glyph="●" label={t('ui.normalEvents')} count={normals.length} />
-                    <div className="events-normal-grid">
-                        {normals.map(ev => (
-                            <EventNormalCard key={ev.id} event={ev} onOpen={open} />
-                        ))}
-                    </div>
-                </section>
-            )}
-
-            {filtered.length === 0 && (
-                <div style={{ textAlign: 'center', padding: '60px 20px', color: 'var(--ui-fg-disabled)' }}>
-                    <div style={{ fontSize: 36, marginBottom: 8 }}>⚐</div>
-                    <div style={{ fontSize: 14, color: 'var(--ui-fg-subtle)' }}>{t('ui.empty')}</div>
+            {isLoading ? (
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <Skeleton className="h-56 w-full rounded-ui-md" />
+                    <Skeleton className="h-56 w-full rounded-ui-md" />
                 </div>
+            ) : (
+                <>
+                    {specials.length > 0 && (
+                        <section className="mb-9">
+                            <SectionHeader glyph="✦" label={t('ui.specialEvents')} count={specials.length} />
+                            <div className="events-special-grid">
+                                {specials.map(ev => (
+                                    <EventSpecialCard key={ev.id} event={ev} onOpen={open} />
+                                ))}
+                            </div>
+                        </section>
+                    )}
+
+                    {normals.length > 0 && (
+                        <section>
+                            <SectionHeader glyph="●" label={t('ui.normalEvents')} count={normals.length} />
+                            <div className="events-normal-grid">
+                                {normals.map(ev => (
+                                    <EventNormalCard key={ev.id} event={ev} onOpen={open} />
+                                ))}
+                            </div>
+                        </section>
+                    )}
+
+                    {filtered.length === 0 && (
+                        <div className="px-5 py-16 text-center text-ui-fg-disabled">
+                            <div className="mb-2 text-4xl">⚐</div>
+                            <div className="text-ui-body text-ui-fg-subtle">{t('ui.empty')}</div>
+                        </div>
+                    )}
+                </>
             )}
         </main>
     );

@@ -81,12 +81,16 @@ public class TitleController {
     public ResponseEntity<ApiResponse<TitleResponse>> getById(@PathVariable String id, @CurrentUserId UUID userId) {
         var title = getTitleByIdUseCase.execute(id, userId);
 
-        var stats = getChapterStatsUseCase.execute(List.of(id))
+        var ids = List.of(id);
+        var stats = getChapterStatsUseCase.execute(ids)
                 .getOrDefault(id, ChapterStats.EMPTY);
 
         var rating = ratingAggregateReadPort.findByTitleId(id).orElse(null);
+        var authorsByTitle = titleAssociationReader.authorsByTitle(ids);
+        var publishersByTitle = titleAssociationReader.publishersByTitle(ids);
 
-        return ResponseEntity.ok(ApiResponse.success(titleMapper.toResponse(title, stats, rating)));
+        return ResponseEntity.ok(ApiResponse.success(
+                titleMapper.toResponse(title, stats, rating, authorsByTitle, publishersByTitle)));
     }
 
     @GetMapping("/search")

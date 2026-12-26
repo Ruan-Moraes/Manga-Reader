@@ -14,6 +14,7 @@ import com.toonlira.application.manga.service.GenreVocabulary;
 import com.toonlira.application.manga.usecase.ChapterStats;
 import com.toonlira.application.publisher.port.TitlePublisherRepositoryPort;
 import com.toonlira.domain.author.entity.TitleAuthor;
+import com.toonlira.domain.author.valueobject.AuthorRole;
 import com.toonlira.domain.manga.entity.Title;
 import com.toonlira.domain.publisher.entity.TitlePublisher;
 import com.toonlira.presentation.manga.dto.TitleResponse;
@@ -93,9 +94,9 @@ public class TitleMapper {
                 ratingCount,
                 title.isAdult(),
                 title.getStatus(),
-                title.getAuthor(),
-                title.getArtist(),
-                title.getPublisher(),
+                TitleAssociationMapper.formatAuthorsByRole(authorLinks, AuthorRole.AUTHOR),
+                TitleAssociationMapper.formatAuthorsByRole(authorLinks, AuthorRole.ARTIST),
+                TitleAssociationMapper.formatPublishers(publisherLinks),
                 TitleAssociationMapper.toAuthorResponses(authorLinks),
                 TitleAssociationMapper.toPublisherResponses(publisherLinks),
                 formatDate(title.getCreatedAt()),

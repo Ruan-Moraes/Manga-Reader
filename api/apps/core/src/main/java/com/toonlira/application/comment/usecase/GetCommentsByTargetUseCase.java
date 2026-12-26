@@ -13,7 +13,10 @@ import lombok.RequiredArgsConstructor;
 
 /**
  * Retorna os comentários de um alvo (obra/título, resenha ou tópico de fórum),
- * raiz + respostas, particionados pelo idioma de exibição (UGC i18n).
+ * particionados pelo idioma de exibição (UGC i18n).
+ * <p>
+ * {@link #executeRoots} retorna apenas comentários raiz ({@code parentCommentId == null})
+ * para paginação determinística + lazy-load de respostas sob demanda (DT-50).
  */
 @Service
 @RequiredArgsConstructor
@@ -32,6 +35,14 @@ public class GetCommentsByTargetUseCase {
         return crossLanguage
                 ? commentRepository.findByTargetTypeAndTargetId(targetType, targetId, pageable)
                 : commentRepository.findByTargetTypeAndTargetIdAndLanguageIn(
+                        targetType, targetId, localeResolver.currentContentLanguageTags(), pageable);
+    }
+
+    public Page<Comment> executeRoots(
+            CommentTarget targetType, String targetId, Pageable pageable, boolean crossLanguage) {
+        return crossLanguage
+                ? commentRepository.findRootsByTargetTypeAndTargetId(targetType, targetId, pageable)
+                : commentRepository.findRootsByTargetTypeAndTargetIdAndLanguageIn(
                         targetType, targetId, localeResolver.currentContentLanguageTags(), pageable);
     }
 }

@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Component;
 
 import com.toonlira.application.library.port.LibraryRepositoryPort;
@@ -59,12 +60,40 @@ public class LibraryRepositoryAdapter implements LibraryRepositoryPort {
     }
 
     @Override
+    public Slice<SavedManga> sliceByUserId(UUID userId, Pageable pageable) {
+        return repository.findSliceByUserId(userId, pageable);
+    }
+
+    @Override
     public Page<SavedManga> findByUserIdAndList(UUID userId, ReadingListType list, Pageable pageable) {
         return repository.findByUserIdAndList(userId, list, pageable);
     }
 
     @Override
+    public Page<SavedManga> findVisibleByUserId(UUID userId, boolean excludeAdult, Pageable pageable) {
+        return repository.findVisibleRowsByUserId(userId, excludeAdult, pageable)
+                .map(LibraryRepositoryAdapter::hydrateAdult);
+    }
+
+    @Override
+    public Page<SavedManga> findVisibleByUserIdAndList(UUID userId, ReadingListType list, boolean excludeAdult, Pageable pageable) {
+        return repository.findVisibleRowsByUserIdAndList(userId, list, excludeAdult, pageable)
+                .map(LibraryRepositoryAdapter::hydrateAdult);
+    }
+
+    @Override
     public long countByUserIdAndList(UUID userId, ReadingListType list) {
         return repository.countByUserIdAndList(userId, list);
+    }
+
+    @Override
+    public long countVisibleByUserIdAndList(UUID userId, ReadingListType list, boolean excludeAdult) {
+        return repository.countVisibleByUserIdAndList(userId, list, excludeAdult);
+    }
+
+    private static SavedManga hydrateAdult(Object[] row) {
+        SavedManga manga = (SavedManga) row[0];
+        manga.setAdult(Boolean.TRUE.equals(row[1]));
+        return manga;
     }
 }

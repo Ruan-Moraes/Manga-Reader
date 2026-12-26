@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,20 +22,22 @@ import org.springframework.web.bind.annotation.RestController;
 import com.toonlira.application.comment.usecase.CastCommentVoteUseCase;
 import com.toonlira.application.comment.usecase.CreateCommentUseCase;
 import com.toonlira.application.comment.usecase.DeleteCommentUseCase;
+import com.toonlira.application.comment.usecase.GetCommentRepliesUseCase;
 import com.toonlira.application.comment.usecase.GetCommentsByTargetUseCase;
 import com.toonlira.application.comment.usecase.GetUserCommentVotesUseCase;
 import com.toonlira.application.comment.usecase.RemoveCommentVoteUseCase;
 import com.toonlira.application.comment.usecase.UpdateCommentUseCase;
+import com.toonlira.domain.comment.entity.Comment;
 import com.toonlira.domain.comment.valueobject.CommentTarget;
 import com.toonlira.presentation.comment.dto.CommentResponse;
 import com.toonlira.presentation.comment.dto.CreateCommentRequest;
 import com.toonlira.presentation.comment.dto.UpdateCommentRequest;
 import com.toonlira.presentation.comment.mapper.CommentMapper;
+import com.toonlira.shared.domain.vote.VoteValue;
 import com.toonlira.shared.dto.ApiResponse;
 import com.toonlira.shared.dto.PageResponse;
 import com.toonlira.shared.dto.VoteRequest;
 import com.toonlira.shared.dto.VoteResponse;
-import com.toonlira.shared.domain.vote.VoteValue;
 import com.toonlira.shared.exception.BusinessRuleException;
 import com.toonlira.shared.web.CurrentUserId;
 import com.toonlira.shared.web.PageParams;
@@ -59,6 +62,7 @@ public class CommentController {
     private static final int MAX_USER_VOTES_LOOKUP = 100;
 
     private final GetCommentsByTargetUseCase getCommentsByTargetUseCase;
+    private final GetCommentRepliesUseCase getCommentRepliesUseCase;
     private final CreateCommentUseCase createCommentUseCase;
     private final UpdateCommentUseCase updateCommentUseCase;
     private final DeleteCommentUseCase deleteCommentUseCase;
@@ -68,19 +72,23 @@ public class CommentController {
 
     @GetMapping("/target/{targetType}/{targetId}")
     @Operation(summary = "Listar comentários por alvo",
-            description = "Comentários de um alvo (TITLE/CHAPTER/NEWS/REVIEW/FORUM_TOPIC) com paginação. language=all lista todos idiomas.")
+            description = "Comentários de um alvo (TITLE/CHAPTER/NEWS/REVIEW/FORUM_TOPIC) com paginação. rootsOnly=true pagina apenas raízes com replyCount.")
     public ResponseEntity<ApiResponse<PageResponse<CommentResponse>>> getByTarget(
             @PathVariable String targetType,
             @PathVariable String targetId,
             @PageParams(defaultSort = "createdAt", defaultDirection = "desc",
-                    allow = {"createdAt", "updatedAt"})
+                    allow = {"createdAt", "updatedAt", "upvotes"})
             Pageable pageable,
-            @RequestParam(required = false) String language
+            @RequestParam(required = false) String language,
+            @RequestParam(defaultValue = "false") boolean rootsOnly
     ) {
-        var result = getCommentsByTargetUseCase.execute(
-                CommentTarget.fromValue(targetType), targetId, pageable, "all".equalsIgnoreCase(language));
-        var mapped = result.map(CommentMapper::toResponse);
-        return ResponseEntity.ok(ApiResponse.success(PageResponse.from(mapped)));
+        boolean crossLanguage = "all".equalsIgnoreCase(language);
+        CommentTarget target = CommentTarget.fromValue(targetType);
+        Page<Comment> result = rootsOnly
+                ? getCommentsByTargetUseCase.executeRoots(target, targetId, pageable, crossLanguage)
+                : getCommentsByTargetUseCase.execute(target, targetId, pageable, crossLanguage);
+
+        return ResponseEntity.ok(ApiResponse.success(PageResponse.from(mapWithReplyCounts(result))));
     }
 
     @GetMapping("/title/{titleId}")
@@ -89,14 +97,30 @@ public class CommentController {
     public ResponseEntity<ApiResponse<PageResponse<CommentResponse>>> getByTitle(
             @PathVariable String titleId,
             @PageParams(defaultSort = "createdAt", defaultDirection = "desc",
-                    allow = {"createdAt", "updatedAt"})
+                    allow = {"createdAt", "updatedAt", "upvotes"})
             Pageable pageable,
-            @RequestParam(required = false) String language
+            @RequestParam(required = false) String language,
+            @RequestParam(defaultValue = "false") boolean rootsOnly
     ) {
-        var result = getCommentsByTargetUseCase.execute(
-                CommentTarget.TITLE, titleId, pageable, "all".equalsIgnoreCase(language));
-        var mapped = result.map(CommentMapper::toResponse);
-        return ResponseEntity.ok(ApiResponse.success(PageResponse.from(mapped)));
+        boolean crossLanguage = "all".equalsIgnoreCase(language);
+        Page<Comment> result = rootsOnly
+                ? getCommentsByTargetUseCase.executeRoots(CommentTarget.TITLE, titleId, pageable, crossLanguage)
+                : getCommentsByTargetUseCase.execute(CommentTarget.TITLE, titleId, pageable, crossLanguage);
+
+        return ResponseEntity.ok(ApiResponse.success(PageResponse.from(mapWithReplyCounts(result))));
+    }
+
+    @GetMapping("/{id}/replies")
+    @Operation(summary = "Listar respostas de um comentário",
+            description = "Carrega paginado um nível de respostas filhas de um comentário pai com os respectivos replyCount (DT-50).")
+    public ResponseEntity<ApiResponse<PageResponse<CommentResponse>>> getReplies(
+            @PathVariable String id,
+            @PageParams(defaultSort = "createdAt", defaultDirection = "asc",
+                    allow = {"createdAt", "upvotes"})
+            Pageable pageable
+    ) {
+        Page<Comment> replies = getCommentRepliesUseCase.execute(id, pageable);
+        return ResponseEntity.ok(ApiResponse.success(PageResponse.from(mapWithReplyCounts(replies))));
     }
 
     @PostMapping
@@ -179,5 +203,11 @@ public class CommentController {
                         e -> e.getValue().name().toLowerCase()
                 ));
         return ResponseEntity.ok(ApiResponse.success(mapped));
+    }
+
+    private Page<CommentResponse> mapWithReplyCounts(Page<Comment> page) {
+        List<String> ids = page.getContent().stream().map(Comment::getId).toList();
+        Map<String, Long> replyCounts = getCommentRepliesUseCase.countRepliesByParentIds(ids);
+        return page.map(comment -> CommentMapper.toResponse(comment, replyCounts.getOrDefault(comment.getId(), 0L)));
     }
 }

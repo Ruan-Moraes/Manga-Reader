@@ -146,5 +146,13 @@
             "link": "Link",
             "spoiler": "Spoiler"
         }
+    },
+    "mediaUpload": {
+        "uploadButton": "Upload file",
+        "uploading": "Uploading...",
+        "dropHint": "Drag an image or pick from device (PNG, JPG, WebP, AVIF)",
+        "remove": "Remove",
+        "previewAlt": "Image preview",
+        "errorGeneric": "Could not upload the image. Please check format and file size."
     }
 }

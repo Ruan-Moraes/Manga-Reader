@@ -87,6 +87,8 @@
         "show_other": "Ver {{count}} respuestas",
         "hide_one": "Ocultar {{count}} respuesta",
         "hide_other": "Ocultar {{count}} respuestas",
-        "continue": "Continuar esta conversación ({{count}})"
+        "continue": "Continuar esta conversación ({{count}})",
+        "loading": "Cargando respuestas...",
+        "loadMore": "Cargar más respuestas"
     }
 }

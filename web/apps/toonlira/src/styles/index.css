@@ -256,7 +256,11 @@
     --background-image-ui-image-gradient: var(--ui-image-scrim);
 
     /* Z-indexes */
+    --z-index-ui-base: 1;
+    --z-index-ui-raised: 10;
     --z-index-ui-footer: 10;
+    --z-index-ui-sticky: 20;
+    --z-index-ui-overlay: 30;
     --z-index-ui-mobile-tab: 40;
     --z-index-ui-header: 50;
     --z-index-ui-dropdown: 60;

@@ -38,7 +38,8 @@ import lombok.extern.slf4j.Slf4j;
 public class OrphanTitleRefReconciler {
     /** Tabelas Postgres com ref cross-DB {@code title_id} (sem FK física). */
     static final List<String> TITLE_REF_TABLES = List.of(
-            "user_libraries", "group_works", "store_titles", "title_authors", "title_publishers");
+            "user_libraries", "group_works", "store_titles", "title_authors", "title_publishers",
+            "title_visibility_flags");
 
     private static final String TITLES_COLLECTION = "titles";
 
@@ -51,7 +52,7 @@ public class OrphanTitleRefReconciler {
     /**
      * Reconcilia as referências órfãs de todas as tabelas.
      *
-     * @return mapa {@code tabela -> linhas removidas} (sempre com as 5 chaves).
+     * @return mapa {@code tabela -> linhas removidas} (sempre com as 6 chaves).
      */
     public Map<String, Integer> reconcile() {
         Set<String> referenced = collectReferencedTitleIds();
@@ -76,6 +77,46 @@ public class OrphanTitleRefReconciler {
         }
 
         return deleteOrphans(new ArrayList<>(orphans));
+    }
+
+    /**
+     * Sincroniza a projeção BCNF {@code title_visibility_flags(title_id, adult, updated_at)}
+     * contra todos os documentos de {@code titles} no MongoDB (DT-72).
+     *
+     * @return quantidade de linhas inseridas ou corrigidas por drift.
+     */
+    public int reconcileVisibilityFlags() {
+        int upserted = 0;
+        List<Object[]> batch = new ArrayList<>(CHUNK);
+        for (Document doc : mongoTemplate.getCollection(TITLES_COLLECTION)
+                .find()
+                .projection(new Document("_id", 1).append("adult", 1))) {
+            String titleId = stringifyId(doc.get("_id"));
+            boolean adult = Boolean.TRUE.equals(doc.getBoolean("adult"));
+            batch.add(new Object[]{titleId, adult});
+            if (batch.size() == CHUNK) {
+                upserted += flushVisibilityBatch(batch);
+                batch.clear();
+            }
+        }
+        if (!batch.isEmpty()) {
+            upserted += flushVisibilityBatch(batch);
+        }
+        return upserted;
+    }
+
+    private int flushVisibilityBatch(List<Object[]> batch) {
+        int changed = 0;
+        for (Object[] row : batch) {
+            changed += jdbcTemplate.update("""
+                    INSERT INTO title_visibility_flags (title_id, adult, updated_at)
+                    VALUES (?, ?, now())
+                    ON CONFLICT (title_id) DO UPDATE
+                    SET adult = EXCLUDED.adult, updated_at = now()
+                    WHERE title_visibility_flags.adult IS DISTINCT FROM EXCLUDED.adult
+                    """, row[0], row[1]);
+        }
+        return changed;
     }
 
     /** {@code SELECT DISTINCT title_id} de cada tabela, unidos num único conjunto. */

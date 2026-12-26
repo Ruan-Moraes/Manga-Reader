@@ -37,7 +37,7 @@
 .reader-topbar {
   position: sticky;
   top: 0; /* fullscreen: sem header global */
-  z-index: 20;
+  z-index: var(--z-index-ui-sticky);
   background: var(--ui-primary-80);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--reader-border-subtle);
@@ -119,7 +119,7 @@
   position: absolute;
   top: calc(100% + 4px);
   left: 8px; right: 8px;
-  z-index: 21;
+  z-index: var(--z-index-ui-dropdown);
   background: var(--reader-surface);
   border: 1px solid var(--reader-border);
   border-radius: 4px;
@@ -181,7 +181,7 @@
   padding: 10px 12px;
   border-bottom: 1px solid var(--reader-border-subtle);
   background: var(--reader-surface);
-  position: sticky; top: 39px; z-index: 1;
+  position: sticky; top: 39px; z-index: var(--z-index-ui-base);
 }
 .reader-chapters-search {
   flex: 1; min-width: 0;
@@ -249,7 +249,7 @@
 .reader-page-stamp {
   position: absolute;
   top: 10px; left: 12px;
-  z-index: 1;
+  z-index: var(--z-index-ui-base);
   display: inline-flex; align-items: center; gap: 8px;
   padding: 4px 9px;
   font-size: 10px; font-weight: 800;
@@ -333,7 +333,7 @@
   position: fixed;
   top: 72px; bottom: 80px;
   pointer-events: none;
-  z-index: 5;
+  z-index: var(--z-index-ui-raised);
 }
 @media (min-width: 1024px) {
   .reader-area[data-mode="paged"] ~ .reader-rails,
@@ -373,7 +373,7 @@
   position: fixed;
   bottom: 80px; /* deixa espaço pra mobile tab bar */
   left: 12px; right: 12px;
-  z-index: 22;
+  z-index: var(--z-index-ui-overlay);
   background: var(--ui-primary-80);
   backdrop-filter: blur(10px);
   border: 1px solid var(--reader-border);
@@ -451,12 +451,12 @@
   position: fixed; inset: 0;
   background: var(--reader-overlay);
   backdrop-filter: blur(4px);
-  z-index: 50;
+  z-index: calc(var(--z-index-ui-drawer) - 1);
 }
 .reader-drawer {
   position: fixed;
   top: 0; right: 0; bottom: 0;
-  z-index: 51;
+  z-index: var(--z-index-ui-drawer);
   width: min(560px, 92vw);
   background: var(--reader-surface);
   border-left: 1px solid var(--reader-border);
@@ -675,7 +675,7 @@
 .reader-comments {
   position: fixed;
   top: 0; right: 0; bottom: 0;
-  z-index: 51;
+  z-index: var(--z-index-ui-drawer);
   width: min(760px, 92vw);
   background: var(--reader-surface);
   border-left: 1px solid var(--reader-border);

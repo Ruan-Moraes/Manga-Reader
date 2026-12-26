@@ -34,6 +34,7 @@ import com.toonlira.application.group.usecase.AddWorkToGroupUseCase;
 import com.toonlira.application.group.usecase.CreateGroupUseCase;
 import com.toonlira.application.group.usecase.GetGroupByIdUseCase;
 import com.toonlira.application.group.usecase.GetGroupByUsernameUseCase;
+import com.toonlira.application.group.usecase.GetGroupMemberDetailUseCase;
 import com.toonlira.application.group.usecase.GetGroupsByTitleIdUseCase;
 import com.toonlira.application.group.usecase.GetGroupsUseCase;
 import com.toonlira.application.group.usecase.GetGroupWorksUseCase;
@@ -44,9 +45,12 @@ import com.toonlira.application.group.usecase.SupportGroupUseCase;
 import com.toonlira.application.group.usecase.UnsupportGroupUseCase;
 import com.toonlira.application.group.usecase.UpdateGroupUseCase;
 import com.toonlira.domain.group.entity.Group;
+import com.toonlira.domain.group.entity.GroupUser;
 import com.toonlira.domain.group.entity.GroupWork;
+import com.toonlira.domain.group.valueobject.GroupRole;
 import com.toonlira.domain.group.valueobject.GroupStatus;
 import com.toonlira.domain.group.valueobject.GroupWorkStatus;
+import com.toonlira.domain.user.entity.User;
 import com.toonlira.shared.exception.ResourceNotFoundException;
 import com.toonlira.application.auth.port.TokenPort;
 
@@ -70,6 +74,9 @@ class GroupControllerTest {
 
     @MockitoBean
     private GetGroupByUsernameUseCase getGroupByUsernameUseCase;
+
+    @MockitoBean
+    private GetGroupMemberDetailUseCase getGroupMemberDetailUseCase;
 
     @MockitoBean
     private GetGroupsByTitleIdUseCase getGroupsByTitleIdUseCase;
@@ -516,6 +523,43 @@ class GroupControllerTest {
                             .principal(mockAuth()))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.success").value(true));
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /api/groups/{id}/members/{memberId}")
+    class GetMemberDetail {
+
+        @Test
+        @DisplayName("Deve retornar 200 com detalhes do membro do grupo")
+        void deveRetornar200() throws Exception {
+            var groupId = UUID.randomUUID();
+            var memberUserId = UUID.randomUUID();
+            var group = buildGroup(groupId);
+            var user = User.builder()
+                    .id(memberUserId)
+                    .name("Líder Scan")
+                    .username("liderscan")
+                    .bio("Tradutor desde 2020")
+                    .verified(true)
+                    .build();
+            var membership = GroupUser.builder()
+                    .group(group)
+                    .user(user)
+                    .role(GroupRole.LIDER)
+                    .joinedAt(LocalDateTime.of(2025, 3, 1, 12, 0))
+                    .build();
+
+            when(getGroupMemberDetailUseCase.execute(groupId, memberUserId))
+                    .thenReturn(new GetGroupMemberDetailUseCase.GroupMemberDetail(group, membership));
+
+            mockMvc.perform(get("/api/groups/{id}/members/{memberId}", groupId, memberUserId))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.data.id").value(memberUserId.toString()))
+                    .andExpect(jsonPath("$.data.name").value("Líder Scan"))
+                    .andExpect(jsonPath("$.data.roleCode").value("LIDER"))
+                    .andExpect(jsonPath("$.data.groupName").value("Scan Traduções"));
         }
     }
 }

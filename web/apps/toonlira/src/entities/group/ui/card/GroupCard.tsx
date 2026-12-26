@@ -68,7 +68,7 @@ const GroupCardBase = ({ group, onClick, following, onToggleFollow }: GroupCardP
         >
         </div>
         <div className="-mt-9 flex min-w-0 flex-col gap-3 p-4 pt-0">
-            <div className="relative z-10 w-fit rounded-ui-md border-4 border-ui-surface bg-ui-surface">
+            <div className="relative z-ui-raised w-fit rounded-ui-md border-4 border-ui-surface bg-ui-surface">
                 <Avatar src={group.avatar} name={group.name} size={64} />
             </div>
 

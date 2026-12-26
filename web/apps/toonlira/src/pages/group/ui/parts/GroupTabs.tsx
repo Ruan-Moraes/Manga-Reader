@@ -1,15 +1,19 @@
-// TODO: Refotara isso e dividir as responsabilidades em arquivos.
-
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Compass, MessagesSquare, Newspaper, type LucideIcon } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { CheckCircle2, Compass, MessagesSquare, Newspaper, type LucideIcon } from 'lucide-react';
 
+import { ROUTES } from '@shared/constant/ROUTES';
+import { QUERY_KEYS } from '@shared/constant/QUERY_KEYS';
+import useAppNavigate from '@shared/hook/useAppNavigate';
 import { Avatar } from '@ui/Avatar';
 import { Badge } from '@ui/Badge';
 import { Button } from '@ui/Button';
+import { Modal } from '@ui/Modal';
 import { Pagination } from '@ui/Pagination';
 import { Skeleton } from '@ui/Skeleton';
 import { MangaCard, type RelatedTitle } from '@entities/manga';
-import type { Group } from '@entities/group';
+import { getGroupMemberDetail, type Group, type GroupMember } from '@entities/group';
 import type { PageResponse } from '@shared/service/http';
 
 import { useBookmark } from '@features/library';
@@ -51,9 +55,7 @@ export const GroupAbout = ({ group }: { group: Group }) => {
 
             <aside className="self-start rounded-ui-sm border border-ui-border bg-ui-gray-900 p-3.5">
                 <Heading>{t('profile.whereToFind')}</Heading>
-                {/* TODO: Transforma em link, porem quando o usuario clicar vai abrir um modal falando que esta saindo do dominio do toonlira*/}
                 {group.website && <SocialRow icon={Newspaper} label={t('profile.socialSite')} value={group.website} />}
-                {/* TODO: Transforma em link, porem quando o usuario clicar vai abrir um modal falando que esta saindo do dominio do toonlira*/}
                 {group.username && <SocialRow icon={Compass} label="Twitter" value={`@${group.username}`} />}
                 {!group.website && !group.username && <div className="py-2 text-ui-small text-ui-fg-muted">{t('profile.noSocials')}</div>}
                 <span className="hidden">
@@ -95,7 +97,7 @@ export const GroupWorks = ({ group, page, pageIndex, loading, error, onRetry, on
     return (
         <div>
             <Heading>{t('profile.worksCount', { count: page?.totalElements ?? group.totalTitles })}</Heading>
-            <div className="grid gap-3.5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))' }}>
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3.5">
                 {works.map(w => (
                     <MangaCard
                         key={w.id}
@@ -118,22 +120,96 @@ export const GroupWorks = ({ group, page, pageIndex, loading, error, onRetry, on
 
 export const GroupTeam = ({ group }: { group: Group }) => {
     const { t } = useTranslation('group');
+    const navigate = useAppNavigate();
+    const [selectedMember, setSelectedMember] = useState<GroupMember | null>(null);
+
+    const detailQuery = useQuery({
+        queryKey: [QUERY_KEYS.GROUP_MEMBER, group.id, selectedMember?.id],
+        queryFn: () => getGroupMemberDetail(group.id, selectedMember!.id),
+        enabled: Boolean(group.id && selectedMember?.id),
+    });
+
+    const detail = detailQuery.data;
 
     return (
         <div>
             <Heading>{t('profile.teamCount', { count: group.members.length })}</Heading>
-            <div className="grid gap-2.5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
-                {/* TODO: Ser um link que vai levar na pagina do usuario */}
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-2.5">
                 {group.members.map(m => (
-                    <div key={m.id} className="flex items-center gap-3 rounded-ui-sm border border-ui-border bg-ui-gray-900 p-3">
+                    <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setSelectedMember(m)}
+                        className="ui-focus-ring flex cursor-pointer items-center gap-3 rounded-ui-sm border border-ui-border bg-ui-gray-900 p-3 text-left transition-colors hover:border-ui-accent-border"
+                    >
                         <Avatar src={m.avatar || undefined} name={m.name} size={40} />
                         <div className="min-w-0 flex-1">
                             <div className="truncate text-ui-small font-ui-bold tracking-mr text-ui-fg">{m.name}</div>
                             <div className="text-ui-tiny font-ui-bold tracking-mr text-ui-accent-fg">{m.role}</div>
                         </div>
-                    </div>
+                    </button>
                 ))}
             </div>
+
+            <Modal
+                open={Boolean(selectedMember)}
+                onClose={() => setSelectedMember(null)}
+                title={t('member.profileTitle')}
+                size="sm"
+            >
+                {selectedMember && (
+                    <div className="flex flex-col gap-4">
+                        <div className="flex items-center gap-3.5">
+                            <Avatar
+                                src={detail?.avatar || selectedMember.avatar || undefined}
+                                name={detail?.name || selectedMember.name}
+                                size={56}
+                            />
+                            <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-1.5">
+                                    <span className="truncate text-ui-body font-ui-extrabold text-ui-fg">
+                                        {detail?.name || selectedMember.name}
+                                    </span>
+                                    {detail?.verified && (
+                                        <CheckCircle2
+                                            className="size-4 shrink-0 text-ui-accent-fg"
+                                            aria-label={t('header.verifiedAria')}
+                                        />
+                                    )}
+                                </div>
+                                {detail?.username && (
+                                    <div className="text-ui-tiny text-ui-fg-subtle">@{detail.username}</div>
+                                )}
+                                <div className="mt-1 text-ui-tiny font-ui-bold text-ui-accent-fg">
+                                    {detail?.role || selectedMember.role}
+                                </div>
+                            </div>
+                        </div>
+
+                        <p className="rounded-ui-xs border border-ui-border bg-ui-surface-muted p-3 text-ui-small leading-relaxed text-ui-fg-muted">
+                            {detail?.bio || selectedMember.bio || t('member.noBio')}
+                        </p>
+
+                        {(detail?.joinedAt || selectedMember.joinedAt) && (
+                            <div className="text-ui-tiny text-ui-fg-subtle">
+                                {t('member.joinedAt', { date: detail?.joinedAt || selectedMember.joinedAt })}
+                            </div>
+                        )}
+
+                        <Button
+                            variant="primary"
+                            block
+                            onClick={() => {
+                                const targetId = detail?.id || selectedMember.id;
+                                setSelectedMember(null);
+                                navigate(ROUTES.USER_DETAIL(targetId));
+                            }}
+                        >
+                            {t('member.viewFullProfile')}
+                        </Button>
+                    </div>
+                )}
+            </Modal>
         </div>
     );
 };

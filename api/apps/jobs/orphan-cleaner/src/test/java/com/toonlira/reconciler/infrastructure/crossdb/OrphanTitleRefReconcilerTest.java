@@ -112,8 +112,36 @@ class OrphanTitleRefReconcilerTest {
         var removed = reconciler.reconcile();
 
         assertThat(removed).containsKeys(
-                "user_libraries", "group_works", "store_titles", "title_authors", "title_publishers");
+                "user_libraries", "group_works", "store_titles",
+                "title_authors", "title_publishers", "title_visibility_flags");
         assertThat(removed.values()).allMatch(n -> n == 0);
+    }
+
+    @Test
+    @DisplayName("DT-72: reconcileVisibilityFlags insere ausentes e corrige drift de adult sem tocar linhas iguais")
+    void reconciliaVisibilityFlags() {
+        jdbc.execute("DROP TABLE IF EXISTS title_visibility_flags");
+        jdbc.execute("""
+                CREATE TABLE title_visibility_flags (
+                    title_id VARCHAR(64) PRIMARY KEY,
+                    adult BOOLEAN NOT NULL DEFAULT false,
+                    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+                """);
+        jdbc.update("INSERT INTO title_visibility_flags (title_id, adult) VALUES ('t-flip', false), ('t-same', true)");
+        mongoTemplate.getCollection("titles").insertMany(java.util.List.of(
+                new Document("_id", "t-flip").append("adult", true),
+                new Document("_id", "t-same").append("adult", true),
+                new Document("_id", "t-new").append("adult", false)
+        ));
+
+        int changed = reconciler.reconcileVisibilityFlags();
+
+        assertThat(changed).isEqualTo(2);
+        assertThat(jdbc.queryForObject("SELECT adult FROM title_visibility_flags WHERE title_id = 't-flip'", Boolean.class))
+                .isTrue();
+        assertThat(jdbc.queryForObject("SELECT adult FROM title_visibility_flags WHERE title_id = 't-new'", Boolean.class))
+                .isFalse();
     }
 
     private static void insertTitleObjectId(String hex) {

@@ -27,6 +27,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.toonlira.application.event.usecase.GetEventByIdUseCase;
 import com.toonlira.application.event.usecase.GetEventsByStatusUseCase;
 import com.toonlira.application.event.usecase.GetEventsUseCase;
+import com.toonlira.application.event.usecase.GetRelatedEventsUseCase;
 import com.toonlira.domain.event.entity.Event;
 import com.toonlira.domain.event.valueobject.EventStatus;
 import com.toonlira.domain.event.valueobject.EventTimeline;
@@ -51,6 +52,9 @@ class EventControllerTest {
 
     @MockitoBean
     private GetEventsByStatusUseCase getEventsByStatusUseCase;
+
+    @MockitoBean
+    private GetRelatedEventsUseCase getRelatedEventsUseCase;
 
     @MockitoBean
     private TokenPort tokenPort;
@@ -172,6 +176,24 @@ class EventControllerTest {
             mockMvc.perform(get("/api/events/status/ENDED"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data.content").isEmpty());
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /api/events/{id}/related")
+    class GetRelated {
+
+        @Test
+        @DisplayName("Deve retornar 200 com lista de eventos relacionados")
+        void deveRetornar200ComRelacionados() throws Exception {
+            UUID eventId = UUID.randomUUID();
+            when(getRelatedEventsUseCase.execute(eventId, 4)).thenReturn(List.of(buildEvent()));
+
+            mockMvc.perform(get("/api/events/" + eventId + "/related"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.data.length()").value(1))
+                    .andExpect(jsonPath("$.data[0].title").value("Anime Friends 2026"));
         }
     }
 }

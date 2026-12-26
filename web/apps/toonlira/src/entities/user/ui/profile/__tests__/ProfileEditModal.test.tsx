@@ -77,4 +77,21 @@ describe('ProfileEditModal', () => {
         renderModal();
         expect(await screen.findByDisplayValue('Bio de teste')).toBeTruthy();
     });
+
+    it('envia novo avatar via POST /api/media/upload e atualiza o perfil (DT-44)', async () => {
+        const { updateProfile } = await import('../../../api/userService');
+        const { fireEvent, waitFor } = await import('@testing-library/react');
+        renderModal();
+
+        await screen.findByDisplayValue('Leitor BR');
+        const avatarInput = screen.getByTestId('avatar-upload-input');
+        const avatarFile = new File(['png'], 'meu-avatar.png', { type: 'image/png' });
+        fireEvent.change(avatarInput, { target: { files: [avatarFile] } });
+
+        await waitFor(() => {
+            expect(updateProfile).toHaveBeenCalledWith({
+                photoUrl: 'https://cdn.toonlira.local/toonlira-media/avatar/user-1/meu-avatar.png',
+            });
+        });
+    });
 });

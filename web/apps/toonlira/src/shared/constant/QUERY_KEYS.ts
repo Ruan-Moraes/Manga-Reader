@@ -46,6 +46,7 @@ export enum QUERY_KEYS {
     // Groups
     GROUPS = 'groups',
     GROUPS_BY_TITLE = 'groupsByTitle',
+    GROUP_MEMBER = 'groupMember',
 
     // Tags
     TAGS = 'tags',

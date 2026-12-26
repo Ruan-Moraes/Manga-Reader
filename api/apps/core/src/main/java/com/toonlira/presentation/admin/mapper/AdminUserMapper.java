@@ -18,6 +18,7 @@ public final class AdminUserMapper {
                 user.getEmail(),
                 user.getPhotoUrl(),
                 user.getRole().name(),
+                user.isVerified(),
                 user.isBanned(),
                 user.getBannedAt(),
                 user.getBannedReason(),

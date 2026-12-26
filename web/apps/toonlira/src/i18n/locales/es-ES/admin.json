@@ -211,7 +211,13 @@
         "online": "Online",
         "organizer": "Organizador",
         "price": "Precio (etiqueta)",
-        "featured": "Destacado"
+        "featured": "Destacado",
+        "errors": {
+            "titleRequired": "El título en portugués es obligatorio.",
+            "startDateRequired": "La fecha de inicio es obligatoria.",
+            "endDateRequired": "La fecha de fin es obligatoria.",
+            "endBeforeStart": "La fecha de fin debe ser igual o posterior al inicio."
+        }
     },
     "planForm": {
         "editTitle": "Editar Plan",
@@ -234,7 +240,8 @@
     "status": {
         "active": "Activo",
         "banned": "Baneado",
-        "permanent": "Permanente"
+        "permanent": "Permanente",
+        "verified": "Verificado"
     },
     "userDetail": {
         "info": "Información",
@@ -246,6 +253,10 @@
         "bannedAt": "Baneado el",
         "expiresAt": "Expira el",
         "changeRole": "Cambiar Rol",
+        "verify": "Otorgar insignia verificada",
+        "unverify": "Quitar insignia verificada",
+        "verifiedSuccess": "Insignia verificada otorgada.",
+        "unverifiedSuccess": "Insignia verificada eliminada.",
         "ban": "Banear",
         "unban": "Quitar Ban",
         "unbanning": "Quitando...",

@@ -21,6 +21,8 @@ export type CommentData = {
 
     language?: string;
 
+    replyCount?: number;
+
     userReaction?: 'LIKE' | 'DISLIKE' | null;
 };
 

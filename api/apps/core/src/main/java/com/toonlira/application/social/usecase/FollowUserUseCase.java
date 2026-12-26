@@ -5,12 +5,14 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 import com.toonlira.application.shared.event.UserFollowedEvent;
+import com.toonlira.application.shared.port.CacheInvalidationPort;
 import com.toonlira.application.shared.port.EventPublisherPort;
 import com.toonlira.application.social.port.SocialGraphPort;
 import com.toonlira.application.social.port.SocialGraphPort.ProfileSocial;
 import com.toonlira.application.user.port.UserRepositoryPort;
 import com.toonlira.domain.user.entity.User;
 import com.toonlira.domain.user.entity.activity.FollowTargetType;
+import com.toonlira.shared.constant.CacheNames;
 import com.toonlira.shared.exception.BusinessRuleException;
 import com.toonlira.shared.exception.ResourceNotFoundException;
 
@@ -26,6 +28,7 @@ public class FollowUserUseCase {
     private final SocialGraphPort socialGraph;
     private final UserRepositoryPort userRepository;
     private final EventPublisherPort eventPublisher;
+    private final CacheInvalidationPort cacheInvalidation;
 
     public ProfileSocial execute(UUID followerId, UUID followeeId) {
         if (followerId.equals(followeeId)) {
@@ -42,6 +45,8 @@ public class FollowUserUseCase {
         boolean wasAlreadyFollowing = socialGraph.isFollowing(followerId, followeeId);
 
         socialGraph.follow(followerId, followeeId);
+        cacheInvalidation.evictAfterCommit(CacheNames.USER_SOCIAL_COUNTS, followerId.toString());
+        cacheInvalidation.evictAfterCommit(CacheNames.USER_SOCIAL_COUNTS, followeeId.toString());
 
         if (!wasAlreadyFollowing) {
             eventPublisher.publish("activity.user-followed", new UserFollowedEvent(

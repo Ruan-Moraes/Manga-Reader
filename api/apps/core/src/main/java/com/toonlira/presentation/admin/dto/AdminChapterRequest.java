@@ -30,4 +30,9 @@ public final class AdminChapterRequest {
             String status, Instant scheduledAt, Instant publishedAt,
             Instant createdAt, Instant updatedAt, @Valid @Size(max = 500) List<LegacyPage> pages) {}
     public record LegacyImport(@Valid @Size(min = 1, max = 1000) List<LegacyChapter> chapters) {}
+    public record PageItem(@NotBlank String originalFilename, @NotBlank String imageUrl,
+            String thumbnailUrl, int width, int height, long fileSize, String format) {}
+    public record AddPages(@Valid @NotEmpty @Size(max = 500) List<PageItem> pages) {}
+    public record RemovePages(@NotEmpty @Size(max = 500) List<@NotBlank String> pageIds) {}
+    public record ReorderPages(@NotEmpty @Size(max = 500) List<@NotBlank String> orderedIds) {}
 }

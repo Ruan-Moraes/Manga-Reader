@@ -54,10 +54,11 @@ export const API_URLS = {
 
     CONTACT_PUBLISH_WORK: `${BASE}/api/contact/publish-work`,
 
+    MEDIA_UPLOAD: `${BASE}/api/media/upload`,
+
     ADMIN_USERS: `${BASE}/api/admin/users`,
     ADMIN_TITLES: `${BASE}/api/admin/titles`,
     ADMIN_STORES: `${BASE}/api/admin/stores`,
-    /** CRUD administrativo de capítulos; upload binário permanece pendente em DT-44. */
     ADMIN_CHAPTERS: `${BASE}/api/admin/chapters`,
     ADMIN_NEWS: `${BASE}/api/admin/news`,
     ADMIN_EVENTS: `${BASE}/api/admin/events`,

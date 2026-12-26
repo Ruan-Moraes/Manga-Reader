@@ -113,7 +113,7 @@
 
 /* mobile drawer */
 .forum-drawer-overlay {
-  position: fixed; inset: 0; z-index: 40;
+  position: fixed; inset: 0; z-index: var(--z-index-ui-drawer);
   background: rgba(22,22,22,.85);
   backdrop-filter: blur(4px);
 }
@@ -239,7 +239,7 @@
 
 /* badges fixado/em alta */
 .forum-card-pin, .forum-card-hot {
-  position: absolute; top: 12px; right: 12px; z-index: 2;
+  position: absolute; top: 12px; right: 12px; z-index: var(--z-index-ui-base);
   display: inline-flex; align-items: center; gap: 4px;
   font-size: 10px; font-weight: 800;
   text-transform: uppercase; letter-spacing: .1em;
@@ -562,7 +562,7 @@
    USER HOVER CARD
    ============================================================ */
 .forum-userhover {
-  position: fixed; z-index: 50;
+  position: fixed; z-index: var(--z-index-ui-tooltip);
   width: 260px;
   background: #161616; border: 1px solid var(--ui-accent); border-radius: 8px;
   padding: 14px;
@@ -888,7 +888,7 @@
    COMPOSER MODAL
    ============================================================ */
 .composer-overlay {
-  position: fixed; inset: 0; z-index: 60;
+  position: fixed; inset: 0; z-index: var(--z-index-ui-modal);
   background: rgba(22,22,22,.85);
   backdrop-filter: blur(6px);
   display: flex; align-items: flex-start; justify-content: center;

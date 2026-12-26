@@ -1,65 +1,78 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 
 const SUBMIT_DELAY_MS = 1000;
 
 export type ContactStatus = 'idle' | 'submitting' | 'sent';
 
-type ContactForm = { name: string; email: string; topic: string; message: string };
+type ContactFormValues = { name: string; email: string; topic: string; message: string };
 
 type FieldEvent = React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>;
 
-/**
- * State + validation + submit for the Contact form. No api yet — submission
- * is simulated (`SUBMIT_DELAY_MS`); swap the body of `handleSubmit` when the API
- * lands. Page hook (single consumer: `pages/legal/ui/Contact`).
- */
 export default function useContactForm() {
     const { t } = useTranslation('legal');
-
-    const [form, setForm] = useState<ContactForm>({ name: '', email: '', topic: '', message: '' });
-    const [errors, setErrors] = useState<Partial<Record<keyof ContactForm, string>>>({});
     const [status, setStatus] = useState<ContactStatus>('idle');
 
-    const set = (key: keyof ContactForm) => (e: FieldEvent) => setForm(f => ({ ...f, [key]: e.target.value }));
+    const schema = useMemo(
+        () =>
+            z.object({
+                name: z.string().trim().min(1, t('contact.form.errors.nameRequired')),
+                email: z
+                    .string()
+                    .trim()
+                    .min(1, t('contact.form.errors.emailRequired'))
+                    .refine(v => /\S+@\S+\.\S+/.test(v), { message: t('contact.form.errors.emailInvalid') }),
+                topic: z.string().min(1, t('contact.form.errors.topicRequired')),
+                message: z
+                    .string()
+                    .trim()
+                    .min(1, t('contact.form.errors.messageRequired'))
+                    .min(10, t('contact.form.errors.messageTooShort')),
+            }),
+        [t],
+    );
 
-    const validate = () => {
-        const e: Partial<Record<keyof ContactForm, string>> = {};
+    const {
+        watch,
+        setValue,
+        clearErrors,
+        reset: resetForm,
+        handleSubmit: rhfHandleSubmit,
+        formState: { errors: formErrors },
+    } = useForm<ContactFormValues>({
+        resolver: zodResolver(schema),
+        defaultValues: { name: '', email: '', topic: '', message: '' },
+    });
 
-        if (!form.name.trim()) e.name = t('contact.form.errors.nameRequired');
+    const form = watch();
 
-        if (!form.email.trim()) e.email = t('contact.form.errors.emailRequired');
-        else if (!/\S+@\S+\.\S+/.test(form.email)) e.email = t('contact.form.errors.emailInvalid');
+    const set = (key: keyof ContactFormValues) => (e: FieldEvent) => {
+        setValue(key, e.target.value, { shouldDirty: true });
+        clearErrors(key);
+    };
 
-        if (!form.topic) e.topic = t('contact.form.errors.topicRequired');
-
-        if (!form.message.trim()) e.message = t('contact.form.errors.messageRequired');
-        else if (form.message.trim().length < 10) e.message = t('contact.form.errors.messageTooShort');
-
-        return e;
+    const errors: Partial<Record<keyof ContactFormValues, string>> = {
+        ...(formErrors.name?.message ? { name: formErrors.name.message } : {}),
+        ...(formErrors.email?.message ? { email: formErrors.email.message } : {}),
+        ...(formErrors.topic?.message ? { topic: formErrors.topic.message } : {}),
+        ...(formErrors.message?.message ? { message: formErrors.message.message } : {}),
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-
-        const errs = validate();
-
-        setErrors(errs);
-
-        if (Object.keys(errs).length > 0) return;
-
-        setStatus('submitting');
-
-        await new Promise(r => setTimeout(r, SUBMIT_DELAY_MS));
-
-        setStatus('sent');
+        await rhfHandleSubmit(async () => {
+            setStatus('submitting');
+            await new Promise(r => setTimeout(r, SUBMIT_DELAY_MS));
+            setStatus('sent');
+        })(e);
     };
 
     const reset = () => {
-        setForm({ name: '', email: '', topic: '', message: '' });
-
-        setErrors({});
-
+        resetForm({ name: '', email: '', topic: '', message: '' });
+        clearErrors();
         setStatus('idle');
     };
 

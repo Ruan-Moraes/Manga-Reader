@@ -4,12 +4,13 @@ import java.util.List;
 import java.util.Map;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 
 /**
  * Request admin para atualização de título. Campos nulos ignorados (PATCH).
  * <p>
- * {@code authors}/{@code publishers} nulos preservam as junções; não-nulos as
- * substituem (replace), em paralelo aos campos texto.
+ * {@code authors}, {@code publishers} e {@code stores} nulos preservam as junções
+ * canônicas atuais; não-nulos as substituem (replace) via outbox (DT-52).
  */
 public record UpdateTitleRequest(
         Map<String, String> name,
@@ -18,11 +19,8 @@ public record UpdateTitleRequest(
         Map<String, String> synopsis,
         List<String> genres,
         String status,
-        String author,
-        String artist,
-        String publisher,
         Boolean adult,
-        @Valid @jakarta.validation.constraints.Size(max = 20) List<TitleAliasRequest> aliases,
+        @Valid @Size(max = 20) List<TitleAliasRequest> aliases,
         @Valid List<AuthorAssignmentRequest> authors,
         List<Long> publishers,
         @Valid List<StoreAssignmentRequest> stores

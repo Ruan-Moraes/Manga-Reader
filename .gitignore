@@ -21,6 +21,9 @@ bower_components/
 dist/
 build/
 coverage/
+playwright-report/
+test-results/
+blob-report/
 /.pnpm-store/
 .firebase/
 npm-debug.log*

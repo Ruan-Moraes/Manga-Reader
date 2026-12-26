@@ -1,21 +1,23 @@
 package com.toonlira.application.manga.usecase.admin;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.HashSet;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.toonlira.application.manga.outbox.TitleRelationalSyncCommand;
 import com.toonlira.application.manga.port.TitleRepositoryPort;
 import com.toonlira.application.manga.service.GenreValidator;
 import com.toonlira.application.manga.service.TitleAssociationWriter;
 import com.toonlira.application.manga.service.TitleStoreAssociationWriter;
+import com.toonlira.application.shared.outbox.OutboxCommandPort;
 import com.toonlira.application.shared.port.CacheInvalidationPort;
 import com.toonlira.domain.manga.entity.Title;
 import com.toonlira.domain.manga.valueobject.TitleAlias;
-import com.toonlira.shared.domain.SearchText;
 import com.toonlira.shared.constant.CacheNames;
+import com.toonlira.shared.domain.SearchText;
 import com.toonlira.shared.domain.i18n.LocalizedString;
 
 import lombok.RequiredArgsConstructor;
@@ -23,9 +25,9 @@ import lombok.RequiredArgsConstructor;
 /**
  * Cria um novo título (admin).
  * <p>
- * Os campos texto {@code author}/{@code artist}/{@code publisher} continuam sendo
- * gravados; em paralelo, {@code authors}/{@code publisherIds} (opcionais) populam
- * as junções relacionais via {@link TitleAssociationWriter}.
+ * Autores, artistas, editoras e lojas têm fonte canônica única nas tabelas
+ * relacionais do PostgreSQL e são sincronizados de forma durável via outbox
+ * transacional do MongoDB (DT-52, DT-69, DT-72).
  */
 @Service
 @Transactional("mongoTransactionManager")
@@ -35,61 +37,28 @@ public class CreateTitleUseCase {
     private final GenreValidator genreValidator;
     private final TitleAssociationWriter associationWriter;
     private final TitleStoreAssociationWriter storeAssociationWriter;
+    private final OutboxCommandPort outboxCommands;
     private final CacheInvalidationPort cacheInvalidation;
 
     public Title execute(Map<String, String> name, String type, String cover,
-                         Map<String, String> synopsis,
-                         List<String> genres, String status, String author,
-                         String artist, String publisher, boolean adult) {
-        return execute(name, type, cover, synopsis, genres, status, author, artist,
-                publisher, adult, null, null, null);
-    }
-
-    /** Compatibilidade com consumidores que ainda não enviam vínculos de loja. */
-    public Title execute(Map<String, String> name, String type, String cover,
-                         Map<String, String> synopsis, List<String> genres, String status, String author,
-                         String artist, String publisher, boolean adult, List<TitleAuthorAssignment> authors,
-                         List<Long> publisherIds) {
-        return execute(name, type, cover, synopsis, genres, status, author, artist, publisher, adult,
-                authors, publisherIds, null);
+                         Map<String, String> synopsis, List<String> genres,
+                         String status, boolean adult) {
+        return execute(name, type, cover, synopsis, genres, status, adult, null, null, null, null);
     }
 
     public Title execute(Map<String, String> name, String type, String cover,
-                         Map<String, String> synopsis,
-                         List<String> genres, String status, String author,
-                         String artist, String publisher, boolean adult,
+                         Map<String, String> synopsis, List<String> genres,
+                         String status, boolean adult,
                          List<TitleAlias> aliases,
-                         List<TitleAuthorAssignment> authors, List<Long> publisherIds,
+                         List<TitleAuthorAssignment> authors,
+                         List<Long> publisherIds,
                          List<TitleStoreAssignment> stores) {
         validateAliases(aliases);
-        var title = buildAndSave(name, type, cover, synopsis, genres, status, author,
-                artist, publisher, adult, aliases);
-        if (authors != null || publisherIds != null) {
-            associationWriter.replace(title.getId(), authors, publisherIds);
-        }
-        if (stores != null) storeAssociationWriter.replace(title.getId(), stores);
-        cacheInvalidation.evictAfterCommit(CacheNames.TITLE, title.getId());
-        cacheInvalidation.clearAfterCommit(CacheNames.PUBLIC_STATS);
-        return title;
-    }
-
-    public Title execute(Map<String, String> name, String type, String cover,
-                         Map<String, String> synopsis,
-                         List<String> genres, String status, String author,
-                         String artist, String publisher, boolean adult,
-                         List<TitleAuthorAssignment> authors, List<Long> publisherIds, List<TitleStoreAssignment> stores) {
-        return execute(name, type, cover, synopsis, genres, status, author, artist,
-                publisher, adult, List.of(), authors, publisherIds, stores);
-    }
-
-    private Title buildAndSave(Map<String, String> name, String type, String cover,
-                         Map<String, String> synopsis,
-                         List<String> genres, String status, String author,
-                         String artist, String publisher, boolean adult,
-                         List<TitleAlias> aliases) {
         genreValidator.validate(genres);
+        associationWriter.validateReferences(authors, publisherIds);
+        storeAssociationWriter.validateReferences(stores);
 
-        Title title = Title.builder()
+        Title title = titleRepository.save(Title.builder()
                 .name(toLocalized(name))
                 .aliases(aliases != null ? aliases : List.of())
                 .type(type)
@@ -97,13 +66,24 @@ public class CreateTitleUseCase {
                 .synopsis(toLocalized(synopsis))
                 .genres(genres != null ? genres : List.of())
                 .status(status)
-                .author(author)
-                .artist(artist)
-                .publisher(publisher)
                 .adult(adult)
-                .build();
+                .build());
 
-        return titleRepository.save(title);
+        outboxCommands.enqueueCrossDb(
+                TitleRelationalSyncCommand.ROUTING_KEY,
+                new TitleRelationalSyncCommand(
+                        title.getId(),
+                        title.isAdult(),
+                        authors != null,
+                        authors,
+                        publisherIds != null,
+                        publisherIds,
+                        stores != null,
+                        stores));
+
+        cacheInvalidation.evictAfterCommit(CacheNames.TITLE, title.getId());
+        cacheInvalidation.clearAfterCommit(CacheNames.PUBLIC_STATS);
+        return title;
     }
 
     private static LocalizedString toLocalized(Map<String, String> map) {

@@ -3,6 +3,8 @@ package com.toonlira.infrastructure.persistence.mongo.repository;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
 import com.toonlira.domain.user.entity.UserChapterRead;
@@ -14,6 +16,8 @@ public interface UserChapterReadMongoRepository extends MongoRepository<UserChap
     Optional<UserChapterRead> findByUserIdAndTitleIdAndChapterNumber(String userId, String titleId, String chapterNumber);
 
     List<UserChapterRead> findAllByUserIdOrderByReadAtDesc(String userId);
+
+    Slice<UserChapterRead> findSliceByUserId(String userId, Pageable pageable);
 
     void deleteAllByUserId(String userId);
 

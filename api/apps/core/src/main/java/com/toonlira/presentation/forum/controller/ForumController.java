@@ -22,6 +22,7 @@ import com.toonlira.application.forum.usecase.CreateForumReplyUseCase;
 import com.toonlira.application.forum.usecase.CreateForumTopicUseCase;
 import com.toonlira.application.forum.usecase.DeleteForumTopicUseCase;
 import com.toonlira.application.forum.usecase.GetForumTopicByIdUseCase;
+import com.toonlira.application.forum.usecase.GetForumTopicRepliesUseCase;
 import com.toonlira.application.forum.usecase.GetForumTopicsByCategoryUseCase;
 import com.toonlira.application.forum.usecase.GetForumTopicsUseCase;
 import com.toonlira.application.forum.usecase.RemoveForumTopicVoteUseCase;
@@ -30,6 +31,7 @@ import com.toonlira.domain.forum.valueobject.ForumCategory;
 import com.toonlira.presentation.forum.dto.CreateReplyRequest;
 import com.toonlira.presentation.forum.dto.CreateTopicRequest;
 import com.toonlira.presentation.forum.dto.ForumCategoryResponse;
+import com.toonlira.presentation.forum.dto.ForumReplyResponse;
 import com.toonlira.presentation.forum.dto.ForumTopicResponse;
 import com.toonlira.presentation.forum.dto.ForumTopicSummaryResponse;
 import com.toonlira.presentation.forum.dto.UpdateTopicRequest;
@@ -60,6 +62,7 @@ import lombok.RequiredArgsConstructor;
 public class ForumController {
     private final GetForumTopicsUseCase getForumTopicsUseCase;
     private final GetForumTopicByIdUseCase getForumTopicByIdUseCase;
+    private final GetForumTopicRepliesUseCase getForumTopicRepliesUseCase;
     private final GetForumTopicsByCategoryUseCase getForumTopicsByCategoryUseCase;
     private final CreateForumTopicUseCase createForumTopicUseCase;
     private final CreateForumReplyUseCase createForumReplyUseCase;
@@ -85,7 +88,7 @@ public class ForumController {
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Buscar tópico por ID", description = "Retorna um tópico completo com replies (comentários unificados)")
+    @Operation(summary = "Buscar tópico por ID", description = "Retorna um tópico completo com replies iniciais limitadas")
     public ResponseEntity<ApiResponse<ForumTopicResponse>> getById(
             @PathVariable String id,
             @CurrentUserId UUID userId
@@ -93,6 +96,20 @@ public class ForumController {
         var detail = getForumTopicByIdUseCase.execute(id);
 
         return ResponseEntity.ok(ApiResponse.success(forumMapper.toResponse(detail, userId)));
+    }
+
+    @GetMapping("/{id}/replies")
+    @Operation(summary = "Listar respostas de um tópico", description = "Retorna página de respostas de um tópico do fórum (DT-50)")
+    public ResponseEntity<ApiResponse<PageResponse<ForumReplyResponse>>> getReplies(
+            @PathVariable String id,
+            @PageParams(defaultSize = 20, defaultSort = "createdAt",
+                    defaultDirection = "asc",
+                    allow = {"createdAt", "upvotes"})
+            Pageable pageable
+    ) {
+        var replies = getForumTopicRepliesUseCase.execute(id, pageable);
+
+        return ResponseEntity.ok(ApiResponse.success(PageResponse.from(forumMapper.toReplyPage(replies))));
     }
 
     @GetMapping("/category/{category}")

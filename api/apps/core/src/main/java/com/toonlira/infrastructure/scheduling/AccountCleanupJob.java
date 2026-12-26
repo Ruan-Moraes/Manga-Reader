@@ -7,9 +7,11 @@ import java.util.UUID;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import com.toonlira.application.shared.port.CacheInvalidationPort;
 import com.toonlira.application.social.port.SocialGraphPort;
 import com.toonlira.application.user.port.AccountCleanupQueue;
 import com.toonlira.application.user.usecase.ClearDeletedAccountMongoDataUseCase;
+import com.toonlira.shared.constant.CacheNames;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +26,7 @@ public class AccountCleanupJob {
     private final AccountCleanupQueue cleanupQueue;
     private final ClearDeletedAccountMongoDataUseCase clearMongoData;
     private final SocialGraphPort socialGraph;
+    private final CacheInvalidationPort cacheInvalidation;
 
     @Scheduled(fixedDelayString = "PT30S")
     public void drainQueue() {
@@ -32,6 +35,7 @@ public class AccountCleanupJob {
                 // A remoção nos dois bancos é idempotente, inclusive entre réplicas.
                 clearMongoData.execute(userId);
                 socialGraph.removeUser(userId);
+                cacheInvalidation.clearAfterCommit(CacheNames.USER_SOCIAL_COUNTS);
                 cleanupQueue.complete(userId);
             } catch (RuntimeException e) {
                 log.warn("Falha ao limpar dados de conta desativada. A limpeza será repetida.", e);

@@ -46,7 +46,7 @@ const CarouselContainer = ({ title, subTitle }: SectionHeader) => {
                         pagination: false,
                         arrows: true,
                         classes: {
-                            arrow: `rounded-xs align-middle flex z-10 cursor-pointer w-8 px-2 py-2 bg-primary-opacity-80 absolute top-1/2 transform -translate-y-1/2 border border-tertiary`,
+                            arrow: `rounded-xs align-middle flex z-ui-raised cursor-pointer w-8 px-2 py-2 bg-primary-opacity-80 absolute top-1/2 transform -translate-y-1/2 border border-tertiary`,
                         },
                     }}
                     ref={splideRef}

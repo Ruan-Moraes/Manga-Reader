@@ -82,7 +82,10 @@ describe('ChapterPageGrid', () => {
         const files = [new File(['a'], 'pg01.jpg', { type: 'image/jpeg' }), new File(['b'], 'pg02.png', { type: 'image/png' })];
         fireEvent.change(input, { target: { files } });
 
-        expect(onAddPages).toHaveBeenCalledWith([{ originalFilename: 'pg01.jpg' }, { originalFilename: 'pg02.png' }]);
+        expect(onAddPages).toHaveBeenCalledWith([
+            expect.objectContaining({ originalFilename: 'pg01.jpg', file: files[0] }),
+            expect.objectContaining({ originalFilename: 'pg02.png', file: files[1] }),
+        ]);
     });
 
     it('substituir página usa o arquivo selecionado', () => {
@@ -90,10 +93,11 @@ describe('ChapterPageGrid', () => {
         const onReplacePage = vi.fn();
         render(<ChapterPageGrid {...baseProps} pages={[page]} onReplacePage={onReplacePage} />);
 
+        const replacement = new File(['x'], 'nova.webp', { type: 'image/webp' });
         fireEvent.click(screen.getByLabelText('Substituir página 1'));
-        fireEvent.change(screen.getByTestId('replace-page-input'), { target: { files: [new File(['x'], 'nova.webp', { type: 'image/webp' })] } });
+        fireEvent.change(screen.getByTestId('replace-page-input'), { target: { files: [replacement] } });
 
-        expect(onReplacePage).toHaveBeenCalledWith(page.id, { originalFilename: 'nova.webp' });
+        expect(onReplacePage).toHaveBeenCalledWith(page.id, expect.objectContaining({ originalFilename: 'nova.webp', file: replacement }));
     });
 
     it('prévia ampliada abre lightbox com a imagem da página', () => {

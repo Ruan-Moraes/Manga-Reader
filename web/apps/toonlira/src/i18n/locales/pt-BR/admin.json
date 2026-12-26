@@ -211,7 +211,13 @@
         "online": "Online",
         "organizer": "Organizador",
         "price": "Preço (label)",
-        "featured": "Destaque"
+        "featured": "Destaque",
+        "errors": {
+            "titleRequired": "O título em português é obrigatório.",
+            "startDateRequired": "Informe a data de início.",
+            "endDateRequired": "Informe a data de término.",
+            "endBeforeStart": "A data de término deve ser igual ou posterior ao início."
+        }
     },
     "planForm": {
         "editTitle": "Editar Plano",
@@ -234,7 +240,8 @@
     "status": {
         "active": "Ativo",
         "banned": "Banido",
-        "permanent": "Permanente"
+        "permanent": "Permanente",
+        "verified": "Verificado"
     },
     "userDetail": {
         "info": "Informações",
@@ -246,6 +253,10 @@
         "bannedAt": "Banido em",
         "expiresAt": "Expira em",
         "changeRole": "Alterar Role",
+        "verify": "Conceder selo verificado",
+        "unverify": "Remover selo verificado",
+        "verifiedSuccess": "Selo verificado concedido.",
+        "unverifiedSuccess": "Selo verificado removido.",
         "ban": "Banir",
         "unban": "Remover Ban",
         "unbanning": "Removendo...",
