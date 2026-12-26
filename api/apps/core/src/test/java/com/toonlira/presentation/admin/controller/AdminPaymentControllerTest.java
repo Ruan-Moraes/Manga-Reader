@@ -157,4 +157,20 @@ class AdminPaymentControllerTest {
                 .andExpect(jsonPath("$.data.pendingRevenue").value(50.00))
                 .andExpect(jsonPath("$.data.countsByStatus.COMPLETED").value(5));
     }
+
+    @Test
+    @DisplayName("GET /api/admin/payments/revenue-series — deve retornar série mensal limitada a 24 meses")
+    void deveRetornarSerieReceita() throws Exception {
+        var entry = new GetRevenueTimeSeriesUseCase.MonthlyEntry(
+                "2026-12", new BigDecimal("500.00"), 10, new BigDecimal("12.5"));
+        var series = new GetRevenueTimeSeriesUseCase.RevenueTimeSeries(
+                List.of(entry), new BigDecimal("500.00"), 10);
+        when(getRevenueTimeSeriesUseCase.execute(24)).thenReturn(series);
+
+        mockMvc.perform(get("/api/admin/payments/revenue-series").param("months", "36"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalRevenue").value(500.00))
+                .andExpect(jsonPath("$.data.totalTransactions").value(10))
+                .andExpect(jsonPath("$.data.entries[0].yearMonth").value("2026-12"));
+    }
 }

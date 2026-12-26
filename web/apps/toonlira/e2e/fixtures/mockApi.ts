@@ -123,15 +123,16 @@ const fulfillJson = (route: Route, body: unknown, status = 200) =>
 
 export async function installMockApi(
     page: Page,
-    options: { authenticated?: boolean } = {},
+    options: { authenticated?: boolean; role?: 'MEMBER' | 'MODERATOR' | 'ADMIN' } = {},
 ): Promise<MockApiController> {
+    const role = options.role ?? 'MEMBER';
     const state: MockApiController['state'] = {
         authenticated: options.authenticated ?? false,
         user: {
-            userId: 'user-1',
-            name: 'Leitor E2E',
-            email: 'leitor@toonlira.com',
-            role: 'MEMBER',
+            userId: role === 'ADMIN' ? 'admin-1' : role === 'MODERATOR' ? 'mod-1' : 'user-1',
+            name: role === 'ADMIN' ? 'Admin E2E' : role === 'MODERATOR' ? 'Moderador E2E' : 'Leitor E2E',
+            email: role === 'ADMIN' ? 'admin@toonlira.com' : role === 'MODERATOR' ? 'mod@toonlira.com' : 'leitor@toonlira.com',
+            role,
             photoUrl: '',
             adultContentPreference: 'BLUR',
         },

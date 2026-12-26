@@ -259,4 +259,43 @@ class TagControllerTest {
                     .andExpect(jsonPath("$.statusCode").value(404));
         }
     }
+
+    @Nested
+    @DisplayName("GET /api/tags/admin*")
+    class AdminRead {
+
+        @Test
+        @DisplayName("GET /api/tags/admin — retorna lista paginada com mapas i18n")
+        void deveListarAdmin() throws Exception {
+            when(getTagsUseCase.execute(any(Pageable.class)))
+                    .thenReturn(new PageImpl<>(List.of(tag(1L, "Ação"))));
+
+            mockMvc.perform(get("/api/tags/admin"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.content[0].value").value(1))
+                    .andExpect(jsonPath("$.data.content[0].label['pt-BR']").value("Ação"));
+        }
+
+        @Test
+        @DisplayName("GET /api/tags/admin/{id} — retorna tag com mapa i18n")
+        void deveBuscarPorIdAdmin() throws Exception {
+            when(getTagByIdUseCase.execute(1L)).thenReturn(tag(1L, "Fantasia"));
+
+            mockMvc.perform(get("/api/tags/admin/1"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.value").value(1))
+                    .andExpect(jsonPath("$.data.label['pt-BR']").value("Fantasia"));
+        }
+
+        @Test
+        @DisplayName("GET /api/tags/admin/search — busca tags com mapa i18n")
+        void deveBuscarAdmin() throws Exception {
+            when(searchTagsUseCase.execute(eq("fan"), any(Pageable.class)))
+                    .thenReturn(new PageImpl<>(List.of(tag(1L, "Fantasia"))));
+
+            mockMvc.perform(get("/api/tags/admin/search").param("q", "fan"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.content[0].label['pt-BR']").value("Fantasia"));
+        }
+    }
 }

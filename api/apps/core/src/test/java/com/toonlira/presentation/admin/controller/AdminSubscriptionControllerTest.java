@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -30,6 +31,8 @@ import com.toonlira.application.auth.port.TokenPort;
 import com.toonlira.application.subscription.usecase.admin.CreateSubscriptionPlanUseCase;
 import com.toonlira.application.subscription.usecase.admin.GetSubscriptionAuditLogsUseCase;
 import com.toonlira.application.subscription.usecase.admin.GetSubscriptionGrowthUseCase;
+import com.toonlira.application.subscription.usecase.admin.GetSubscriptionGrowthUseCase.MonthlyGrowthEntry;
+import com.toonlira.application.subscription.usecase.admin.GetSubscriptionGrowthUseCase.SubscriptionGrowth;
 import com.toonlira.application.subscription.usecase.admin.GetSubscriptionSummaryUseCase;
 import com.toonlira.application.subscription.usecase.admin.GrantSubscriptionUseCase;
 import com.toonlira.application.subscription.usecase.admin.ListSubscriptionPlansAdminUseCase;
@@ -38,6 +41,7 @@ import com.toonlira.application.subscription.usecase.admin.RevokeSubscriptionUse
 import com.toonlira.application.subscription.usecase.admin.UpdateSubscriptionPlanUseCase;
 import com.toonlira.application.subscription.usecase.admin.UpdateSubscriptionStatusAdminUseCase;
 import com.toonlira.domain.subscription.entity.Subscription;
+import com.toonlira.domain.subscription.entity.SubscriptionAuditLog;
 import com.toonlira.domain.subscription.entity.SubscriptionPlan;
 import com.toonlira.domain.subscription.valueobject.SubscriptionPeriod;
 import com.toonlira.domain.subscription.valueobject.SubscriptionStatus;
@@ -191,6 +195,117 @@ class AdminSubscriptionControllerTest {
                     .andExpect(jsonPath("$.code").value("VALIDATION_FIELD_ERROR"))
                     .andExpect(jsonPath("$.statusCode").value(400))
                     .andExpect(jsonPath("$.fieldErrors.status").exists());
+        }
+    }
+
+    @Nested
+    @DisplayName("Grant, Revoke, Plans, Audit Logs e Growth Series")
+    class ExtendedAdminEndpoints {
+
+        @Test
+        @DisplayName("POST /api/admin/subscriptions/grant — deve conceder assinatura e retornar 201")
+        void deveConcederAssinatura() throws Exception {
+            UUID planId = UUID.randomUUID();
+            when(grantUseCase.execute(USER_ID, planId)).thenReturn(buildSubscription());
+
+            mockMvc.perform(post("/api/admin/subscriptions/grant")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"userId\":\"" + USER_ID + "\",\"planId\":\"" + planId + "\"}"))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.data.status").value("ACTIVE"));
+        }
+
+        @Test
+        @DisplayName("POST /api/admin/subscriptions/{id}/revoke — deve revogar assinatura e retornar 200")
+        void deveRevogarAssinatura() throws Exception {
+            var revoked = buildSubscription();
+            revoked.setStatus(SubscriptionStatus.CANCELLED);
+            when(revokeUseCase.execute(SUBSCRIPTION_ID)).thenReturn(revoked);
+
+            mockMvc.perform(post("/api/admin/subscriptions/" + SUBSCRIPTION_ID + "/revoke"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.status").value("CANCELLED"));
+        }
+
+        @Test
+        @DisplayName("GET /api/admin/subscriptions/plans — deve listar planos paginados")
+        void deveListarPlanos() throws Exception {
+            when(listPlansUseCase.execute(any(Pageable.class)))
+                    .thenReturn(new PageImpl<>(List.of(buildPlan())));
+
+            mockMvc.perform(get("/api/admin/subscriptions/plans"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.content[0].period").value("MONTHLY"));
+        }
+
+        @Test
+        @DisplayName("POST /api/admin/subscriptions/plans — deve criar plano e retornar 201")
+        void deveCriarPlano() throws Exception {
+            when(createPlanUseCase.execute(eq(SubscriptionPeriod.MONTHLY), eq(1990L), any(), any(), any()))
+                    .thenReturn(buildPlan());
+
+            mockMvc.perform(post("/api/admin/subscriptions/plans")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {
+                                      "period": "MONTHLY",
+                                      "priceInCents": 1990,
+                                      "description": {"pt-BR": "Mensal"},
+                                      "features": {"pt-BR": ["HD", "Offline"]}
+                                    }
+                                    """))
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.data.priceInCents").value(1990));
+        }
+
+        @Test
+        @DisplayName("PATCH /api/admin/subscriptions/plans/{id} — deve atualizar plano e retornar 200")
+        void deveAtualizarPlano() throws Exception {
+            UUID planId = UUID.randomUUID();
+            when(updatePlanUseCase.execute(eq(planId), any(), any(), any(), any(), any()))
+                    .thenReturn(buildPlan());
+
+            mockMvc.perform(patch("/api/admin/subscriptions/plans/" + planId)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"priceInCents\": 2490, \"active\": true}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.period").value("MONTHLY"));
+        }
+
+        @Test
+        @DisplayName("GET /api/admin/subscriptions/{id}/logs — deve retornar logs de auditoria")
+        void deveListarLogsAuditoria() throws Exception {
+            SubscriptionAuditLog log = SubscriptionAuditLog.builder()
+                    .id(UUID.randomUUID())
+                    .subscriptionId(SUBSCRIPTION_ID)
+                    .userId(USER_ID)
+                    .action("GRANTED")
+                    .details("Admin grant")
+                    .createdAt(LocalDateTime.now())
+                    .build();
+            when(auditLogsUseCase.executeBySubscription(eq(SUBSCRIPTION_ID), any(Pageable.class)))
+                    .thenReturn(new PageImpl<>(List.of(log)));
+
+            mockMvc.perform(get("/api/admin/subscriptions/" + SUBSCRIPTION_ID + "/logs"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.content[0].action").value("GRANTED"));
+        }
+
+        @Test
+        @DisplayName("GET /api/admin/subscriptions/growth-series — deve retornar série de crescimento")
+        void deveRetornarSerieCrescimento() throws Exception {
+            var growth = new SubscriptionGrowth(
+                    List.of(new MonthlyGrowthEntry("2026-12", 15L, 3L, 12L)),
+                    15L,
+                    3L
+            );
+            when(growthUseCase.execute(24)).thenReturn(growth);
+
+            mockMvc.perform(get("/api/admin/subscriptions/growth-series").param("months", "30"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.totalNew").value(15))
+                    .andExpect(jsonPath("$.data.totalCancelled").value(3))
+                    .andExpect(jsonPath("$.data.entries[0].netGrowth").value(12));
         }
     }
 }
