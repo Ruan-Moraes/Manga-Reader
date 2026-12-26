@@ -1,0 +1,14 @@
+--- a/api/apps/translation-gateway/infra/private-test/legal-pages.mjs
++++ b/api/apps/translation-gateway/infra/private-test/legal-pages.mjs
+@@ -31,3 +31,3 @@
+ export function generateLegalPages(repoRoot, outputRoot) {
+-    const translations = Object.fromEntries(locales.map(locale => [locale, JSON.parse(readFileSync(resolve(repoRoot, 'web/toonlira/src/i18n/locales', locale, 'legal.json'), 'utf8'))]));
++    const translations = Object.fromEntries(locales.map(locale => [locale, JSON.parse(readFileSync(resolve(repoRoot, 'web/apps/toonlira/src/i18n/locales', locale, 'legal.json'), 'utf8'))]));
+     for (const kind of ['terms', 'privacy']) {
+--- a/api/apps/translation-gateway/infra/private-test/legal-pages.test.mjs
++++ b/api/apps/translation-gateway/infra/private-test/legal-pages.test.mjs
+@@ -9,3 +9,3 @@
+     const locales = ['pt-BR', 'en-US', 'es-ES'];
+-    const translations = Object.fromEntries(locales.map(locale => [locale, JSON.parse(readFileSync(resolve(root, 'web/toonlira/src/i18n/locales', locale, 'legal.json'), 'utf8'))]));
++    const translations = Object.fromEntries(locales.map(locale => [locale, JSON.parse(readFileSync(resolve(root, 'web/apps/toonlira/src/i18n/locales', locale, 'legal.json'), 'utf8'))]));
+     for (const kind of ['terms', 'privacy']) {

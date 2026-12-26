@@ -1,0 +1,805 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Toonlira · Auditoria</title><style>body{font:17px/1.6 system-ui;color:#21364b;max-width:1100px;padding:4vw;margin:auto}h1,h2,h3{line-height:1.2;color:#132e47}h1{font-size:2.45em;border-top:9px solid #147970;padding-top:24px}h2{margin-top:2em;border-bottom:2px solid #147970;padding-bottom:10px}a{color:#006963}table{border-collapse:collapse;font-size:.89em;width:100%}td,th{padding:.7em;text-align:left;vertical-align:top;border-bottom:1px solid #d5e1e2;overflow-wrap:anywhere}th{background:#15354b;color:white}tr:nth-child(even){background:#eef6f6}li{margin:.6em 0}code{overflow-wrap:anywhere}@media print{body{font-size:10pt;padding:0}tr{break-inside:avoid}h2,h3{break-after:avoid}th{color:black}}@media(max-width:700px){table{display:block;overflow:auto}td{min-width:125px}}</style><main><h1 id="toonlira--diagnóstico-técnico-e-plano-de-execução">Toonlira |
+Diagnóstico técnico e plano de execução</h1>
+<p><strong>Decisão recomendada</strong> — preparar um piloto fechado de
+leitura gratuita na web. Manter cobrança e tradução remota fora da
+oferta comercial. Para mobile, escolher explicitamente entre lançar
+primeiro o leitor de arquivos locais e completar as abas da plataforma
+online. O primeiro caminho tem menos dependências externas e aproveita
+mais do código existente.</p>
+<p><strong>Base verificada</strong> — <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/tree/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b">Ruan-Moraes/Manga-Reader</a>,
+branch main, commit <code>a4d89af5</code>, 621 commits ancestrais
+incluindo a revisão analisada. Clone integral em /workspace/Toonlira. As
+branches não incorporadas claude/mystifying-brahmagupta, gh-pages e
+refactor/fsd-app-layer não entram no produto avaliado. O relatório
+considera o que está versionado e não atesta o estado de servidores
+externos.</p>
+<h2 id="1-como-interpretar-as-evidências">1. Como interpretar as
+evidências</h2>
+<p>Inventário automático de todos os 5.182 arquivos rastreados, extração
+de rotas e pastas de telas, comparação de constantes de API, leitura
+dirigida de fluxos críticos, revisão dos contratos e execução de
+verificações. Não houve revisão humana linha por linha dos 5.182
+arquivos. O código Java, TS e os testes têm peso maior que relatórios
+antigos. Artefatos, imagens, dados de teste, configurações de IDE e
+instruções foram inventariados sem lhes atribuir funcionalidades.</p>
+<ul>
+<li><strong>Implementado</strong> indica lógica de produção localizada.
+Só se afirma execução quando há um resultado de teste
+correspondente.</li>
+<li><strong>Parcial</strong> indica uma etapa faltante, simulação ou
+dependência operacional. <strong>Ausente</strong> se refere ao escopo
+específico pesquisado.</li>
+<li><strong>Falha</strong> identifica um comando ou cenário reproduzido.
+<strong>Não verificado</strong> exige ambiente, dados ou dispositivo.
+Nenhum percentual de prontidão é inferido da quantidade de testes ou
+arquivos.</li>
+</ul>
+<h2 id="2-mapa-do-produto-e-da-operação">2. Mapa do produto e da
+operação</h2>
+<h3 id="web-e-api-principal">Web e API principal</h3>
+<p>A API concentra 1.172 arquivos e a web principal 1.106. A extração
+encontrou 209 declarações de métodos HTTP na Core, três nos jobs e seis
+no gateway. As 48 constantes em <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/web/apps/toonlira/src/shared/constant/API_URLS.ts">API_URLS.ts</a>
+têm rota exata ou descendente na Core. A única sem referência direta
+pelo nome foi ADMIN_CHAPTERS. O cliente usa o caminho literal em <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/web/apps/toonlira/src/entities/chapter/api/admin/httpChapterAdminGateway.ts">httpChapterAdminGateway.ts</a>
+e <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/web/apps/toonlira/src/entities/chapter/api/admin/chapterGateways.ts">chapterGateways.ts</a>
+injeta os adaptadores HTTP. A presença de implementações locais antigas
+não significa que a aplicação esteja usando dados simulados. A
+conferência por prefixo não valida verbo, corpo, autorização ou contrato
+de resposta.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Área</th>
+<th>Estado observado</th>
+<th>Evidência e próximo teste decisivo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cadastro, login, recuperação e sessão</td>
+<td>Implementado</td>
+<td><a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/presentation/auth/controller/AuthController.java">AuthController.java</a>
+e <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/web/apps/toonlira/src/features/auth/api/authService.ts">authService.ts</a>.
+<a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/application/auth/usecase/RefreshTokenUseCase.java">RefreshTokenUseCase.java</a>
+usa revokeIfActive e revoga a família em reuso. Testar renovação
+concorrente em duas abas, logout e expiração no aparelho. Verificar
+separadamente a validade residual do token de acesso.</td>
+</tr>
+<tr class="even">
+<td>Catálogo, lançamentos e filtros</td>
+<td>Implementado</td>
+<td><a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/presentation/manga/controller/TitleController.java">TitleController.java</a>,
+<a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/presentation/manga/controller/ReleaseController.java">ReleaseController.java</a>,
+<a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/web/apps/toonlira/src/entities/manga/api/titleService.ts">titleService.ts</a>
+e <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/web/apps/toonlira/src/pages/category/ui/CategoryFilters.tsx">CategoryFilters.tsx</a>.
+Verificar idioma, paginação, títulos restritos e catálogo vazio em dados
+reais.</td>
+</tr>
+<tr class="odd">
+<td>Busca</td>
+<td>Implementado para cinco tipos</td>
+<td><a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/domain/search/valueobject/GlobalSearchEntityType.java">GlobalSearchEntityType.java</a>
+inclui obra, autor, artista, editora e grupo. <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/presentation/search/controller/GlobalSearchController.java">GlobalSearchController.java</a>
+e <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/web/apps/toonlira/src/features/search-catalog/api/globalSearchService.ts">globalSearchService.ts</a>
+expõem busca e sugestões. Não prometer pesquisa de posts ou notícias
+nesse fluxo.</td>
+</tr>
+<tr class="even">
+<td>Leitura e progresso</td>
+<td>Implementado</td>
+<td><a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/presentation/manga/controller/ChapterController.java">ChapterController.java</a>,
+<a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/presentation/user/controller/ReadingProgressController.java">ReadingProgressController.java</a>,
+<a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/web/apps/toonlira/src/pages/chapter/model/useChapterReader.ts">useChapterReader.ts</a>
+e adaptador HTTP de progresso. Testar interrupção, retomada, troca de
+capítulo, página indisponível e usuário anônimo.</td>
+</tr>
+<tr class="odd">
+<td>Biblioteca online</td>
+<td>Implementado na web</td>
+<td><a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/presentation/library/controller/LibraryController.java">LibraryController.java</a>
+e <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/web/apps/toonlira/src/features/library/api/libraryService.ts">libraryService.ts</a>.
+<a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/application/library/service/LibraryAdultContentService.java">LibraryAdultContentService.java</a>
+faz a fatia em memória após filtrar. Medir custo por tamanho da coleção
+e testar o total visível.</td>
+</tr>
+<tr class="even">
+<td>Autores, editoras, tags, idiomas</td>
+<td>Implementado</td>
+<td>Controllers e serviços por entidade. Verificar alias, vínculos e
+atualização de filtros após edição.</td>
+</tr>
+<tr class="odd">
+<td>Comentários e avaliações</td>
+<td>Implementado</td>
+<td><a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/presentation/comment/controller/CommentController.java">CommentController.java</a>,
+<a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/presentation/review/controller/ReviewController.java">ReviewController.java</a>,
+<a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/web/apps/toonlira/src/entities/comment/api/commentService.ts">commentService.ts</a>
+e <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/web/apps/toonlira/src/entities/review/api/reviewService.ts">reviewService.ts</a>.
+Validar autoria, exclusão de resposta e convergência da nota após editar
+e remover avaliação.</td>
+</tr>
+<tr class="even">
+<td>Perfil, seguidores e feed</td>
+<td>Implementado em parte</td>
+<td><a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/presentation/social/controller/FollowController.java">FollowController.java</a>,
+<a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/presentation/user/controller/ActivityFeedController.java">ActivityFeedController.java</a>
+e <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/web/apps/toonlira/src/entities/activity/api/activityService.ts">activityService.ts</a>.
+Confirmar privacidade e comportamento com grafo indisponível antes de
+declarar o perfil completo.</td>
+</tr>
+<tr class="odd">
+<td>Fórum, eventos e grupos</td>
+<td>Implementado em parte</td>
+<td><a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/presentation/forum/controller/ForumController.java">ForumController.java</a>,
+<a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/presentation/event/controller/EventController.java">EventController.java</a>
+e <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/presentation/group/controller/GroupController.java">GroupController.java</a>
+têm clientes web. Não localizei GET de eventos relacionados nem detalhe
+público individual de membro. Confirmar necessidade antes de criar
+rotas.</td>
+</tr>
+<tr class="even">
+<td>Notícias, contato e envio de obra</td>
+<td>Parcial</td>
+<td><a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/web/apps/toonlira/src/features/contact/model/usePublishWorkForm.ts">usePublishWorkForm.ts</a>
+envia contato. Não publica automaticamente um título. <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/application/news/port/NewsCoverStoragePort.java">NewsCoverStoragePort.java</a>
+só aparece na declaração no código principal. Testar recebimento do
+contato e definir moderação.</td>
+</tr>
+<tr class="odd">
+<td>Notificações web</td>
+<td>Ausente como caixa de entrada</td>
+<td><a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/web/apps/toonlira/src/pages/notifications/ui/Notifications.tsx">Notifications.tsx</a>
+sempre mostra ilustração e texto vazio. Nenhuma consulta da lista.
+Ocultar a entrada no piloto ou definir eventos, lidas e paginação.</td>
+</tr>
+<tr class="even">
+<td>Administração</td>
+<td>Implementado em vários domínios</td>
+<td>Controllers de usuários, conteúdo, capítulos, métricas, pagamentos,
+assinaturas e lojas. Exercitar criação, agendamento, duplicação,
+ordenação e exclusão reversível com dados descartáveis. Conferir
+atualização do leitor público.</td>
+</tr>
+<tr class="odd">
+<td>Mídia editorial</td>
+<td>Parcial</td>
+<td>CRUD de capítulos via HTTP. Upload binário permanece pendente em <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/web/apps/toonlira/src/shared/constant/API_URLS.ts">API_URLS.ts</a>
+e DT-44. Para piloto, aprovar URLs licenciadas com verificação de
+disponibilidade. Para edição autônoma, criar armazenamento e ciclo de
+remoção.</td>
+</tr>
+<tr class="even">
+<td>Lojas</td>
+<td>Diretório implementado</td>
+<td><a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/presentation/store/controller/StoreController.java">StoreController.java</a>
+lista, detalha e filtra por obra. Não encontrei carrinho ou checkout
+próprio nesse fluxo. Só investir se venda direta for objetivo.</td>
+</tr>
+<tr class="odd">
+<td>Assinaturas</td>
+<td>Bloqueio comercial</td>
+<td><a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/presentation/subscription/controller/SubscriptionController.java">SubscriptionController.java</a>
+aceita criação, presente e resgate. <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/infrastructure/payment/StripeAdapter.java">StripeAdapter.java</a>
+gera stripe-mock- com UUID. <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/application/subscription/usecase/CreateSubscriptionUseCase.java">CreateSubscriptionUseCase.java</a>
+chama o adaptador e salva ACTIVE imediatamente. A administração de
+planos e receitas não comprova liquidação.</td>
+</tr>
+<tr class="even">
+<td>Privacidade e exportação</td>
+<td>Parcial</td>
+<td><a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/domain/user/entity/UserProfileSettings.java">UserProfileSettings.java</a>
+define behaviorAnalyticsEnabled como true. <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/application/user/usecase/UpdatePrivacySettingsUseCase.java">UpdatePrivacySettingsUseCase.java</a>
+permite alteração. <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/application/user/usecase/ExportUserDataUseCase.java">ExportUserDataUseCase.java</a>
+monta listas em memória. Revisar base legal, consentimento, cancelamento
+e exportação de conta extensa.</td>
+</tr>
+<tr class="odd">
+<td>Legal e landing</td>
+<td>Implementado com revisão pendente</td>
+<td><a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/web/apps/toonlira/src/pages/legal/ui/Terms.tsx">Terms.tsx</a>,
+<a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/web/apps/toonlira/src/pages/legal/ui/Privacy.tsx">Privacy.tsx</a>,
+<a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/web/apps/toonlira/src/pages/legal/ui/Dmca.tsx">Dmca.tsx</a>
+e traduções existem. <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/web/apps/landing-page/src/shared/config/appLinks.ts">appLinks.ts</a>
+aponta para Firebase e brand.generated.ts declara domínio próprio.
+Validar links publicados, identidade, política e contato em cada
+idioma.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="mobile">Mobile</h3>
+<p>Os 1.256 arquivos incluem contratos e evidências históricas. Das 70
+entradas MOB-FEAT, 29 estão marcadas como implementadas, 33 aguardam
+verificação, sete em andamento e uma foi substituída. As sete últimas,
+064–070, abrangem links legais, diagnóstico, segundo plano Android,
+reconexão, cadastro, transições e gesto de fechar. A planilha de
+especificações preserva o estado declarado. A divergência de revisão
+impede usar o rótulo como aceite atual.</p>
+<ul>
+<li><strong>Área online incompleta.</strong> <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/mobile/src/pages/home/ui/HomePage.tsx">HomePage.tsx</a>,
+<a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/mobile/src/pages/forum/ui/ForumPage.tsx">ForumPage.tsx</a>
+e <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/mobile/src/pages/library/ui/LibraryPage.tsx">LibraryPage.tsx</a>,
+linha 10 em cada arquivo, renderizam EmptyState com comingSoon. <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/mobile/src/pages/profile/ui/ProfilePage.tsx">ProfilePage.tsx</a>
+usa sessão, configurações e logout. Não anunciar paridade com a
+web.</li>
+<li><strong>Leitura local implementada.</strong> Há importação,
+organização e progresso em <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/mobile/src/entities/local-media-import/api/localMediaImportRepository.ts">localMediaImportRepository.ts</a>,
+<a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/mobile/src/entities/local-work/api/localWorkRepository.ts">localWorkRepository.ts</a>
+e <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/mobile/src/entities/local-reading-progress/api/localReadingProgressRepository.ts">localReadingProgressRepository.ts</a>.
+As rotas work, reader, translation-library e translation-reader são
+distintas das abas online. Exercitar arquivo grande, permissão revogada,
+interrupção do processo, reabertura sem internet e remoção sem apagar o
+original.</li>
+<li><strong>Sessão e navegação.</strong> <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/mobile/src/shared/api/apiClient.ts">apiClient.ts</a>
+enfileira solicitações durante refresh e usa localhost:8080 na ausência
+de EXPO_PUBLIC_API_URL. Em aparelho físico configurar uma origem
+alcançável. <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/mobile/src/application/gates/SessionGate.tsx">SessionGate.tsx</a>
+lê dois segmentos. Validar rotas aninhadas e acesso público ao leitor
+local após gerar tipos do Expo.</li>
+<li><strong>Tradução.</strong> <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/mobile/src/shared/remote-gateway/volatileTranslationTransport.ts">volatileTranslationTransport.ts</a>
+envia a página ao endpoint v2 e prepara o glossário. <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/mobile/src/features/start-remote-processing/model/startRemoteProcessing.ts">startRemoteProcessing.ts</a>
+consulta o resultado por chave de idempotência. Há fila, armazenamento e
+resultado local. Validar interrupção após envio, repetição sem duplicar
+custo, cancelamento e recuperação após reinício do Android. O script
+android usa /usr/libexec/java_home, específico do macOS. Separar
+configuração de JDK do build para CI Linux.</li>
+</ul>
+<h3 id="serviços-dados-e-infraestrutura">Serviços, dados e
+infraestrutura</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Componente</th>
+<th>O que existe</th>
+<th>Risco e comprovação necessária</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Core e testing-support</td>
+<td>Maven com Java 25, Spring Boot, módulo interno de testes</td>
+<td>Rodar pelo reactor com dependências. Manter JDK e imagens
+reproduzíveis.</td>
+</tr>
+<tr class="even">
+<td>PostgreSQL e MongoDB</td>
+<td>52 arquivos em db/migration da Core e migrações Mongo incluindo <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/infrastructure/persistence/mongo/migration/V009MigrateChaptersToCollection.java">V009MigrateChaptersToCollection.java</a></td>
+<td>V009 tem testes específicos. Exigir ensaio com cópia anonimizada de
+volume representativo, comparação de IDs, ordem, páginas e
+restauração.</td>
+</tr>
+<tr class="odd">
+<td>Consistência de catálogo</td>
+<td><a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/application/manga/usecase/admin/CreateTitleUseCase.java">CreateTitleUseCase.java</a>
+usa transação Mongo e chama escritores de associações relacionais</td>
+<td>Uma falha entre escritas pode deixar vínculos divergentes. Criar
+reconciliação por ID, testar falha intermediária e reexecução.</td>
+</tr>
+<tr class="even">
+<td>Neo4j e Redis</td>
+<td>Grafo social e cache, com <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/infrastructure/cache/AfterCommitCacheInvalidationAdapter.java">AfterCommitCacheInvalidationAdapter.java</a></td>
+<td>Confirmar invalidação entre instâncias, reconstrução e degradação
+quando indisponíveis.</td>
+</tr>
+<tr class="odd">
+<td>RabbitMQ</td>
+<td><a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/main/java/com/toonlira/infrastructure/messaging/RabbitEventPublisher.java">RabbitEventPublisher.java</a>
+usa convertAndSend e UUID de mensagem. RabbitMQConfig.java tem
+retry</td>
+<td>Retentativa de consumo não cobre a janela entre persistência e
+envio. Medir divergência. Para eventos indispensáveis, gravar evento na
+mesma transação de origem e tornar o consumo idempotente.</td>
+</tr>
+<tr class="even">
+<td>Rating aggregator</td>
+<td><a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/jobs/rating-aggregator/src/main/java/com/toonlira/aggregator/messaging/RatingAggregateConsumer.java">RatingAggregateConsumer.java</a>,
+recálculo e <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/jobs/rating-aggregator/src/main/java/com/toonlira/aggregator/scheduling/TitleRatingReconciliationJob.java">TitleRatingReconciliationJob.java</a></td>
+<td>Comparar média e quantidade com os dados originais após reentrega e
+perda simulada em homologação.</td>
+</tr>
+<tr class="odd">
+<td>Orphan cleaner</td>
+<td><a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/jobs/orphan-cleaner/src/main/java/com/toonlira/reconciler/scheduling/CounterReconciliationJob.java">CounterReconciliationJob.java</a>
+reconcilia grupos, eventos, respostas, votos e órfãos em agendas
+distintas</td>
+<td>Validar em cópia antes de ativar remoção. Registrar totais e
+confirmar que nova execução não altera registros válidos.</td>
+</tr>
+<tr class="even">
+<td>Trending aggregator</td>
+<td><a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/jobs/trending-aggregator/src/main/java/com/toonlira/trending/scheduling/TrendingAggregationJob.java">TrendingAggregationJob.java</a>
+e <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/jobs/trending-aggregator/src/main/java/com/toonlira/trending/application/RecalculateTrendingUseCase.java">RecalculateTrendingUseCase.java</a></td>
+<td>execute é synchronized na JVM. Manter uma instância ou adotar
+coordenação compartilhada antes de replicar. Testar disputa pelo mesmo
+período.</td>
+</tr>
+<tr class="odd">
+<td>Gateway privado</td>
+<td>Sessão anônima v1, capabilities, página v2, glossário e
+idempotência. <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/translation-gateway/src/main/java/com/toonlira/translationgateway/presentation/VolatileCapabilitiesController.java">VolatileCapabilitiesController.java</a>
+exige duas opções ligadas</td>
+<td>application.yml e <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/translation-gateway/src/main/resources/application-volatile.yml">application-volatile.yml</a>
+deixam ambas desligadas por padrão. Não faz parte de
+api/docker-compose.prod.yml. Confirmar implantação separada, custo,
+latência, qualidade e descarte de conteúdo.</td>
+</tr>
+<tr class="even">
+<td>Gateway tester</td>
+<td>Aplicativo web próprio com fila e runPipeline.test.ts</td>
+<td>Útil para diagnóstico. Os testes usam dublês e não comprovam OCR de
+página real. Manter acesso interno.</td>
+</tr>
+<tr class="odd">
+<td>Entrega</td>
+<td>Firebase Hosting, Compose da API e jobs, scripts de marca e
+configurações .run</td>
+<td>Sem workflows em .github/workflows na revisão. Pode existir
+automação externa. Publicação, backups, restauração, alertas e rollback
+não foram comprovados.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Divergências relevantes.</strong> O README aponta caminhos
+web antigos. Os apps estão em web/apps e incluem o tester. DT-44 ainda
+inclui busca global e validação de publicação, embora existam busca de
+catálogo e formulário com lógica própria. Há duas entradas DT-77, uma
+para cotas e outra para qualidade visual. Separar os identificadores.
+docs/translation-android-test-2026-11-03.md descreve uma verificação
+histórica de ambiente. Não permite concluir disponibilidade atual.
+Evitar usar evidências anteriores ao processamento volátil como
+aprovação da versão v2.</p>
+<h2 id="3-execução-e-diagnóstico-das-falhas">3. Execução e diagnóstico
+das falhas</h2>
+<p>Ambiente Linux com Node 24.22.3, pnpm 11.10.0, JDK 25.0.5.1
+temporário, Maven Wrapper 3.9.9 e Docker 29.9.2. Instalações com lock
+congelado. Foram removidos os node_modules gerados na auditoria para
+liberar disco. Nenhum arquivo rastreado foi modificado. Executar as
+suítes ao mesmo tempo em dois núcleos pode afetar os testes com limite
+curto.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Verificação</th>
+<th>Resultado</th>
+<th>Interpretação</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>App web</td>
+<td>Build e Steiger aprovados. Vitest 1.211 de 1.212 na execução
+completa</td>
+<td>DashboardChapters.test.tsx, linha 35, excedeu 5 s ao filtrar por
+número. Na repetição isolada, 6 de 6 passaram. Verificar espera pelo
+debounce e atualização da tabela antes de elevar o timeout. Sem
+evidência de falha persistente da busca.</td>
+</tr>
+<tr class="even">
+<td>Landing</td>
+<td>Build e 98 de 98 testes aprovados</td>
+<td>Conferir domínio final e redirecionamentos depois do deploy.</td>
+</tr>
+<tr class="odd">
+<td>Gateway tester</td>
+<td>Build e 17 de 17 aprovados</td>
+<td>Verificar fluxo real em servidor autorizado antes de habilitar
+acesso externo.</td>
+</tr>
+<tr class="even">
+<td>Marca</td>
+<td>11 de 11 aprovados na repetição com subprocessos funcionais</td>
+<td>A primeira execução restrita não capturou saídas dos filhos.</td>
+</tr>
+<tr class="odd">
+<td>Mobile TypeScript</td>
+<td>Falhou com TS2493</td>
+<td><a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/mobile/src/application/gates/SessionGate.tsx">SessionGate.tsx</a>,
+linha 43, lê segments[1] em uma tupla inferida de um elemento.
+Reproduzido em clone limpo. Conferir a geração de tipos no Expo antes de
+alterar a lógica.</td>
+</tr>
+<tr class="even">
+<td>Mobile Jest</td>
+<td>1.450 de 1.452 passaram. Na repetição dos dois arquivos, 30 de
+31</td>
+<td>ChapterBatchPanel.test.tsx, linha 193, continuou vendo a faixa de
+execução ou parada após finish(). RemoteProcessingPanel.test.tsx passou
+na repetição. Distinguir atraso de renderização de estado incorreto. Não
+há confirmação de perda de páginas.</td>
+</tr>
+<tr class="odd">
+<td>Mobile SDD</td>
+<td>Três testes de ferramenta passaram. Validador falhou</td>
+<td>19 checksums divergentes e expo-env.d.ts mapeado mas ignorado pelo
+Git. O verificador de links rodado separadamente encontrou 31
+referências inválidas, incluindo arquivos locais e documentos anteriores
+ao pipeline volátil.</td>
+</tr>
+<tr class="even">
+<td>Scripts Node do gateway e fronteiras mobile</td>
+<td>190 passaram, um falhou e dois ficaram sem execução</td>
+<td>legal-pages.mjs, linha 32, e legal-pages.test.mjs, linha 10, usam
+web/toonlira em vez de web/apps/toonlira. Corrigir ambos e confirmar
+geração em pt-BR, en-US e es-ES. Dois testes exigem fonte local
+explícita e bsdtar.</td>
+</tr>
+<tr class="odd">
+<td>Ferramentas Python do gateway</td>
+<td>31 testes em oito arquivos aprovados</td>
+<td>Cobrem preparação, empacotamento e verificações locais. Não executam
+uma publicação real.</td>
+</tr>
+<tr class="even">
+<td>Inicialização pela IDE</td>
+<td>Cinco subcasos do teste offline bloqueados</td>
+<td>test_reactor_run.py precisa de cache Maven completo. Faltou o plugin
+clean na repetição. O resultado não comprova falha de inicialização dos
+cinco serviços.</td>
+</tr>
+<tr class="odd">
+<td>Backend integral</td>
+<td>Execução interrompida por disco</td>
+<td><a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/test/java/com/toonlira/infrastructure/persistence/postgres/ReaderQualityMigrationPostgresTest.java">ReaderQualityMigrationPostgresTest.java</a>
+falhou ao criar o container por falta de espaço e passou isoladamente
+após liberar disco. O download da imagem MongoDB voltou a consumir o
+disco. A migração V009 não está homologada.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Separação das integrações.</strong> A opção
+test.excludedGroups=testcontainers não basta para a revisão analisada.
+<a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/test/java/com/toonlira/infrastructure/persistence/mongo/adapter/ReadingProgressRepositoryAdapterTest.java">ReadingProgressRepositoryAdapterTest.java</a>
+importa <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/core/src/test/java/com/toonlira/infrastructure/persistence/mongo/MongoTestContainerConfig.java">MongoTestContainerConfig.java</a>
+sem a etiqueta e <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/jobs/trending-aggregator/src/test/java/com/toonlira/trending/infrastructure/migration/TrendingMigrationStartupTest.java">TrendingMigrationStartupTest.java</a>
+inicia MongoDB em bloco estático. Adicionar marcação consistente e
+pipeline de integração independente. As execuções reduzidas excluíram
+também native-linux. A execução alternativa da Core e dos jobs usou uma
+cópia do mesmo commit em /tmp com api, docs e .run. Testes que dependam
+de outros diretórios devem ser revalidados no clone completo.</p>
+<h3 id="resultados-java-consolidados">Resultados Java consolidados</h3>
+<p>O recorte contém 2.818 registros Surefire, com 2.780 aprovações, uma
+falha e 37 ignorados. Testes removidos pelos filtros não estão nesses
+totais. Módulos repetidos foram contabilizados uma vez. O resultado da
+Core inclui uma execução reduzida e um teste PostgreSQL separado.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Módulo</th>
+<th style="text-align: right;">Passaram</th>
+<th style="text-align: right;">Falharam</th>
+<th style="text-align: right;">Ignorados</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Core sem integrações selecionadas</td>
+<td style="text-align: right;">1.282</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td>Migração PostgreSQL isolada</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>Testing support</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td>Rating aggregator</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>Orphan cleaner</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td>Trending aggregator</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>Translation gateway</td>
+<td style="text-align: right;">1.472</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">37</td>
+</tr>
+</tbody>
+</table>
+<p>A suíte do gateway registrou 16 casos sem página de amostra, 16
+condicionados a renderer.native.enabled, dois a
+renderer.archive.enabled, um a OCR_LAYOUT_MODEL e dois com premissas não
+atendidas. A validação visual e o desempenho reais continuam em
+aberto.</p>
+<p><strong>Falha do gateway em Linux.</strong> <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/translation-gateway/src/test/java/com/toonlira/translationgateway/infrastructure/rendering/NativeRenderIntegrationTest.java">NativeRenderIntegrationTest.java</a>,
+linha 60, exige ambiente filho vazio. <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/translation-gateway/src/main/java/com/toonlira/translationgateway/infrastructure/rendering/RenderJvmLauncher.java">RenderJvmLauncher.java</a>,
+linhas 94–97, limpa o ambiente e injeta as opções de <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/translation-gateway/src/main/java/com/toonlira/translationgateway/infrastructure/rendering/NativeCodecPlatform.java">NativeCodecPlatform.java</a>.
+Em glibc, a linha 35 define MALLOC_ARENA_MAX=2. <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/translation-gateway/src/test/java/com/toonlira/translationgateway/infrastructure/rendering/NativeCodecPlatformTest.java">NativeCodecPlatformTest.java</a>
+exige esse mesmo valor. O conflito aponta para uma expectativa de teste
+desatualizada. Confirmar o contrato por plataforma e verificar o
+conjunto exato permitido, preservando o controle de memória.</p>
+<p><strong>Latência e cancelamento.</strong> <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/translation-gateway/src/test/java/com/toonlira/translationgateway/infrastructure/rendering/SupervisedVolatileSessionTest.java">SupervisedVolatileSessionTest.java</a>
+passou em 240,4 s e <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/translation-gateway/src/test/java/com/toonlira/translationgateway/infrastructure/rendering/VolatileStageDeadlineTest.java">VolatileStageDeadlineTest.java</a>
+em 362,2 s. Os cenários mantêm o recurso ocupado de propósito. <a
+href="https://github.com/Ruan-Moraes/Manga-Reader/blob/a4d89af59bbadf7889e77e4fb8b49664b20c6c1b/api/apps/translation-gateway/src/main/java/com/toonlira/translationgateway/infrastructure/rendering/RenderCallSupervisor.java">RenderCallSupervisor.java</a>,
+linhas 29 e 72–77, permite até dois minutos de fila antes de iniciar o
+prazo da chamada. Isso não estima a duração típica de uma página. Testar
+duas solicitações sobrepostas, medir fila e processamento separadamente
+e alinhar o tempo máximo total com cliente e proxy. Em testes de
+concorrência, injetar uma espera curta sem mudar a configuração
+operacional.</p>
+<p><strong>Limites da auditoria.</strong> Sem homologação completa com
+MongoDB, Neo4j, Redis e RabbitMQ juntos. Não houve operação de produção,
+envio de e-mail, pagamento, tradução faturada, revisão jurídica, teste
+de carga ou instalação em aparelho. Os testes executados não substituem
+o percurso de ponta a ponta. O ZIP do código contém a árvore do commit,
+sem histórico Git. O clone no workspace contém o histórico.</p>
+<h2 id="4-plano-de-execução-por-dependência">4. Plano de execução por
+dependência</h2>
+<p>As prioridades abaixo são recomendações para um piloto. P0 impede
+liberar o respectivo canal. P1 protege o uso recorrente e a integridade
+dos dados. P2 amplia o produto. Não assumi tamanho de equipe nem prazo.
+Cada etapa tem uma condição de saída verificável.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Ordem</th>
+<th>Dono sugerido</th>
+<th>Trabalho</th>
+<th>Evidência de conclusão</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0 · P0</td>
+<td>Produto e backend</td>
+<td>Delimitar beta gratuito. Desabilitar criação paga e presentes que
+dependam de pagamento simulado fora do desenvolvimento. Diferenciar
+concessão administrativa.</td>
+<td>Em ambiente equivalente ao piloto, tentativa de compra não produz
+direito pago. Leitura gratuita continua acessível.</td>
+</tr>
+<tr class="even">
+<td>1 · P0</td>
+<td>Engenharia de plataforma</td>
+<td>Fixar JDK 25, Node e pnpm, criar pipeline em checkout limpo. Separar
+Core, jobs, gateway, web e Expo. Guardar relatórios e motivos de
+skip.</td>
+<td>Duas execuções consecutivas sem falhas inexplicadas. Jobs de
+integração com Docker executados explicitamente.</td>
+</tr>
+<tr class="odd">
+<td>2 · P0 mobile</td>
+<td>Mobile</td>
+<td>Gerar tipos Expo de forma determinística. Rever tipo de useSegments,
+redirects e mapa de cobertura de arquivos gerados. Reavaliar cada
+checksum e corrigir links históricos.</td>
+<td>typecheck, specs:check e test:ci passam em clone limpo. Revisões
+vinculadas ao código certo. Não atualizar hashes sem revisar
+mudanças.</td>
+</tr>
+<tr class="even">
+<td>3 · P0 web</td>
+<td>QA e produto</td>
+<td>Criar base pequena com usuário comum, editor, duas obras, capítulo
+com várias páginas e conteúdo restrito. Automatizar o percurso editorial
+e leitura.</td>
+<td>Editor publica, leitor busca, salva, retoma após login, avalia. Novo
+acesso mostra progresso e média corretos. Usuário sem perfil editorial
+não recebe controles de edição.</td>
+</tr>
+<tr class="odd">
+<td>4 · P0 dados</td>
+<td>Dados e operações</td>
+<td>Subir stack isolada, testar migrações, restauração e consistência
+entre bancos. Verificar backup e recuperação antes de ligar
+limpeza.</td>
+<td>Relatório antes/depois da V009 sem perda de páginas, restauração
+ensaiada e reconciliação repetível. Documentar tempo de recuperação e
+limite de perda aceito.</td>
+</tr>
+<tr class="even">
+<td>5 · P0 público</td>
+<td>Produto, jurídico e operação</td>
+<td>Confirmar licenças, política de analytics, termos, e-mail, domínios,
+exclusão de dados e URLs de mídia.</td>
+<td>Aprovação por idioma, contato recebido, preferências respeitadas e
+nenhum link provisório no percurso publicado.</td>
+</tr>
+<tr class="odd">
+<td>6 · P1</td>
+<td>Backend</td>
+<td>Priorizar eventos de avaliação, feed e associações. Simular
+indisponibilidade de mensageria e falhas entre bancos em homologação.
+Medir paginação e exportação.</td>
+<td>Sem contagem duplicada após reprocessamento. Divergências
+detectáveis e reparáveis. Limites de memória e latência registrados com
+volumes representativos.</td>
+</tr>
+<tr class="even">
+<td>7 · P1</td>
+<td>Mobile e QA</td>
+<td>Distribuir leitor local em teste interno ou ligar as três abas à
+Core. Ocultar entradas incompletas no canal escolhido.</td>
+<td>Importar, ler, fechar, reabrir offline e preservar progresso em
+Android e iOS. Para área online, testar carga, vazio, falha e
+atualização com API real.</td>
+</tr>
+<tr class="odd">
+<td>8 · P1 tradução</td>
+<td>IA, mobile e infraestrutura</td>
+<td>Homologar gateway isolado com páginas autorizadas, incluindo texto
+vertical, arte, balões pequenos, página sem texto e falha de rede.</td>
+<td>Medir custo por página, p95, legibilidade e preservação visual.
+Repetição sem dupla cobrança, descarte confirmado e retorno seguro ao
+original. Só ativar após aprovação dos limites.</td>
+</tr>
+<tr class="even">
+<td>9 · P0 comercial</td>
+<td>Pagamentos e produto</td>
+<td>Definir franquia e custo por canal. Trocar stub por provedor em
+ambiente de teste, modelar pendência, confirmação, cancelamento, estorno
+e renovação.</td>
+<td>Somente confirmação válida ativa plano. Evento repetido não duplica
+saldo. Falha devolve cota, estorno corrige acesso, conciliação fecha com
+o provedor.</td>
+</tr>
+<tr class="odd">
+<td>10 · P2</td>
+<td>Produto</td>
+<td>Priorizar notificações, publicação de mídia própria, detalhe de
+membro e relacionados conforme uso observado.</td>
+<td>Cada item tem demanda medida, contrato, telemetria aprovada e teste
+de aceitação.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="primeira-decisão-de-investimento">Primeira decisão de
+investimento</h3>
+<p>Se o objetivo for <strong>validar leitura e retenção</strong>,
+executar 0–5 e acompanhar busca → abertura → conclusão → retorno,
+respeitando consentimento. Se o diferencial for
+<strong>tradução</strong>, começar também 7–8 em teste privado. Definir
+custo e qualidade antes de prometer volume. Para
+<strong>receita</strong>, exigir 9 e, quando houver franquia, 8. Adiar
+expansão de telas até comprovar o percurso escolhido.</p>
+<h3 id="roteiro-de-verificação-após-cada-mudança">Roteiro de verificação
+após cada mudança</h3>
+<ol type="1">
+<li>Registrar commit, versões, perfil e massa de teste. Instalar web e
+mobile separadamente com pnpm install --frozen-lockfile.</li>
+<li>Em api, executar <code>./mvnw -B -ntp test -fae</code> com JDK 25.
+Conferir relatórios Surefire, filtros de integração e containers. Com o
+cache completo, repetir o teste de inicialização offline de
+api/scripts/tests.</li>
+<li>Em cada app web, executar <code>npm run build</code> e
+<code>npm test</code>. Na aplicação principal, incluir
+<code>npm run lint:fsd</code>. Na raiz web, testar marca com
+<code>npm run test:brand</code>.</li>
+<li>Em mobile, registrar separadamente o resultado antes e depois da
+geração de tipos. Rodar <code>npm run typecheck</code>,
+<code>npm run specs:check</code>,
+<code>node scripts/checks/check-doc-links.mjs</code> e
+<code>npm run test:ci</code>. Repetir cenários assíncronos isolados e em
+conjunto.</li>
+<li>Validar manualmente aparelhos e navegador contra a mesma
+homologação. Guardar evidências sem dados pessoais. Uma falha de
+ambiente deve ficar separada de regressão funcional e uma suíte ignorada
+deve permanecer visível.</li>
+</ol>
+<h2 id="5-como-usar-os-anexos">5. Como usar os anexos</h2>
+<ul>
+<li>arquivos.csv contém todos os caminhos rastreados, tamanho e
+categoria heurística. A categoria teste inclui fixtures e auxiliares.
+Não equivale a número de casos.</li>
+<li>rotas.csv traz método, caminho, arquivo e linha das anotações Spring
+convencionais. O teste homônimo é uma pista de navegação. Não mede
+cobertura nem confirma exposição em runtime.</li>
+<li>web-api.csv compara as constantes web com os caminhos da Core por
+prefixo e conta arquivos que referenciam o nome. URLs montadas
+dinamicamente exigem inspeção separada.</li>
+<li>telas.csv lista as 49 pastas de primeiro nível em src/pages. Uma
+pasta pode conter várias rotas e uma tela pode ser testada fora
+dela.</li>
+<li>mobile.csv reproduz o registro de features com sinalização das
+revisões divergentes. verificacoes.txt guarda resultados selecionados.
+As referências de código no relatório apontam para a revisão
+auditada.</li>
+<li>testes-java.csv relaciona os cenários dos relatórios Surefire
+selecionados. Inclui o teste PostgreSQL repetido e mantém repetições
+parametrizadas. Não soma novamente os módulos que rodaram em mais de um
+comando.</li>
+<li>caminhos-legais.patch é uma sugestão opcional, verificada com git
+apply --check e não aplicada ao clone. Alterei apenas a cópia temporária
+do gerador e seu teste. Os dois cenários passaram nessa cópia e foram
+gerados os HTML de Termos e Privacidade com os três idiomas. Isso
+corrige a localização das traduções e não valida o teor jurídico.</li>
+</ul>
+</main></html>
