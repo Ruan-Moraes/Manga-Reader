@@ -7,6 +7,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { server } from '@/test/mocks/server';
 import { renderWithProviders, TestProviders } from '@/test/helpers/renderWithProviders';
 import { API_URLS } from '@shared/constant/API_URLS';
+import { clearSession, persistSession } from '@shared/service/session';
 
 import Forum from '../Forum';
 import ForumTopic from '../ForumTopic';
@@ -173,5 +174,77 @@ describe('Forum & ForumTopic — integração com APIs reais e lazy-load de thre
         await user.click(expandButton);
 
         expect(await screen.findByText('Resposta carregada sob demanda (lazy-load)!')).toBeInTheDocument();
+    });
+
+    it('persiste seguir e salvar tópico via PUT /api/forum/{id}/follow e /bookmark', async () => {
+        const user = userEvent.setup();
+        persistSession({
+            userId: 'u-1',
+            name: 'Test User',
+            email: 'test@example.com',
+            role: 'MEMBER',
+        });
+
+        try {
+            let following = false;
+            let bookmarked = false;
+
+            server.use(
+                http.get(`*${API_URLS.FORUM}/topic-42`, () =>
+                    HttpResponse.json({
+                        success: true,
+                        data: { ...sampleTopic, following, bookmarked },
+                    }),
+                ),
+                http.get(`*${API_URLS.FORUM}`, () =>
+                    HttpResponse.json({
+                        success: true,
+                        data: { content: [sampleTopic], page: 0, size: 30, totalElements: 1, totalPages: 1, last: true },
+                    }),
+                ),
+                http.get(`*${API_URLS.COMMENTS}/target/FORUM_TOPIC/topic-42`, () =>
+                    HttpResponse.json({
+                        success: true,
+                        data: { content: [], page: 0, size: 20, totalElements: 0, totalPages: 0, last: true },
+                    }),
+                ),
+                http.put(`*${API_URLS.FORUM}/topic-42/follow`, () => {
+                    following = !following;
+                    return HttpResponse.json({ success: true, data: { topicId: 'topic-42', following, bookmarked } });
+                }),
+                http.put(`*${API_URLS.FORUM}/topic-42/bookmark`, () => {
+                    bookmarked = !bookmarked;
+                    return HttpResponse.json({ success: true, data: { topicId: 'topic-42', following, bookmarked } });
+                }),
+            );
+
+            render(
+                <TestProviders>
+                    <MemoryRouter initialEntries={['/forum/topic-42']}>
+                        <Routes>
+                            <Route path="/forum/:topicId" element={<ForumTopic />} />
+                        </Routes>
+                    </MemoryRouter>
+                </TestProviders>,
+            );
+
+            expect(await screen.findByRole('heading', { name: 'Análise do Arco de Chimera Ant' })).toBeInTheDocument();
+
+            const followBtn = screen.getByRole('button', { name: /seguir tópico/i });
+            expect(followBtn).toHaveAttribute('aria-pressed', 'false');
+            await user.click(followBtn);
+            await waitFor(() => {
+                expect(screen.getByRole('button', { name: /seguindo tópico/i })).toHaveAttribute('aria-pressed', 'true');
+            });
+
+            const bookmarkBtn = screen.getByRole('button', { name: /salvar tópico/i });
+            expect(bookmarkBtn).toHaveAttribute('aria-pressed', 'false');
+            await user.click(bookmarkBtn);
+            await waitFor(() => {
+                expect(screen.getByRole('button', { name: /salvo/i })).toHaveAttribute('aria-pressed', 'true');
+            });
+        } finally {
+            clearSession();
+        }
     });
 });

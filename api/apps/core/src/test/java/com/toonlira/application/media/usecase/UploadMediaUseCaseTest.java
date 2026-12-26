@@ -18,6 +18,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.toonlira.application.group.port.GroupRepositoryPort;
 import com.toonlira.application.media.service.MediaUploadValidator;
 import com.toonlira.application.shared.port.MediaStoragePort;
 import com.toonlira.application.user.port.UserRepositoryPort;
@@ -35,6 +36,9 @@ class UploadMediaUseCaseTest {
     private UserRepositoryPort userRepository;
 
     @Mock
+    private GroupRepositoryPort groupRepository;
+
+    @Mock
     private MediaStoragePort mediaStorage;
 
     private UploadMediaUseCase useCase;
@@ -45,7 +49,7 @@ class UploadMediaUseCaseTest {
 
     @BeforeEach
     void setUp() {
-        useCase = new UploadMediaUseCase(userRepository, new MediaUploadValidator(), mediaStorage);
+        useCase = new UploadMediaUseCase(userRepository, groupRepository, new MediaUploadValidator(), mediaStorage);
     }
 
     @Test
@@ -78,6 +82,38 @@ class UploadMediaUseCaseTest {
                 .satisfies(ex -> assertThat(((BusinessRuleException) ex).getStatusCode()).isEqualTo(403));
 
         verifyNoInteractions(mediaStorage);
+    }
+
+    @Test
+    @DisplayName("Bloqueia MEMBER sem vínculo de grupo em GROUP_MEDIA com 403")
+    void blocksNonGroupMemberOnGroupMediaScope() {
+        UUID userId = UUID.randomUUID();
+        User member = User.builder().id(userId).name("Leitor").email("l@t.com").passwordHash("h").role(UserRole.MEMBER).build();
+        when(userRepository.findById(userId)).thenReturn(Optional.of(member));
+        when(groupRepository.existsActiveMemberByUserId(userId)).thenReturn(false);
+
+        assertThatThrownBy(() -> useCase.execute(
+                new UploadMediaUseCase.UploadMediaInput(userId, "GROUP_MEDIA", PNG_BYTES, "image/png")
+        ))
+                .isInstanceOf(BusinessRuleException.class)
+                .satisfies(ex -> assertThat(((BusinessRuleException) ex).getStatusCode()).isEqualTo(403));
+
+        verifyNoInteractions(mediaStorage);
+    }
+
+    @Test
+    @DisplayName("Permite MEMBER ativo de grupo enviar GROUP_MEDIA")
+    void allowsActiveGroupMemberOnGroupMediaScope() {
+        UUID userId = UUID.randomUUID();
+        User member = User.builder().id(userId).name("Tradutor").email("t@t.com").passwordHash("h").role(UserRole.MEMBER).build();
+        StoredMedia expected = new StoredMedia("groups/media/" + userId + "/banner.png", "https://cdn/banner.png", "image/png", PNG_BYTES.length);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(member));
+        when(groupRepository.existsActiveMemberByUserId(userId)).thenReturn(true);
+        when(mediaStorage.store(eq(MediaScope.GROUP_MEDIA), eq(userId), any(), eq("image/png"), eq("png"))).thenReturn(expected);
+
+        StoredMedia result = useCase.execute(new UploadMediaUseCase.UploadMediaInput(userId, "GROUP_MEDIA", PNG_BYTES, "image/png"));
+        assertThat(result).isEqualTo(expected);
     }
 
     @Test

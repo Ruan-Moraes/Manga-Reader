@@ -2,6 +2,8 @@ package com.toonlira.presentation.user.controller;
 
 import java.util.UUID;
 
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -21,11 +23,14 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class UserDataExportController {
     private final ExportUserDataUseCase exportUserData;
+    private final MessageSource messageSource;
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<StreamingResponseBody> export(@CurrentUserId UUID userId) {
         if (userId == null) {
-            throw new BusinessRuleException("Autenticação obrigatória", 401);
+            String message = messageSource.getMessage(
+                    "export.auth.required", null, "Autenticação obrigatória.", LocaleContextHolder.getLocale());
+            throw new BusinessRuleException(message, 401);
         }
         var header = exportUserData.prepareHeader(userId);
         StreamingResponseBody body = outputStream -> exportUserData.writeExportStream(header, outputStream);

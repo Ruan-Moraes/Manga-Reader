@@ -33,3 +33,11 @@ export const uploadMedia = async (file: File, scope: MediaScope): Promise<MediaU
 
     return response.data.data;
 };
+
+/**
+ * Remove um objeto previamente enviado ao storage S3/MinIO via `DELETE /api/media?key=...`
+ * (usado para limpeza compensatória se a persistência subsequente falhar — DT-44).
+ */
+export const deleteMedia = async (key: string): Promise<void> => {
+    await api.delete(API_URLS.MEDIA, { params: { key } });
+};

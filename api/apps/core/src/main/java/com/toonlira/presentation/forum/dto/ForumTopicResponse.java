@@ -31,5 +31,7 @@ public record ForumTopicResponse(
         boolean isLocked,
         boolean isSolved,
         boolean edited,
+        boolean following,
+        boolean bookmarked,
         List<ForumReplyResponse> replies
 ) {}

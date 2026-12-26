@@ -1,5 +1,6 @@
 package com.toonlira.infrastructure.persistence.mongo.adapter;
 
+import java.time.Instant;
 import java.util.List;
 
 import org.springframework.data.domain.Pageable;
@@ -72,6 +73,34 @@ public class BehaviorEventRepositoryAdapter implements BehaviorEventRepositoryPo
         boolean hasNext = fetched.size() > pageSize;
         List<BehaviorEvent> content = hasNext ? fetched.subList(0, pageSize) : fetched;
         return new SliceImpl<>(content, pageable, hasNext);
+    }
+
+    @Override
+    public List<BehaviorEvent> findBatchByUserIdAfterCursor(
+            String userId,
+            Instant afterOccurredAt,
+            String afterEventId,
+            int limit) {
+        Criteria criteria = Criteria.where("userId").is(userId);
+        if (afterOccurredAt != null && afterEventId != null) {
+            criteria = new Criteria().andOperator(
+                    criteria,
+                    new Criteria().orOperator(
+                            Criteria.where("occurredAt").gt(afterOccurredAt),
+                            new Criteria().andOperator(
+                                    Criteria.where("occurredAt").is(afterOccurredAt),
+                                    Criteria.where("_id").gt(afterEventId)
+                            )
+                    )
+            );
+        }
+        Query query = Query.query(criteria)
+                .with(Sort.by(Sort.Order.asc("occurredAt"), Sort.Order.asc("_id")))
+                .limit(limit);
+        return mongoTemplate.find(query, BehaviorEventDocument.class)
+                .stream()
+                .map(this::toDomain)
+                .toList();
     }
 
     private BehaviorEventDocument toDocument(BehaviorEvent e) {

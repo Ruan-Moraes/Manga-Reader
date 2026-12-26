@@ -44,20 +44,25 @@ class GetGroupMemberDetailUseCaseTest {
         User memberUser = User.builder().id(memberUserId).name("Revisor").build();
         User supporterUser = User.builder().id(supporterUserId).name("Apoiador").build();
 
-        GroupUser member = GroupUser.builder().user(memberUser).type(GroupUserType.MEMBER).role(GroupRole.REVISOR).build();
-        GroupUser supporter = GroupUser.builder().user(supporterUser).type(GroupUserType.SUPPORTER).build();
-
         Group group = Group.builder()
                 .id(groupId)
                 .name(LocalizedString.ofDefault("Scan"))
                 .username("scan")
-                .groupUsers(List.of(member, supporter))
                 .build();
 
-        when(groupRepository.findByIdWithUsers(groupId)).thenReturn(Optional.of(group));
+        GroupUser member = GroupUser.builder()
+                .group(group)
+                .user(memberUser)
+                .type(GroupUserType.MEMBER)
+                .role(GroupRole.REVISOR)
+                .build();
+
+        when(groupRepository.findMemberByGroupIdAndMemberId(groupId, memberUserId)).thenReturn(Optional.of(member));
+        when(groupRepository.findMemberByGroupIdAndMemberId(groupId, supporterUserId)).thenReturn(Optional.empty());
 
         var detail = useCase.execute(groupId, memberUserId);
         assertThat(detail.membership().getUser().getName()).isEqualTo("Revisor");
+        assertThat(detail.group().getId()).isEqualTo(groupId);
 
         assertThatThrownBy(() -> useCase.execute(groupId, supporterUserId))
                 .isInstanceOf(ResourceNotFoundException.class);

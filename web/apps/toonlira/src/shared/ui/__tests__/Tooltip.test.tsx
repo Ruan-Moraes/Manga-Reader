@@ -51,5 +51,35 @@ describe('Tooltip — portalizado e acessível (DT-58)', () => {
 
         const tooltip = screen.getByRole('tooltip');
         expect(screen.getByTestId('modal-portal-root').contains(tooltip)).toBe(true);
+        expect(screen.getByRole('button', { name: 'Foco' })).toHaveAttribute('aria-describedby', tooltip.id);
+    });
+
+    it('faz flip automático de top para bottom quando o gatilho está rente à borda superior da viewport', () => {
+        render(
+            <Tooltip content="Dica perto do topo" side="top" delay={0}>
+                <button type="button">Topo</button>
+            </Tooltip>,
+        );
+
+        const trigger = screen.getByRole('button', { name: 'Topo' });
+        const wrapper = trigger.parentElement!;
+        wrapper.getBoundingClientRect = () =>
+            ({
+                top: 4,
+                bottom: 28,
+                left: 10,
+                right: 60,
+                width: 50,
+                height: 24,
+                x: 10,
+                y: 4,
+                toJSON: () => ({}),
+            }) as DOMRect;
+
+        fireEvent.mouseEnter(trigger);
+
+        const tooltip = screen.getByRole('tooltip');
+        expect(tooltip).toHaveAttribute('data-side', 'bottom');
+        expect(trigger).toHaveAttribute('aria-describedby', tooltip.id);
     });
 });

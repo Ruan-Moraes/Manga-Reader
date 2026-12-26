@@ -12,6 +12,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.toonlira.domain.group.entity.Group;
+import com.toonlira.domain.group.entity.GroupUser;
 
 /**
  * Spring Data JPA repository para grupos de tradução.
@@ -147,5 +148,24 @@ public interface GroupJpaRepository extends JpaRepository<Group, UUID> {
     @Modifying
     @Query("UPDATE Group g SET g.totalTitles = (SELECT COUNT(w) FROM GroupWork w WHERE w.group = g) WHERE g.id IN :ids")
     int reconcileTotalTitlesForIds(@Param("ids") List<UUID> ids);
+
+    @Query("""
+            SELECT COUNT(gu) > 0 FROM GroupUser gu
+            WHERE gu.user.id = :userId
+              AND gu.type = com.toonlira.domain.group.valueobject.GroupUserType.MEMBER
+            """)
+    boolean existsActiveMemberByUserId(@Param("userId") UUID userId);
+
+    @Query("""
+            SELECT gu FROM GroupUser gu
+            JOIN FETCH gu.group g
+            JOIN FETCH gu.user u
+            WHERE g.id = :groupId
+              AND gu.type = com.toonlira.domain.group.valueobject.GroupUserType.MEMBER
+              AND (u.id = :memberId OR gu.id = :memberId)
+            """)
+    Optional<GroupUser> findMemberByGroupIdAndMemberId(
+            @Param("groupId") UUID groupId,
+            @Param("memberId") UUID memberId);
 
 }

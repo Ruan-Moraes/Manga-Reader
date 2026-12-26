@@ -44,9 +44,17 @@ export type ForumTopic = {
     isLocked: boolean;
     isSolved: boolean;
     edited?: boolean;
+    following?: boolean;
+    bookmarked?: boolean;
     // Listagem não retorna replies (só replyCount); detalhe
     // (getForumTopicById) traz o array completo.
     replies?: ForumReply[];
+};
+
+export type ForumTopicUserState = {
+    topicId: string;
+    following: boolean;
+    bookmarked: boolean;
 };
 
 export type ForumSort = 'recent' | 'popular' | 'most-replies' | 'unanswered' | 'oldest';

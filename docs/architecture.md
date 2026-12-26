@@ -75,7 +75,7 @@ um registro em `outbox_events` **na mesma transação do banco proprietário**:
   ativa do `MongoTransactionManager` (replica set) e faz claim atômico com `findAndModify`.
 - **Relay e handlers**: `OutboxRelayService` processa lotes pendentes com *publisher confirms*
   síncronos no RabbitMQ (`RabbitBrokerTransport`) ou despacha para handlers internos
-  (`TitleRelationalOutboxHandler`), aplicando backoff exponencial e status `DEAD` após
+  (`TitleRelationalOutboxHandler`), aplicando backoff exponencial e status `FAILED` após
   esgotar tentativas.
 - **Associações canônicas de títulos (DT-52)**: os campos texto `author`/`artist`/`publisher`
   foram removidos do documento `Title` (Mongock `V029` faz backfill idempotente). As tabelas
@@ -95,11 +95,20 @@ duas queries SQL (`SELECT` da página + `COUNT`) independentemente do tamanho da
 
 ### Exportação de dados pessoais em streaming (DT-71)
 
-`GET /api/users/me/export` retorna `StreamingResponseBody` serializado incrementalmente via
-`Jackson JsonGenerator`, lendo todas as coleções PostgreSQL e MongoDB em fatias (`Slice`) de
-500 registros. Cada fatia PostgreSQL executa dentro de uma transação curta `readOnly` isolada
+`GET /api/users/me/data-export` retorna `StreamingResponseBody` serializado incrementalmente via
+`Jackson JsonGenerator`, lendo coleções PostgreSQL em fatias (`Slice`) de 500 registros e
+`behavior_events` no MongoDB via cursor keyset `(occurredAt ASC, _id ASC)` ($O(1)$ por lote).
+Cada fatia PostgreSQL executa dentro de uma transação curta `readOnly` isolada
 (`TransactionOperations`), garantindo que nenhuma conexão ou transação JPA permaneça aberta
 durante leituras no MongoDB ou escrita no socket HTTP.
+
+### Estado por usuário em tópicos do fórum (`forum_topic_user_states`)
+
+O estado de acompanhamento (`following`) e marcação (`bookmarked`) por usuário em tópicos do
+fórum é persistido na coleção MongoDB `forum_topic_user_states` (Mongock `V031`, índice único
+`(topicId, userId)` e índice secundário `(userId, bookmarked, updatedAt DESC)`), exposto via
+`PUT /api/forum/{id}/follow` e `PUT /api/forum/{id}/bookmark` e limpo em cascata ao excluir o
+tópico.
 
 ### Encerramento de conta e sessões
 

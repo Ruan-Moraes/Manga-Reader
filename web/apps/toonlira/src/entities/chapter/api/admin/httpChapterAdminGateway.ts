@@ -1,5 +1,5 @@
 import { api, type ApiResponse, type PageResponse } from '@shared/service/http';
-import { uploadMedia } from '@shared/service/mediaService';
+import { deleteMedia, uploadMedia } from '@shared/service/mediaService';
 
 import type { ChapterAdminGateway } from '../../model/admin/chapterAdminGateway.port';
 import type {
@@ -15,6 +15,8 @@ import type {
 type ApiPage = Omit<ChapterPage, 'chapterId'> & { chapterId?: string };
 type ApiChapter = Omit<AdminChapter, 'status'> & { status: string; version?: number; pages?: ApiPage[] };
 
+const MAX_CONCURRENT_PAGE_UPLOADS = 4;
+
 const statusFromApi = (status: string) => status.toLowerCase() as ChapterStatus;
 const mapChapter = (chapter: ApiChapter): AdminChapter => ({ ...chapter, status: statusFromApi(chapter.status) });
 const mapPages = (chapterId: string, pages?: ApiPage[]): ChapterPage[] =>
@@ -27,25 +29,85 @@ const inferFormat = (mimeOrName: string): ChapterPageFormat => {
     return 'jpg';
 };
 
-const resolvePageUploadPayload = async (input: NewPageInput) => {
+const readImageDimensions = async (file: File): Promise<{ width: number; height: number }> => {
+    if (typeof createImageBitmap !== 'function') {
+        return { width: 0, height: 0 };
+    }
+    try {
+        const bitmap = await createImageBitmap(file);
+        const dims = { width: bitmap.width || 0, height: bitmap.height || 0 };
+        bitmap.close?.();
+        return dims;
+    } catch {
+        return { width: 0, height: 0 };
+    }
+};
+
+const runWithConcurrency = async <T, R>(
+    items: T[],
+    concurrency: number,
+    worker: (item: T, index: number) => Promise<R>,
+): Promise<R[]> => {
+    const results = new Array<R>(items.length);
+    let nextIndex = 0;
+    let firstError: unknown = null;
+    let hasError = false;
+
+    const runWorker = async () => {
+        while (!hasError && nextIndex < items.length) {
+            const current = nextIndex++;
+            try {
+                results[current] = await worker(items[current], current);
+            } catch (error) {
+                if (!hasError) {
+                    hasError = true;
+                    firstError = error;
+                }
+            }
+        }
+    };
+
+    const workerCount = Math.max(1, Math.min(concurrency, items.length));
+    await Promise.allSettled(Array.from({ length: workerCount }, () => runWorker()));
+    if (hasError) {
+        throw firstError;
+    }
+    return results;
+};
+
+const cleanupUploadedKeys = async (keys: string[]) => {
+    if (keys.length === 0) return;
+    await Promise.allSettled(keys.map(key => deleteMedia(key)));
+};
+
+const resolvePageUploadPayload = async (input: NewPageInput, uploadedKeys: string[]) => {
     if (input.file) {
-        const uploaded = await uploadMedia(input.file, 'CHAPTER_PAGE');
+        const [uploaded, dims] = await Promise.all([
+            uploadMedia(input.file, 'CHAPTER_PAGE'),
+            input.width && input.height
+                ? Promise.resolve({ width: input.width, height: input.height })
+                : readImageDimensions(input.file),
+        ]);
+        uploadedKeys.push(uploaded.key);
         return {
             originalFilename: input.originalFilename || input.file.name,
             imageUrl: uploaded.url,
             thumbnailUrl: uploaded.url,
-            width: input.width ?? 0,
-            height: input.height ?? 0,
+            width: input.width ?? dims.width,
+            height: input.height ?? dims.height,
             fileSize: uploaded.sizeBytes,
             format: inferFormat(uploaded.contentType || input.originalFilename),
         };
     }
 
-    const fallbackUrl = input.imageUrl ?? `https://cdn.toonlira.local/chapters/pages/${encodeURIComponent(input.originalFilename)}`;
+    if (!input.imageUrl) {
+        throw new Error(`Missing image file or imageUrl for chapter page "${input.originalFilename}"`);
+    }
+
     return {
         originalFilename: input.originalFilename,
-        imageUrl: fallbackUrl,
-        thumbnailUrl: input.thumbnailUrl ?? fallbackUrl,
+        imageUrl: input.imageUrl,
+        thumbnailUrl: input.thumbnailUrl ?? input.imageUrl,
         width: input.width ?? 0,
         height: input.height ?? 0,
         fileSize: input.fileSize ?? 0,
@@ -128,12 +190,20 @@ export const createHttpChapterAdminGateway = (): ChapterAdminGateway => ({
     async addPages(id, files) {
         const previousPages = await this.listPages(id);
         const previousIds = new Set(previousPages.map(p => p.id));
-        const payloads = await Promise.all(files.map(resolvePageUploadPayload));
-        const response = await api.post<ApiResponse<ApiChapter>>(`/api/admin/chapters/${id}/pages`, {
-            pages: payloads,
-        });
-        const allPages = mapPages(id, response.data.data.pages);
-        return allPages.filter(p => !previousIds.has(p.id));
+        const uploadedKeys: string[] = [];
+        try {
+            const payloads = await runWithConcurrency(files, MAX_CONCURRENT_PAGE_UPLOADS, file =>
+                resolvePageUploadPayload(file, uploadedKeys),
+            );
+            const response = await api.post<ApiResponse<ApiChapter>>(`/api/admin/chapters/${id}/pages`, {
+                pages: payloads,
+            });
+            const allPages = mapPages(id, response.data.data.pages);
+            return allPages.filter(p => !previousIds.has(p.id));
+        } catch (error) {
+            await cleanupUploadedKeys(uploadedKeys);
+            throw error;
+        }
     },
     async removePage(id, pageId) {
         await api.delete(`/api/admin/chapters/${id}/pages/${pageId}`);
@@ -143,14 +213,20 @@ export const createHttpChapterAdminGateway = (): ChapterAdminGateway => ({
         return { succeeded: [...pageIds], failed: [] };
     },
     async replacePage(id, pageId, file) {
-        const payload = await resolvePageUploadPayload(file);
-        const response = await api.patch<ApiResponse<ApiChapter>>(`/api/admin/chapters/${id}/pages/${pageId}`, payload);
-        const pages = mapPages(id, response.data.data.pages);
-        const updated = pages.find(p => p.id === pageId);
-        if (!updated) {
-            throw new Error(`Replaced page ${pageId} not returned by API`);
+        const uploadedKeys: string[] = [];
+        try {
+            const payload = await resolvePageUploadPayload(file, uploadedKeys);
+            const response = await api.patch<ApiResponse<ApiChapter>>(`/api/admin/chapters/${id}/pages/${pageId}`, payload);
+            const pages = mapPages(id, response.data.data.pages);
+            const updated = pages.find(p => p.id === pageId);
+            if (!updated) {
+                throw new Error(`Replaced page ${pageId} not returned by API`);
+            }
+            return updated;
+        } catch (error) {
+            await cleanupUploadedKeys(uploadedKeys);
+            throw error;
         }
-        return updated;
     },
     async reorderPages(id, orderedIds) {
         const response = await api.post<ApiResponse<ApiChapter>>(`/api/admin/chapters/${id}/pages/reorder`, { orderedIds });

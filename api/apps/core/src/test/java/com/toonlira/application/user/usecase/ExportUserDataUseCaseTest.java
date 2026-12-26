@@ -261,10 +261,18 @@ class ExportUserDataUseCaseTest {
                     return sliceOf(allActivities, inv.getArgument(1));
                 });
 
-        when(behaviorEventRepository.sliceByUserId(eq(userIdStr), any(Pageable.class)))
+        when(behaviorEventRepository.findBatchByUserIdAfterCursor(eq(userIdStr), any(), any(), any(Integer.class)))
                 .thenAnswer(inv -> {
                     assertThat(postgresTxActive.get()).isFalse();
-                    return sliceOf(allBehaviors, inv.getArgument(1));
+                    Instant afterOccurredAt = inv.getArgument(1);
+                    String afterEventId = inv.getArgument(2);
+                    int limit = inv.getArgument(3);
+                    return allBehaviors.stream()
+                            .filter(e -> afterOccurredAt == null
+                                    || e.occurredAt().isAfter(afterOccurredAt)
+                                    || (e.occurredAt().equals(afterOccurredAt) && e.eventId().compareTo(afterEventId) > 0))
+                            .limit(limit)
+                            .toList();
                 });
 
         var header = useCase.prepareHeader(userId);

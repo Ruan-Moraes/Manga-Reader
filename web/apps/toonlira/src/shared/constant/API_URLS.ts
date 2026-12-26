@@ -54,6 +54,7 @@ export const API_URLS = {
 
     CONTACT_PUBLISH_WORK: `${BASE}/api/contact/publish-work`,
 
+    MEDIA: `${BASE}/api/media`,
     MEDIA_UPLOAD: `${BASE}/api/media/upload`,
 
     ADMIN_USERS: `${BASE}/api/admin/users`,

@@ -2,7 +2,7 @@ import { api } from '@shared/service/http';
 import type { ApiResponse, PageResponse } from '@shared/service/http';
 import { API_URLS } from '@shared/constant/API_URLS';
 
-import type { ForumCategory, ForumFilter, ForumReply, ForumSort, ForumTopic } from '../model/forum.types';
+import type { ForumCategory, ForumFilter, ForumReply, ForumSort, ForumTopic, ForumTopicUserState } from '../model/forum.types';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -121,6 +121,22 @@ export const voteForumTopic = async (id: string, value: 'up' | 'down'): Promise<
 
 export const removeForumTopicVote = async (id: string): Promise<VoteResponse> => {
     const response = await api.delete<ApiResponse<VoteResponse>>(`${API_URLS.FORUM}/${id}/vote`);
+
+    return response.data.data;
+};
+
+export const toggleForumTopicFollow = async (id: string): Promise<ForumTopicUserState> => {
+    const response = await api.put<ApiResponse<ForumTopicUserState>>(
+        `${API_URLS.FORUM}/${encodeURIComponent(id)}/follow`,
+    );
+
+    return response.data.data;
+};
+
+export const toggleForumTopicBookmark = async (id: string): Promise<ForumTopicUserState> => {
+    const response = await api.put<ApiResponse<ForumTopicUserState>>(
+        `${API_URLS.FORUM}/${encodeURIComponent(id)}/bookmark`,
+    );
 
     return response.data.data;
 };

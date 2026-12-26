@@ -692,6 +692,31 @@ export async function installMockApi(
             return fulfillJson(route, wrap(topic));
         }
 
+        const forumToggleMatch = path.match(/^\/api\/forum\/([^/]+)\/(follow|bookmark)$/);
+        if (forumToggleMatch && method === 'PUT') {
+            const [, topicId, action] = forumToggleMatch;
+            const topic = state.topics.find(t => t.id === topicId) as (typeof state.topics)[number] & {
+                following?: boolean;
+                bookmarked?: boolean;
+            };
+            if (!topic) {
+                return fulfillJson(route, { success: false, statusCode: 404 }, 404);
+            }
+            if (action === 'follow') {
+                topic.following = !topic.following;
+            } else {
+                topic.bookmarked = !topic.bookmarked;
+            }
+            return fulfillJson(
+                route,
+                wrap({
+                    topicId,
+                    following: Boolean(topic.following),
+                    bookmarked: Boolean(topic.bookmarked),
+                }),
+            );
+        }
+
         const targetCommentsMatch = path.match(/^\/api\/comments\/target\/([^/]+)\/([^/]+)$/);
         if (targetCommentsMatch && method === 'GET') {
             const [, , targetId] = targetCommentsMatch;

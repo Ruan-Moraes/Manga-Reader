@@ -400,4 +400,8 @@ export const handlers = [
     http.get('*/api/users/me/reading-progress/:titleId', () => {
         return HttpResponse.json(wrap(null));
     }),
+
+    http.delete('*/api/media', () => {
+        return new HttpResponse(null, { status: 204 });
+    }),
 ];

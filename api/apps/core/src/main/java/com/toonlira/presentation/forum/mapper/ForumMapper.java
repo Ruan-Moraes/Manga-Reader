@@ -12,9 +12,11 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
+import com.toonlira.application.forum.port.ForumTopicUserStateRepositoryPort;
 import com.toonlira.application.forum.port.ForumTopicVoteRepositoryPort;
 import com.toonlira.application.forum.usecase.GetAuthorPostCountUseCase;
 import com.toonlira.application.forum.usecase.GetForumTopicByIdUseCase.ForumTopicDetail;
@@ -22,6 +24,7 @@ import com.toonlira.application.label.service.DomainLabelService;
 import com.toonlira.application.user.port.UserRepositoryPort;
 import com.toonlira.domain.comment.entity.Comment;
 import com.toonlira.domain.forum.entity.ForumTopic;
+import com.toonlira.domain.forum.entity.ForumTopicUserState;
 import com.toonlira.domain.forum.entity.ForumTopicVote;
 import com.toonlira.domain.user.entity.User;
 import com.toonlira.presentation.forum.dto.ForumAuthorResponse;
@@ -52,6 +55,7 @@ public class ForumMapper {
     private final UserRepositoryPort userRepository;
     private final GetAuthorPostCountUseCase getAuthorPostCountUseCase;
     private final ForumTopicVoteRepositoryPort topicVoteRepository;
+    private final ObjectProvider<ForumTopicUserStateRepositoryPort> userStateRepositoryProvider;
 
     public Page<ForumTopicSummaryResponse> toSummaryPage(Page<ForumTopic> page, UUID viewerId) {
         Map<String, User> users = fetchUsers(page.map(ForumTopic::getAuthorId).getContent());
@@ -74,6 +78,19 @@ public class ForumMapper {
                 .toList());
         Map<String, VoteValue> myVotes = fetchMyVotes(List.of(topic.getId()), viewerId);
         Map<String, ForumAuthorResponse> authorCache = new HashMap<>();
+
+        boolean following = false;
+        boolean bookmarked = false;
+        if (viewerId != null && userStateRepositoryProvider != null) {
+            ForumTopicUserStateRepositoryPort stateRepo = userStateRepositoryProvider.getIfAvailable();
+            if (stateRepo != null) {
+                ForumTopicUserState state = stateRepo.findByTopicIdAndUserId(topic.getId(), viewerId.toString()).orElse(null);
+                if (state != null) {
+                    following = state.isFollowing();
+                    bookmarked = state.isBookmarked();
+                }
+            }
+        }
 
         List<ForumReplyResponse> replyResponses = replies.stream()
                 .map(reply -> new ForumReplyResponse(
@@ -111,6 +128,8 @@ public class ForumMapper {
                 topic.isLocked(),
                 topic.isSolved(),
                 topic.isEdited(),
+                following,
+                bookmarked,
                 replyResponses
         );
     }

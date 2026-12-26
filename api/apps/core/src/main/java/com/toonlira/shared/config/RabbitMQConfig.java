@@ -31,6 +31,7 @@ public class RabbitMQConfig {
     public static final String QUEUE_ACTIVITY_FEED_DLQ   = "manga.activity.feed.dlq";
     public static final String QUEUE_BEHAVIOR_ANALYTICS  = "manga.behavior.analytics";
     public static final String QUEUE_BEHAVIOR_ANALYTICS_DLQ = "manga.behavior.analytics.dlq";
+    public static final String QUEUE_RATING_AGGREGATE    = "manga.rating.aggregate";
     public static final String EXCHANGE_ERRORS           = "manga.events.errors";
     public static final String ROUTING_KEY_ACTIVITY_FAILED = "manga.activity.feed.failed";
     public static final String ROUTING_KEY_BEHAVIOR_EVENT = "analytics.behavior";
@@ -38,6 +39,7 @@ public class RabbitMQConfig {
 
     public static final String ROUTING_KEY_USER_PROFILE  = "user.profile.updated";
     public static final String ROUTING_KEY_ACTIVITY_WILDCARD = "activity.*";
+    public static final String ROUTING_KEY_RATING        = "rating.#";
 
     @Bean
     public TopicExchange mangaEventsExchange() {
@@ -78,6 +80,18 @@ public class RabbitMQConfig {
         return BindingBuilder.bind(behaviorAnalyticsQueue)
                 .to(mangaEventsExchange)
                 .with(ROUTING_KEY_BEHAVIOR_EVENT);
+    }
+
+    @Bean
+    public Queue ratingAggregateQueue() {
+        return QueueBuilder.durable(QUEUE_RATING_AGGREGATE).build();
+    }
+
+    @Bean
+    public Binding ratingAggregateBinding(Queue ratingAggregateQueue, TopicExchange mangaEventsExchange) {
+        return BindingBuilder.bind(ratingAggregateQueue)
+                .to(mangaEventsExchange)
+                .with(ROUTING_KEY_RATING);
     }
 
     @Bean

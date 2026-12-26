@@ -64,7 +64,7 @@ Tabelas Postgres varridas (todas com ref `title_id` sem FK física):
 
 - Após limpar `group_works`, `groups.total_titles` é reconciliado na mesma passada.
 - `title_visibility_flags` também tem a flag `adult` ressincronizada a partir dos documentos `titles` no Mongo (DT-72).
-- **Neo4j (`(:UserNode)`)**: `Neo4jOrphanUserReconciler` varre os nós `(:UserNode {userId})` no Neo4j, confere em lote quais contas seguem ativas em `users` no Postgres (`deleted_at IS NULL`) e executa `DETACH DELETE` nos nós órfãos ou desativados, mantendo guard anti-wipe caso `users` retorne vazio (DT-48).
+- **Neo4j (`(:UserNode)`)**: `Neo4jOrphanUserReconciler` varre os nós `(:UserNode {userId})` no Neo4j, confere em lote quais contas seguem ativas em `users` no Postgres (`deactivated = false AND deactivated_at IS NULL`) e executa `DETACH DELETE` nos nós órfãos ou desativados, mantendo guard anti-wipe caso `users` retorne vazio (DT-48).
 
 Toda operação é **idempotente**: rodar duas vezes seguidas dá o mesmo resultado, sem efeito
 cumulativo.
@@ -109,7 +109,7 @@ apenas as disparam e logam.
   **Guard anti-wipe:** se há refs mas o Mongo não devolve **nenhum** título existente, aborta
   sem apagar nada (mais provável falha de conexão do que 100% de órfãos).
 - **Neo4jOrphanUserReconciler** — pagina `(:UserNode)` em lotes determinísticos, verifica no
-  Postgres quais `UUID` continuam ativos (`deleted_at IS NULL`) e remove com `DETACH DELETE`
+  Postgres quais `UUID` continuam ativos (`deactivated = false AND deactivated_at IS NULL`) e remove com `DETACH DELETE`
   os nós órfãos/desativados (com guard anti-wipe se a tabela `users` estiver vazia/inacessível).
 
 ---

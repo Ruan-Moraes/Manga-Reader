@@ -253,7 +253,7 @@ proprietários das mutações:
   `findAndModify`.
 - **Relay**: `OutboxRelayService` publica no RabbitMQ com *publisher confirms*
   síncronos (`RabbitBrokerTransport`), retry com backoff exponencial, estado
-  `DEAD` após limite de tentativas e limpeza periódica de eventos `PUBLISHED`.
+  `FAILED` após limite de tentativas e limpeza periódica de eventos `PUBLISHED`.
 
 ---
 
@@ -273,11 +273,12 @@ inclusive revogação de todas as sessões em reset ou exclusão.
 ### DT-71: Exportação de dados pessoais em streaming JSON paginado
 
 **Resolvido em 2026-12-26.** `ExportUserDataUseCase` e `UserDataExportController`
-(`GET /api/users/me/export`) transmitem o JSON incrementalmente via
+(`GET /api/users/me/data-export`) transmitem o JSON incrementalmente via
 `StreamingResponseBody` e `Jackson JsonGenerator`, consumindo fatias (`Slice`) de
-500 registros nos 7 repositórios PostgreSQL e MongoDB. Cada fatia PostgreSQL roda
-em uma transação `readOnly` curta e isolada (`TransactionOperations`), mantendo
-zero conexões/transações JPA abertas durante leituras no MongoDB ou escrita HTTP.
+500 registros nos repositórios PostgreSQL e cursor keyset `(occurredAt, _id)` no
+MongoDB (`behavior_events`). Cada fatia PostgreSQL roda em uma transação `readOnly`
+curta e isolada (`TransactionOperations`), mantendo zero conexões/transações JPA
+abertas durante leituras no MongoDB ou escrita HTTP.
 
 ---
 
