@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,6 +27,7 @@ import com.toonlira.application.forum.usecase.GetForumTopicRepliesUseCase;
 import com.toonlira.application.forum.usecase.GetForumTopicsByCategoryUseCase;
 import com.toonlira.application.forum.usecase.GetForumTopicsUseCase;
 import com.toonlira.application.forum.usecase.RemoveForumTopicVoteUseCase;
+import com.toonlira.application.forum.usecase.ToggleForumTopicUserStateUseCase;
 import com.toonlira.application.forum.usecase.UpdateForumTopicUseCase;
 import com.toonlira.domain.forum.valueobject.ForumCategory;
 import com.toonlira.presentation.forum.dto.CreateReplyRequest;
@@ -34,6 +36,7 @@ import com.toonlira.presentation.forum.dto.ForumCategoryResponse;
 import com.toonlira.presentation.forum.dto.ForumReplyResponse;
 import com.toonlira.presentation.forum.dto.ForumTopicResponse;
 import com.toonlira.presentation.forum.dto.ForumTopicSummaryResponse;
+import com.toonlira.presentation.forum.dto.ForumTopicUserStateResponse;
 import com.toonlira.presentation.forum.dto.UpdateTopicRequest;
 import com.toonlira.presentation.forum.mapper.ForumMapper;
 import com.toonlira.shared.domain.vote.VoteValue;
@@ -70,6 +73,7 @@ public class ForumController {
     private final DeleteForumTopicUseCase deleteForumTopicUseCase;
     private final CastForumTopicVoteUseCase castForumTopicVoteUseCase;
     private final RemoveForumTopicVoteUseCase removeForumTopicVoteUseCase;
+    private final ObjectProvider<ToggleForumTopicUserStateUseCase> toggleUserStateUseCaseProvider;
     private final ForumMapper forumMapper;
 
     @GetMapping
@@ -220,6 +224,26 @@ public class ForumController {
         var result = removeForumTopicVoteUseCase.execute(id, userId.toString());
 
         return ResponseEntity.ok(ApiResponse.success(VoteResponse.from(result)));
+    }
+
+    @PutMapping("/{id}/follow")
+    @Operation(summary = "Seguir ou deixar de seguir tópico", description = "Alterna o acompanhamento persistido do usuário no tópico")
+    public ResponseEntity<ApiResponse<ForumTopicUserStateResponse>> toggleFollow(
+            @PathVariable String id,
+            @CurrentUserId UUID userId
+    ) {
+        var result = toggleUserStateUseCaseProvider.getObject().toggleFollow(id, userId);
+        return ResponseEntity.ok(ApiResponse.success(new ForumTopicUserStateResponse(result.following(), result.bookmarked())));
+    }
+
+    @PutMapping("/{id}/bookmark")
+    @Operation(summary = "Salvar ou remover tópico dos favoritos", description = "Alterna o bookmark persistido do usuário no tópico")
+    public ResponseEntity<ApiResponse<ForumTopicUserStateResponse>> toggleBookmark(
+            @PathVariable String id,
+            @CurrentUserId UUID userId
+    ) {
+        var result = toggleUserStateUseCaseProvider.getObject().toggleBookmark(id, userId);
+        return ResponseEntity.ok(ApiResponse.success(new ForumTopicUserStateResponse(result.following(), result.bookmarked())));
     }
 
     @GetMapping("/categories")
