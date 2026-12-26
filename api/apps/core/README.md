@@ -82,7 +82,7 @@ O desenvolvimento usa defaults seguros apenas para a máquina local. O profile
 | `RABBITMQ_HOST`, `RABBITMQ_PORT`, `RABBITMQ_USERNAME`, `RABBITMQ_PASSWORD` | RabbitMQ |
 | `STORAGE_S3_ENDPOINT`, `STORAGE_S3_REGION`, `STORAGE_S3_BUCKET` | Endpoint, região e bucket S3/R2/MinIO (`MediaStoragePort`) |
 | `STORAGE_S3_ACCESS_KEY`, `STORAGE_S3_SECRET_KEY` | Credenciais de acesso ao Object Storage |
-| `STORAGE_S3_PUBLIC_BASE_URL`, `STORAGE_S3_FORCE_PATH_STYLE` | URL pública/CDN dos objetos e modo path-style (MinIO) |
+| `STORAGE_S3_PUBLIC_BASE_URL`, `STORAGE_S3_PATH_STYLE` | URL pública/CDN dos objetos e modo path-style (MinIO) |
 | `JWT_SECRET` | Assinatura dos tokens JWT |
 | `AUTH_COOKIE_SECURE` | Flag `Secure` do cookie de refresh |
 | `CORS_ALLOWED_ORIGINS` | Origens permitidas |
